@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Ella's K-Pop Kitty World",
+  "short_name": "Ellan kissamaailma",
+  "description": "Ellan kissakahvila, popkeikat ja syntymäpäiväyllätys.",
+  "start_url": "./",
+  "scope": "./",
+  "lang": "fi",
+  "display": "standalone",
+  "background_color": "#f8eff9",
+  "theme_color": "#f7edf9",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

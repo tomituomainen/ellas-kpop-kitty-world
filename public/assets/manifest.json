@@ -1,0 +1,199 @@
+[
+  {
+    "id": "rooms",
+    "path": "src/art.ts",
+    "type": "piirros",
+    "width": 1000,
+    "height": 560,
+    "transparent": false,
+    "anchor": [
+      0,
+      0
+    ],
+    "states": [
+      "päivä",
+      "yö",
+      "lavavalot"
+    ],
+    "style": "huoneet",
+    "prompt": "Kodikas pastellisävyinen 2D-nukkekoti, neljä huonetta, erilliset kiinteät rakenteet ja vapaa lattia.",
+    "source": "Tätä projektia varten tehty omaperäinen materiaali. Ei kolmansien osapuolten aineistoa.",
+    "rights": "Tarkoitettu tämän pelin käyttöön.",
+    "status": "Julkaisuehdokas, ihmisen katselmointi avoin.",
+    "replacement": "Säilytä kuvasuhde, kiinnityspiste, läpinäkyvyys ja tilat. Tarkista koot ja päivitä manifesti."
+  },
+  {
+    "id": "characters",
+    "path": "src/art.ts",
+    "type": "piirros",
+    "width": 100,
+    "height": 100,
+    "transparent": true,
+    "anchor": [
+      50,
+      58
+    ],
+    "states": [
+      "seisoo",
+      "istuu",
+      "nukkuu",
+      "leikkii"
+    ],
+    "style": "hahmot",
+    "prompt": "Yhdenmukaiset chibi-hahmot, Ella ja ystävät sekä yhdeksän erinäköistä kissaa, selkeä siluetti.",
+    "source": "Tätä projektia varten tehty omaperäinen materiaali. Ei kolmansien osapuolten aineistoa.",
+    "rights": "Tarkoitettu tämän pelin käyttöön.",
+    "status": "Julkaisuehdokas, ihmisen katselmointi avoin.",
+    "replacement": "Säilytä kuvasuhde, kiinnityspiste, läpinäkyvyys ja tilat. Tarkista koot ja päivitä manifesti."
+  },
+  {
+    "id": "objects",
+    "path": "src/art.ts",
+    "type": "piirros",
+    "width": 100,
+    "height": 100,
+    "transparent": true,
+    "anchor": [
+      50,
+      58
+    ],
+    "states": [
+      "perus",
+      "likainen"
+    ],
+    "style": "kalusteet ja esineet",
+    "prompt": "Pastelliväriset nukkekodin elintarvikkeet, astiat ja kalusteet, pehmeät violetit ääriviivat.",
+    "source": "Tätä projektia varten tehty omaperäinen materiaali. Ei kolmansien osapuolten aineistoa.",
+    "rights": "Tarkoitettu tämän pelin käyttöön.",
+    "status": "Julkaisuehdokas, ihmisen katselmointi avoin.",
+    "replacement": "Säilytä kuvasuhde, kiinnityspiste, läpinäkyvyys ja tilat. Tarkista koot ja päivitä manifesti."
+  },
+  {
+    "id": "cake",
+    "path": "src/art.ts",
+    "type": "piirros",
+    "width": 208,
+    "height": 175,
+    "transparent": true,
+    "anchor": [
+      104,
+      90
+    ],
+    "states": [
+      "yhdeksän kynttilää"
+    ],
+    "style": "juhla",
+    "prompt": "Omaperäinen kaksikerroksinen vaaleanpunainen syntymäpäiväkakku, tasan yhdeksän kynttilää.",
+    "source": "Tätä projektia varten tehty omaperäinen materiaali. Ei kolmansien osapuolten aineistoa.",
+    "rights": "Tarkoitettu tämän pelin käyttöön.",
+    "status": "Julkaisuehdokas, ihmisen katselmointi avoin.",
+    "replacement": "Säilytä kuvasuhde, kiinnityspiste, läpinäkyvyys ja tilat. Tarkista koot ja päivitä manifesti."
+  },
+  {
+    "id": "effects",
+    "path": "src/style.css",
+    "type": "animaatio",
+    "width": 1000,
+    "height": 560,
+    "transparent": true,
+    "anchor": [
+      0,
+      0
+    ],
+    "states": [
+      "konfetti",
+      "pehmeät lavavalot"
+    ],
+    "style": "juhla",
+    "prompt": "Hitaasti liikkuvaa pastellikonfettia ja pehmeät pinkit tai siniset lavavalot.",
+    "source": "Tätä projektia varten tehty omaperäinen materiaali. Ei kolmansien osapuolten aineistoa.",
+    "rights": "Tarkoitettu tämän pelin käyttöön.",
+    "status": "Julkaisuehdokas, ihmisen katselmointi avoin.",
+    "replacement": "Säilytä kuvasuhde, kiinnityspiste, läpinäkyvyys ja tilat. Tarkista koot ja päivitä manifesti."
+  },
+  {
+    "id": "sounds",
+    "path": "src/audio.ts",
+    "type": "ääni",
+    "width": null,
+    "height": null,
+    "transparent": false,
+    "anchor": null,
+    "states": [
+      "Kuunvalon pop",
+      "kehräys",
+      "juhla",
+      "palaute"
+    ],
+    "style": "äänet",
+    "prompt": "Lyhyt omaperäinen instrumentaalinen pop-silmukka ja pehmeät elektroniset äänitehosteet.",
+    "source": "Tätä projektia varten tehty omaperäinen materiaali. Ei kolmansien osapuolten aineistoa.",
+    "rights": "Tarkoitettu tämän pelin käyttöön.",
+    "status": "Julkaisuehdokas, ihmisen katselmointi avoin.",
+    "replacement": "Säilytä kuvasuhde, kiinnityspiste, läpinäkyvyys ja tilat. Tarkista koot ja päivitä manifesti."
+  },
+  {
+    "id": "icon",
+    "path": "public/assets/icon.svg",
+    "type": "svg",
+    "width": 512,
+    "height": 512,
+    "transparent": false,
+    "anchor": [
+      256,
+      256
+    ],
+    "states": [
+      "perus"
+    ],
+    "style": "tunnus",
+    "prompt": "Pinkki kissantassu ja keltainen tähti pyöreällä vaalealla kentällä.",
+    "source": "Tätä projektia varten tehty omaperäinen materiaali. Ei kolmansien osapuolten aineistoa.",
+    "rights": "Tarkoitettu tämän pelin käyttöön.",
+    "status": "Julkaisuehdokas, ihmisen katselmointi avoin.",
+    "replacement": "Säilytä kuvasuhde, kiinnityspiste, läpinäkyvyys ja tilat. Tarkista koot ja päivitä manifesti."
+  },
+  {
+    "id": "icon-192",
+    "path": "public/assets/icon-192.png",
+    "type": "png",
+    "width": 192,
+    "height": 192,
+    "transparent": false,
+    "anchor": [
+      96,
+      96
+    ],
+    "states": [
+      "Android"
+    ],
+    "style": "tunnus",
+    "prompt": "Sovelluskuvake 192 pikseliä, pinkki kissantassu.",
+    "source": "Tätä projektia varten tehty omaperäinen materiaali. Ei kolmansien osapuolten aineistoa.",
+    "rights": "Tarkoitettu tämän pelin käyttöön.",
+    "status": "Julkaisuehdokas, ihmisen katselmointi avoin.",
+    "replacement": "Säilytä kuvasuhde, kiinnityspiste, läpinäkyvyys ja tilat. Tarkista koot ja päivitä manifesti."
+  },
+  {
+    "id": "icon-512",
+    "path": "public/assets/icon-512.png",
+    "type": "png",
+    "width": 512,
+    "height": 512,
+    "transparent": false,
+    "anchor": [
+      256,
+      256
+    ],
+    "states": [
+      "Android",
+      "maskattava"
+    ],
+    "style": "tunnus",
+    "prompt": "Sovelluskuvake 512 pikseliä, sisällöllä maskauksen turva-alue.",
+    "source": "Tätä projektia varten tehty omaperäinen materiaali. Ei kolmansien osapuolten aineistoa.",
+    "rights": "Tarkoitettu tämän pelin käyttöön.",
+    "status": "Julkaisuehdokas, ihmisen katselmointi avoin.",
+    "replacement": "Säilytä kuvasuhde, kiinnityspiste, läpinäkyvyys ja tilat. Tarkista koot ja päivitä manifesti."
+  }
+]

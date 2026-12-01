@@ -1,0 +1,124 @@
+import { definition, rooms } from './content.js';
+import type { Def, Room } from './content.js';
+
+const ink = '#62446f';
+const star = '50 10 60 36 88 37 66 54 74 82 50 66 26 82 34 54 12 37 40 36';
+const heart = 'M50 72C36 61 19 50 22 36c3-14 21-16 28-3 7-13 25-11 28 3 3 14-14 25-28 36Z';
+const wrap = (body: string, view = '0 0 100 100') => '<svg aria-hidden="true" focusable="false" viewBox="' + view + '" xmlns="http://www.w3.org/2000/svg"><g stroke="' + ink + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + body + '</g></svg>';
+const rect = (x: number,y: number,w: number,h: number,fill: string,r = 8) =>
+  '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'"/>';
+const ellipse = (x: number,y: number,rx: number,ry: number,fill: string, stroke = '') =>
+  '<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+fill+'" '+stroke+'/>';
+const path = (d: string, fill = 'none') => '<path d="'+d+'" fill="'+fill+'"/>';
+const badge = (x: number,y: number,sz: number,fill: string,shape = star) =>
+  '<g transform="translate('+x+' '+y+') scale('+sz+')">'+(shape === star ? '<polygon points="'+star+'" fill="'+fill+'"/>' : path(shape,fill))+'</g>';
+
+export function art(key: string, c = '#dbb1ec') {
+  switch(key) {
+    case 'cup': return wrap(path('M67 36h12c18 0 15 27-4 28h-9','#fff1ed')+path('M23 27h50l-5 43q-1 13-16 13H43q-15 0-16-13Z',c)+ellipse(48,27,25,7,'#fff0e4')+badge(37,44,.23,'#fff0a8',heart));
+    case 'glass': return wrap(path('M53 37l10-25 16-3')+path('M25 29h50l-8 54q-1 6-7 6H40q-6 0-7-6Z','#fff2fa')+path('M29 49q22 8 42-1l-6 34H35Z',c)+ellipse(44,61,3,4,'#fffbea','stroke="none"'));
+    case 'bowl': return wrap(ellipse(50,74,38,10,'#ecd3e7','stroke="none"')+path('M13 44q1 32 19 34h36q18-2 19-34Z',c)+ellipse(50,45,37,12,'#fff2e3')+ellipse(49,46,24,7,'#af786e','stroke="none"')+badge(38,51,.24,'#fff1c8',heart));
+    case 'plate': return wrap(ellipse(50,56,41,21,c)+ellipse(50,53,28,12,'#efdaed'));
+    case 'berry': return wrap(path('M20 39q6-19 30-10 24-9 30 10 8 19-24 47-6 6-12 0Q12 58 20 39Z',c)+path('M49 32 30 16l18 1 7-9 8 19 14-9-5 14Z','#a9dd9a')+path('M33 51l2 4m15-12v5m15 3-2 4m-13 8v5'));
+    case 'carton': return wrap(path('M29 37V24l10-12h25l12 15v55l-16 9-31-9Z',c)+path('M29 37 60 44l16-17M60 44v47M60 44V29l4-17')+badge(32,48,.25,'#fff5ed'));
+    case 'jar': return wrap(rect(24,22,52,65,c,12)+rect(20,18,60,15,'#fcedd9',5)+rect(23,47,54,24,'#ffe9d7',0)+badge(40,47,.2,'#d5927d',heart));
+    case 'cookie': return wrap(ellipse(50,52,35,34,c)+badge(22,25,.56,'#ffecb7')+ellipse(31,35,3,3,'#a96262','stroke="none"')+ellipse(68,64,3,3,'#a96262','stroke="none"'));
+    case 'muffin': return wrap(path('M24 49h52l-9 35H33Z','#bd9be0')+path('M16 49q-2-12 11-16 0-13 14-12 5-15 21-7 6 3 7 11 14 2 17 15 6 14-12 15H27q-11 0-11-6Z',c)+ellipse(56,14,7,7,'#ef779d')+path('M40 60l3 15m17-15-3 15'));
+    case 'cake': return wrap(path('M17 40 67 19 87 49v30L17 84Z',c)+path('M17 40 67 19 87 49l-70 5Z','#fff4e1')+path('M17 67 87 62')+ellipse(62,23,10,7,'#f282ad'));
+    case 'yarn': return wrap(ellipse(46,51,30,30,c)+path('M23 33q27 3 45 34M34 24q27 6 43 29M17 48q29 8 38 32M23 67q13-8 22-25M53 78q10 10 21 4 7-5 14 0'));
+    case 'mouse': return wrap(path('M65 70q20 16 26 1')+ellipse(44,61,30,19,c)+ellipse(27,45,11,12,'#f7b4ca')+ellipse(12,65,5,4,'#b67fa4')+ellipse(22,61,2.5,2.5,ink,'stroke="none"'));
+    case 'shirt': return wrap(path('M36 21q14 15 28 0l23 13-9 22-12-5v31H34V51l-12 5-9-22Z',c)+badge(38,39,.24,'#fff3d4',heart));
+    case 'mop': return wrap(path('M48 72 68 13q1-4-4-6-4-1-6 4L39 69Z','#f4be9e')+path('M36 64h16q15 9 21 21-11 5-24-1-8 8-24 3-8-1-10-5Z',c)+path('M30 80l10-11m9 12-1-11m15 12-9-10'));
+    case 'cloth': return wrap(path('M15 49 59 22l26 29-8 25-47 8Z',c)+path('M15 49 48 59 85 51M48 59l-5 20'));
+    case 'spill': return wrap(path('M10 61q1-7 20-9 4-12 20-7 8-1 16 7 23-5 22 8 2 10-19 11-27 4-49 0-9-2-10-10Z',c)+ellipse(81,43,5,3,c));
+    case 'chair': return wrap(rect(26,54,7,30,'#d095ab',3)+rect(67,54,7,30,'#d095ab',3)+rect(26,19,48,41,c,11)+rect(20,56,60,13,'#f5d2df',6)+badge(40,27,.2,'#fff0db',heart));
+    case 'petbed': return wrap(ellipse(50,66,45,23,c)+ellipse(50,59,32,12,'#fce4f1')+path('M13 68q37 17 74 0')+badge(42,65,.16,'#fff4d8',heart));
+    case 'tree': return wrap(rect(13,83,74,10,c)+rect(45,34,11,52,'#d9b795',4)+rect(22,60,11,25,'#d9b795',4)+rect(10,55,43,10,c)+rect(40,31,43,10,c)+path('M53 31V14l9 5 8-5 9 5 7-5v17Z','#f9d1df')+path('M45 45h11m-11 7h11m-11 20h11'));
+    case 'table': return wrap(rect(26,55,9,36,'#bd8aa9',3)+rect(65,55,9,36,'#bd8aa9',3)+ellipse(50,49,46,17,c)+ellipse(50,44,46,14,'#fff0e9')+badge(43,34,.14,'#f6b6cb',heart));
+    case 'counter': return wrap(rect(4,51,92,37,c,8)+rect(8,20,84,38,'#f7eafa',9)+path('M11 45h78M65 23v30M35 23v30')+rect(2,51,96,10,'#fff1dc',5)+path('M13 70h74M13 77h74')+badge(41,63,.18,'#fff5dc',heart),'0 -5 100 110');
+    case 'fridge': return wrap(rect(20,83,9,9,ink,3)+rect(71,83,9,9,ink,3)+rect(17,9,66,77,c,11)+path('M18 37h64M29 22v8m0 17v12')+badge(57,48,.16,'#fff3cb')+badge(57,24,.13,'#fff1ed',heart));
+    case 'rack': return wrap(path('M20 85V16h60v69M11 86h18m42 0h18')+path('M43 40q-4-10 5-10 9 1 4 8l-1 5 21 12H30l21-12')+path('M43 48q7 6 14 0l15 7-6 13-7-1v15H41V67l-7 1-6-13Z',c));
+    case 'oven': return wrap(rect(15,86,8,7,'#a881a6',3)+rect(76,86,8,7,'#a881a6',3)+rect(11,19,78,69,c,9)+rect(20,44,60,33,'#674f81',6)+path('M28 52h44','#fff2e1')+ellipse(24,32,4,4,'#fff2e1')+ellipse(39,32,4,4,'#fff2e1')+ellipse(73,32,4,4,'#ffb4a1')+badge(43,55,.15,'#fbe28f'));
+    case 'blender': return wrap(rect(30,67,40,22,c)+path('M28 20h42l-7 49H39Z','#edf9ff')+path('M31 38q18 5 36 0l-4 28H39Z','#f3c8ea')+path('M70 27h10q10 0 6 11l-9 16H66')+rect(24,13,51,9,c,5)+ellipse(50,78,4,4,'#fff4c4'));
+    case 'brewer': return wrap(rect(18,18,66,67,c)+rect(26,28,48,40,'#765579',6)+path('M42 35h17m-9 0v9m-12 5h24l-4 12H42Z','#fcebd8')+rect(13,74,76,13,'#fcebd8',5));
+    case 'sink': return wrap(rect(20,52,60,37,c,7)+path('M49 54v34M30 66h9m22 0h9')+ellipse(50,51,40,12,'#fff6ea')+ellipse(50,49,26,6,'#a9dce2')+path('M50 46V30q2-12 12-10 5 1 8 7'));
+    case 'bin': return wrap(path('M24 34h52l-7 52H31Z',c)+rect(17,25,66,11,'#e1ddfa',5)+path('M43 23v-5h14v5M41 47l3 25m13-25-3 25'));
+    case 'bed': return wrap(rect(8,55,8,28,'#b67ba3',3)+rect(84,58,8,25,'#b67ba3',3)+rect(7,22,86,43,c,12)+rect(8,52,85,23,'#edabc8',9)+rect(15,39,31,19,'#fff2e8',8)+path('M64 39h21q8 0 8 9v20H50V50q0-11 14-11Z','#ceabe9')+badge(60,43,.23,'#fff1b1'));
+    case 'stage': return wrap(ellipse(50,62,47,22,'#7457a9')+ellipse(50,54,47,21,c)+ellipse(50,51,41,14,'#c7a6fa')+badge(41,41,.19,'#fff0a7')+path('M13 67q36 17 74 0'),'0 17 100 75');
+    case 'mic': return wrap(path('M35 84 20 71l31-31 13 13Z',c)+ellipse(65,34,20,18,'#ad83ce')+path('M53 23 75 44M50 31l19 18m-8-30 17 17')+badge(10,19,.18,'#fff0ac'));
+    case 'brush': return wrap(path('M22 75 64 29l8 7-42 47q-5 5-10 0Z',c)+rect(61,14,22,19,'#a8e3cc',3)+path('M68 14v10m8-10v10'));
+    case 'gift': return wrap(rect(17,39,66,46,c)+rect(12,29,76,17,'#fac7df',5)+path('M44 29h12v56H44Z','#fff0ad')+path('M50 29Q22 28 27 16q5-10 23 13 19-23 23-13 5 12-23 13Z','#fff0ad')+badge(57,49,.20,'#fff2a1'));
+    case 'moon': return wrap(path('M65 12a38 38 0 1 0 22 55C60 75 38 41 65 12Z',c)+ellipse(33,59,3,4,ink,'stroke="none"')+path('M42 65q3 5 7 1')+badge(68,27,.23,'#fff2b0'));
+    case 'door': return wrap(path('M22 88V36a28 28 0 0 1 56 0v52Z',c)+path('M32 79V37a18 18 0 0 1 36 0v42Z','#fbe4f3')+path('M32 58h36M50 19v39')+ellipse(61,68,4,4,'#efad72'));
+    case 'paw': return wrap(ellipse(50,62,23,18,c)+ellipse(24,40,9,12,c)+ellipse(42,31,8,12,c)+ellipse(59,31,8,12,c)+ellipse(77,42,8,11,c));
+    case 'star': return wrap(badge(1,1,.98,c));
+    case 'heart': return wrap(path(heart,c));
+    case 'sun': return wrap(ellipse(50,50,21,21,c)+path('M50 10v12m0 56v12M10 50h12m56 0h12M22 22l8 8m40 40 8 8m0-56-8 8M30 70l-8 8'));
+    case 'note': return wrap(path('M38 66V21l39-7v41l-9 3V31l-21 4v36q-5 15-21 13-12-3-7-12 6-9 19-6Z',c));
+    case 'gear': return wrap(path('M46 15h8l5 10 9 3 11-4 6 7-4 11 3 9 10 5-2 8-11 3-5 8 1 12-8 4-10-7H48l-8 7-9-4 1-12-6-8-11-3-2-8 10-5 3-10-4-10 7-7 10 4 9-3Z',c)+ellipse(53,53,14,14,'#fff5fc'));
+    default: return wrap(badge(5,5,.9,c));
+  }
+}
+
+export function character(def: Def, outfit?: Def, pose?: string) {
+  const d = definition(def);
+  const closed = pose === 'sleep';
+  if(d.kind === 'cat') {
+    const light = ['fluff','calico','moon'].includes(d.pattern ?? '') && def !== 'luna' ? '#fff7ed' : '#f5bcdd';
+    const markings = d.pattern === 'stripes'
+      ? path('M39 29l3 10m8-12v11m10-9-3 10M32 53l6 2m25 0 6-2')
+      : ['patch','calico','spot'].includes(d.pattern ?? '')
+        ? ellipse(33,41,13,12,d.pattern === 'calico' ? '#d88364' : '#f9e9ef','stroke="none"') + (d.pattern === 'calico' ? ellipse(66,39,9,10,'#795b89','stroke="none"') : '')
+        : '';
+    const eyes = closed ? path('M34 49q5 5 10 0m12 0q5 5 10 0') : ellipse(40,49,2.8,4,ink,'stroke="none"')+ellipse(61,49,2.8,4,ink,'stroke="none"');
+    return wrap(ellipse(51,87,37,7,'#8e63a6','stroke="none" opacity=".22"')+
+      path('M72 75q18 2 17-13-1-9-7-6-5 3-1 7 2 3-7 3Z',d.color)+
+      ellipse(50,68,28,20,d.color)+ellipse(50,72,17,13,light,'stroke="none"')+
+      path('M23 44l-2-24q0-4 5-2l14 11q10-4 21 0l14-11q5-2 5 2l-2 24q7 14-4 22-9 7-24 7-16 0-25-7-11-8-2-22Z',d.color)+
+      path('M26 25l9 7-8 6Zm48 0-9 7 8 6Z','#efb0c9')+markings+eyes+
+      ellipse(31,57,5,2.6,'#ed9fbc','stroke="none"')+ellipse(69,57,5,2.6,'#ed9fbc','stroke="none"')+
+      path('M47 54h6l-3 4Z','#e7a3bc')+path('M43 60q4 4 7-2 3 6 7 2')+
+      ellipse(36,81,9,5,d.color)+ellipse(64,81,9,5,d.color)+
+      (['moon','star'].includes(d.pattern ?? '') ? badge(45,66,.13,'#ffe3a1') : ''));
+  }
+  const skin = ({ella:'#ffdcbd',aava:'#b77862',sumi:'#e6ab8c',nova:'#f4c8ad'} as Record<string,string>)[def] ?? '#ffdcbd';
+  const clothes = outfit ? definition(outfit).color : '#f3a3b8';
+  const eyes = closed ? path('M33 46q5 5 10 0m14 0q5 5 10 0') : ellipse(39,48,3,4.2,ink,'stroke="none"')+ellipse(61,48,3,4.2,ink,'stroke="none"');
+  return wrap(ellipse(50,93,33,6,'#8e63a6','stroke="none" opacity=".22"')+
+    (def === 'ella' ? ellipse(23,58,13,21,d.color)+ellipse(77,58,13,21,d.color)
+      : def === 'nova' ? path('M69 25q20-18 25-1 2 10-7 23L72 42Z',d.color) : '')+
+    rect(35,79,12,14,skin,6)+rect(53,79,12,14,skin,6)+
+    path('M33 72q-11-1-12 10 0 5 7 4l10-7m29-7q11-1 12 10 0 5-7 4l-10-7',skin)+
+    path('M36 65h28l9 19q-22 8-46 0Z',clothes)+badge(43,69,.15,'#fff4b6',outfit === 'pajamas' ? star : heart)+
+    ellipse(50,36,33,29,d.color)+ellipse(25,49,6,8,skin)+ellipse(75,49,6,8,skin)+
+    path('M24 39q4-11 16-14 6 13 34 12l1 13q-2 17-25 18-21-1-25-17Z',skin)+
+    path('M22 40q-2-19 20-27 20-5 32 10 7 7 4 15-24 3-36-14-4 11-20 16Z',d.color)+eyes+
+    ellipse(31,55,5,2.5,'#e88ca9','stroke="none"')+ellipse(69,55,5,2.5,'#e88ca9','stroke="none"')+
+    path('M45 56q5 6 10 0')+
+    (def === 'ella' ? badge(61,24,.22,'#f7b6dc',heart) : badge(64,24,.17,'#ffeda1')));
+}
+
+const archedWindow = '<g transform="translate(347 59)"><path d="M0 153V64a73 73 0 0 1 146 0v89Z" fill="#fff3ef" stroke="#ad80b2" stroke-width="5"/><path d="M12 142V65a61 61 0 0 1 122 0v77Z" fill="#c6e8f7"/><path d="M12 117q29-21 58 0 37-30 64-5v30H12Z" fill="#aedcc6"/><path d="M26 66q8-11 17-2 10-7 14 3H26m62 14q10-13 19-1 11-8 16 3H88" fill="#fff7ed"/><path d="M73 9v134M13 90h120" stroke="#fff4ee" stroke-width="5"/><rect x="-7" y="146" width="160" height="10" rx="5" fill="#f3c5da"/></g>';
+const garland = '<path d="M0 30Q100 135 205 35m590 0Q895 135 1000 30" fill="none" stroke="#b090b6" stroke-width="4"/><g fill="#e69fc3"><path d="m27 55 27 17-21 14Z"/><path d="m106 83 30-5-8 26Z"/><path d="m826 61 29 13-14 20Z"/><path d="m920 73 25-11-3 25Z"/></g><g fill="#c2ace7"><path d="m66 76 27 6-15 22Z"/><path d="m153 73 29-15-2 27Z"/><path d="m868 79 31 1-16 22Z"/><path d="m954 58 27-16-2 25Z"/></g>';
+
+export function roomArt(id: Room) {
+  const r = rooms.find(room => room.id === id)!;
+  const wallPattern = id === 'kitchen'
+    ? '<path d="M0 0h60v60H0Z" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="2"/>'
+    : '<circle cx="7" cy="12" r="2" fill="#fff" opacity=".55"/><circle cx="37" cy="43" r="2" fill="#fff" opacity=".47"/><path d="M28 15v10m-5-5h10" stroke="#fff" stroke-width="2" opacity=".52"/>';
+  const decor = id === 'cafe' ? garland+archedWindow+
+      '<g transform="translate(631 66)"><rect width="171" height="58" rx="18" fill="#fff4f5" stroke="#bd8cb7" stroke-width="3"/><text x="85" y="36" text-anchor="middle" fill="#805588" font-family="system-ui" font-weight="800" font-size="21">KISSAKAHVILA</text></g>'
+    : id === 'kitchen' ? '<g transform="translate(55 -13)">'+archedWindow+'</g><g fill="#f8fff8" stroke="#8ab7a9" stroke-width="4"><rect x="654" y="62" width="131" height="103" rx="12"/><rect x="800" y="62" width="131" height="103" rx="12"/><path d="M672 138h95m51 0h95"/></g><g fill="#f1bbcb"><circle cx="716" cy="111" r="12"/><circle cx="865" cy="111" r="12"/></g>'
+    : id === 'stage' ? '<path d="M0 0h205l-13 171-192 42ZM1000 0H795l13 171 192 42Z" fill="#9674c4"/><path d="M10 0v194m54-194v180m54-180v171m54-171v160M990 0v194M936 0v180M882 0v171M828 0v160" stroke="#a78ad0" stroke-width="16"/><rect x="274" y="21" width="452" height="92" rx="27" fill="#8162b4" stroke="#f4c7ee" stroke-width="5"/><text x="500" y="66" text-anchor="middle" fill="#fff1cd" font-family="system-ui" font-weight="900" font-size="35">KUUNVALON POP</text><text x="500" y="98" text-anchor="middle" fill="#ffdbf4" font-family="system-ui" font-size="23">✦　♪　✦</text>'
+    : '<g transform="translate(-124 0)">'+archedWindow+'</g><g fill="#fffbeb" stroke="#d7a2bb" stroke-width="4"><rect x="678" y="57" width="94" height="105" rx="44"/><rect x="810" y="65" width="87" height="83" rx="10"/></g><g transform="translate(824 77) scale(.6)" opacity=".8"><polygon points="'+star+'" fill="#ffdc97"/></g>';
+  return '<svg class="room-art" aria-hidden="true" viewBox="0 0 1000 560" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="wall" width="60" height="60" patternUnits="userSpaceOnUse">'+wallPattern+'</pattern><linearGradient id="depth" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".48"/></linearGradient></defs><path fill="'+r.wall+'" d="M0 0h1000v310H0Z"/><path fill="url(#wall)" d="M0 0h1000v310H0Z"/><path fill="'+r.floor+'" d="M0 290h1000v270H0Z"/><path fill="url(#depth)" d="M0 290h1000v270H0Z"/><path d="M0 290h1000M0 370h1000M0 449h1000M0 526h1000M130 290 0 546M310 290 226 560M481 290v270m175-270 70 270m116-270 158 250" fill="none" stroke="'+r.trim+'" stroke-opacity=".28" stroke-width="3"/><path d="M0 277h1000v12H0Z" fill="#fff8f1" opacity=".75"/>'+decor+
+    '<ellipse cx="505" cy="438" rx="310" ry="76" fill="'+(id==='kitchen'?'#d9f2d9':id==='stage'?'#bd9be3':id==='home'?'#ffe5d4':'#f6cde8')+'" stroke="#fff4ef" stroke-width="4"/><ellipse cx="505" cy="438" rx="288" ry="64" fill="none" stroke="#fff4ef" stroke-width="2" stroke-dasharray="4 8"/><g fill="#fff8db" opacity=".8"><circle cx="280" cy="442" r="4"/><circle cx="740" cy="437" r="5"/><circle cx="767" cy="424" r="3"/><circle cx="301" cy="426" r="3"/></g></svg>';
+}
+
+export function birthdayCake() {
+  const candles = Array.from({length: 9}, (_, i) => {
+    const x = 28 + i * 18;
+    return '<g class="candle">'+rect(x,54,8,28,i%2 ? '#f194c8' : '#b99aea',3)+path('M'+(x+4)+' 49q-8-7 0-18 8 11 0 18Z','#ffe296')+'</g>';
+  }).join('');
+  return wrap(ellipse(104,168,91,16,'#d1b3e8')+rect(22,122,164,45,'#f4afcf',12)+rect(25,76,158,50,'#ffe6c6',13)+path('M25 90q13 28 27 5 12 23 25 0 13 23 27 0 13 23 27 0 13 23 26 0 17 23 26-4V79H25Z','#f7a8d1')+candles+badge(87,122,.34,'#fff2b8',heart),'0 14 208 175');
+}

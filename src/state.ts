@@ -1,0 +1,345 @@
+import { catalog, definition, phases, recipes, rooms, spawns, supplies } from './content.js';
+import type { Def, Kind, Room } from './content.js';
+
+export type Link = 'carry' | 'store' | 'seat' | 'input' | 'surface';
+export type Entity = {
+  id: string; def: Def; room: Room; x: number; y: number; size?: number;
+  parent?: string; link?: Link; outfit?: Def; dirty?: boolean; pose?: 'sleep' | 'sit' | 'play' | 'wash' | 'teeth';
+};
+export type Game = {
+  version: 1; room: Room; day: number; phase: number; serial: number; entities: Entity[];
+  cafeOpen: boolean; concert: boolean; lights: 'pink' | 'blue'; effect: boolean; muted: boolean;
+  volume: number; slept: boolean; birthday: number; found: boolean;
+};
+export const SAVE = 'ellankittyworld-v1';
+export const BACKUP = SAVE + '-backup';
+const roomExists = (id: unknown) => rooms.some(room => room.id === id);
+const movable = new Set<Kind>(['person','cat','food','ingredient','catfood','toy','outfit','dish','dirty','tool','trash']);
+const characters = new Set<Kind>(['person', 'cat']);
+export const itemKind = (item: Entity) => item.dirty ? 'dirty' : definition(item.def).kind;
+export const canMove = (item: Entity) => movable.has(itemKind(item));
+export const find = (game: Game, id: string) => game.entities.find(item => item.id === id);
+export const children = (game: Game, id: string, link?: Link) =>
+  game.entities.filter(item => item.parent === id && (!link || item.link === link));
+const outfitFor = (id: Def) => id === 'nova' ? 'glitter' : 'casual';
+
+export function newGame(): Game {
+  return {
+    version: 1, room: 'cafe', day: 1, phase: 0, serial: 0, cafeOpen: false, concert: false,
+    lights: 'pink', effect: false, muted: false, volume: .55, slept: false, birthday: 0, found: false,
+    entities: spawns.map(([id, def, room, x, y, size]) => ({
+      id, def, room, x, y, size,
+      ...(definition(def).kind === 'person' ? { outfit: outfitFor(def) } : {}),
+    })),
+  };
+}
+
+function add(game: Game, def: Def, room: Room, x: number, y: number, id?: string): Entity {
+  const item: Entity = { id: id ?? 'item-' + ++game.serial, def, room, x, y };
+  if (definition(def).kind === 'person') item.outfit = outfitFor(def);
+  game.entities.push(item);
+  return item;
+}
+
+function remove(game: Game, target: Entity) {
+  game.entities = game.entities.filter(item => item !== target);
+}
+
+function detach(item: Entity) {
+  delete item.parent;
+  delete item.link;
+  delete item.pose;
+}
+
+function updateRoom(game: Game, item: Entity, room: Room) {
+  item.room = room;
+  for (const child of children(game, item.id)) updateRoom(game, child, room);
+}
+
+function createsCycle(game: Game, item: Entity, target: Entity) {
+  for (let cursor: Entity | undefined = target; cursor; cursor = cursor.parent ? find(game, cursor.parent) : undefined) {
+    if (cursor === item) return true;
+  }
+  return false;
+}
+
+function attach(game: Game, item: Entity, target: Entity, link: Link) {
+  detach(item);
+  item.parent = target.id;
+  item.link = link;
+  item.x = target.x;
+  item.y = target.y;
+  updateRoom(game, item, target.room);
+}
+
+const invalid = 'Kokeile toista paikkaa. Tavara jäi talteen.';
+export type Result = { text: string; changed: boolean; reaction?: string };
+const okay = (text: string, reaction?: string): Result => ({ text, changed: true, reaction });
+const no = (text = invalid): Result => ({ text, changed: false });
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+export function transfer(game: Game, id: string, room: Room): Result {
+  const item = find(game, id);
+  if (!item || !canMove(item)) return no();
+  detach(item);
+  updateRoom(game, item, room);
+  const slots = [[15,75],[24,87],[35,75],[47,78],[57,66],[66,79],[75,86],[87,78]];
+  const neighbors = game.entities.filter(other => other !== item && other.room === room && canMove(other) && !other.parent);
+  const clearance = ([x,y]: number[]) => Math.min(20, ...neighbors.map(other => Math.hypot(x-other.x,(y-other.y)*.65)));
+  slots.sort((left,right) => clearance(right) - clearance(left));
+  [item.x,item.y] = slots[0];
+  game.room = room;
+  return okay(definition(item.def).name + ' saapui huoneeseen.', id);
+}
+
+export function drop(game: Game, id: string, x: number, y: number, targetId?: string): Result {
+  const item = find(game, id);
+  const target = targetId ? find(game, targetId) : undefined;
+  if (!item || !canMove(item) || item.room !== game.room || (targetId && !target) ||
+      (target && (target.room !== item.room || createsCycle(game, item, target)))) return no();
+  if (!target) {
+    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0 || x > 100 || y > 100) return no();
+    detach(item);
+    item.x = clamp(x, 6, 94);
+    item.y = clamp(y, 14, 89);
+    return okay('Siirretty.');
+  }
+
+  const source = itemKind(item);
+  const dest = itemKind(target);
+  const name = definition(target.def).name;
+  if ((source === 'catfood' && (dest === 'cat' || target.def === 'bowl')) ||
+      (source === 'food' && dest === 'person')) {
+    if (target.def === 'bowl') {
+      if (target.dirty) return no('Pese kuppi ennen täyttämistä.');
+      detach(item);
+      item.x = target.x;
+      item.y = target.y;
+      remove(game, target);
+      return okay('Ruokakuppi on täynnä.', item.id);
+    }
+    const dish = definition(item.def).dish;
+    detach(item);
+    if (dish && dish in catalog) {
+      item.def = dish as Def;
+      item.dirty = true;
+      item.x = clamp(target.x + 8, 8, 94);
+      item.y = clamp(target.y + 7, 18, 87);
+    } else remove(game, item);
+    return okay(dest === 'cat' ? name + ' maiskuttelee tyytyväisenä!' : name + ' sanoo: Nam, kiitos!', target.id);
+  }
+  if (source === 'toy' && dest === 'cat') {
+    target.pose = 'play';
+    return okay(name + ' innostui leikkimään!', target.id);
+  }
+  if (source === 'outfit' && dest === 'person') {
+    const next = item.def;
+    item.def = target.outfit ?? 'casual';
+    detach(item);
+    item.x = clamp(target.x - 9, 7, 93);
+    item.y = clamp(target.y + 5, 15, 89);
+    target.outfit = next;
+    return okay(name + ' vaihtoi asun!', target.id);
+  }
+  if (dest === 'device') {
+    if (source !== 'ingredient' || children(game, target.id, 'input').filter(child => child !== item).length >= 2) {
+      return no('Laitteeseen mahtuu kaksi ainesta.');
+    }
+    attach(game, item, target, 'input');
+    return okay('Aines on laitteessa. Käynnistä napauttamalla.', target.id);
+  }
+  if (dest === 'sink' && source === 'dirty') {
+    delete item.dirty;
+    detach(item);
+    item.x = target.x;
+    item.y = clamp(target.y + 13, 15, 89);
+    return okay('Astia on puhdas!', item.id);
+  }
+  if (dest === 'mess' && (item.def === 'mop' || item.def === 'cloth')) {
+    remove(game, target);
+    return okay('Tahra katosi. Siistiä!', item.id);
+  }
+  if (dest === 'bin') {
+    if (source !== 'trash') return no('Roskiin kuuluvat vain paperiroskat.');
+    remove(game, item);
+    return okay('Paperi meni roskiin!', target.id);
+  }
+  if (dest === 'bath' && item.def === 'ella') {
+    item.pose = 'wash';
+    return okay('Ella peseytyi. Kuplia!', item.id);
+  }
+  if (dest === 'person' && target.def === 'ella' && (item.def === 'brush' || item.def === 'towel')) {
+    target.pose = item.def === 'brush' ? 'teeth' : 'wash';
+    return okay(item.def === 'brush' ? 'Ellan hampaat kiiltävät!' : 'Ella peseytyi ja kuivasi kasvot!', target.id);
+  }
+  const seat = (source === 'person' && (dest === 'seat' || dest === 'bed' || dest === 'stage')) ||
+    (source === 'cat' && (dest === 'petbed' || dest === 'tree' || dest === 'stage'));
+  if (seat) {
+    if (children(game, target.id, 'seat').filter(child => child !== item).length >= (dest === 'stage' ? 5 : 1)) return no('Paikka on jo varattu.');
+    attach(game, item, target, 'seat');
+    item.pose = dest === 'bed' || dest === 'petbed' ? 'sleep' : 'sit';
+    if (dest === 'bed' && item.def === 'ella') {
+      game.slept = true;
+      return okay('Hyvää yötä, Ella! Aamun voi aloittaa kellosta.', item.id);
+    }
+    return okay(dest === 'stage' ? name + ' on valmiina esitykseen!' : name + ' sai oman paikan.', item.id);
+  }
+  if (dest === 'storage' && !characters.has(source)) {
+    if (children(game, target.id, 'store').filter(child => child !== item).length >= 6) return no('Kaappi on täynnä.');
+    attach(game, item, target, 'store');
+    return okay('Tallessa kaapissa. Napauta kalustetta noutaaksesi.', target.id);
+  }
+  if (dest === 'table' && !characters.has(source)) {
+    if (children(game, target.id, 'surface').filter(child => child !== item).length >= 4) return no('Pöytä on täynnä.');
+    attach(game, item, target, 'surface');
+    return okay('Tarjolla pöydässä.', target.id);
+  }
+  if (dest === 'person' && source !== 'person' && !['ingredient','catfood','food'].includes(source)) {
+    if (children(game, target.id, 'carry').some(child => child !== item)) return no('Sylissä on jo tavara tai kissa.');
+    attach(game, item, target, 'carry');
+    return okay(source === 'cat' ? name + ' sai kissan syliin!' : name + ' otti tavaran mukaan.', item.id);
+  }
+  return no();
+}
+
+export function cook(game: Game, device: Entity): Result {
+  const recipe = recipes.find(entry => entry.device === device.def);
+  if (!recipe) return no();
+  const inputs = children(game, device.id, 'input');
+  if (inputs.map(item => item.def).sort().join() !== [...recipe.ingredients].sort().join()) {
+    return no('Ainekset ovat tallessa. Tarvitset: ' + recipe.ingredients.map(id => definition(id).name.toLowerCase()).join(' ja ') + '.');
+  }
+  for (const input of inputs) remove(game, input);
+  const made = add(game, recipe.output, device.room, device.x, clamp(device.y + 13, 20, 86));
+  return okay(definition(recipe.output).name + ' on valmis!', made.id);
+}
+
+export function restock(game: Game): Result {
+  const list = supplies[game.room];
+  if (!list) return no();
+  list.forEach((def, index) => {
+    if (!game.entities.some(item => item.def === def && item.room === game.room && !item.dirty && !item.parent)) {
+      add(game, def, game.room, 10 + index * 13, 84);
+    }
+  });
+  return okay('Hyllyllä on taas tarvikkeita!');
+}
+
+export function invite(game: Game, def: 'aava' | 'sumi' | 'nova'): Result {
+  const existing = find(game, def);
+  if (!existing) add(game, def, game.room, def === 'nova' ? 17 : 23, 76, def).size = 13;
+  else if (existing.room !== game.room) transfer(game, def, game.room);
+  return okay(definition(def).name + (def === 'nova' ? ' saapui esiintymään!' : ' saapui ja toivoo herkkua!'), def);
+}
+
+export function tap(game: Game, item: Entity): Result {
+  if (itemKind(item) === 'cat') return no(definition(item.def).name + ' kehrää. Prrr! ♥');
+  if (itemKind(item) === 'device') return cook(game, item);
+  if (itemKind(item) === 'gift') {
+    game.birthday++;
+    return okay('Hyvää 9-vuotissyntymäpäivää, Ella!');
+  }
+  if (itemKind(item) === 'secret') {
+    game.found = true;
+    return okay('Löysit yövalon salaisen tähtikissan!', item.id);
+  }
+  if (itemKind(item) === 'door') return invite(game, 'aava');
+  if (item.pose === 'sleep') return no('Psst… täällä nukutaan.');
+  return no(definition(item.def).name);
+}
+
+export function nextDay(game: Game): Result {
+  if (!game.slept && game.phase === 0) return no('Tämä aamu on jo alkanut!');
+  game.day++;
+  game.phase = 0;
+  game.slept = false;
+  game.concert = false;
+  game.effect = false;
+  const ella = find(game, 'ella');
+  if (ella?.pose === 'sleep') {
+    detach(ella);
+    ella.x = 34;
+    ella.y = 74;
+  }
+  return okay('Hyvää huomenta, Ella!', 'ella');
+}
+
+export function phase(game: Game, index: number): Result {
+  if (!phases[index]) return no();
+  game.phase = index;
+  return okay(phases[index][1] + '.');
+}
+
+const booleanKeys = ['cafeOpen','concert','effect','muted','slept','found'] as const;
+const isInt = (value: unknown) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+const validCoordinate = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100;
+
+export function decode(raw: string | null): Game | undefined {
+  if (!raw) return;
+  try {
+    const game = JSON.parse(raw) as Game;
+    if (!game || game.version !== 1 || !roomExists(game.room) || !isInt(game.day) || game.day < 1 ||
+        !isInt(game.phase) || !phases[game.phase] || !isInt(game.serial) || !isInt(game.birthday) ||
+        !booleanKeys.every(key => typeof game[key] === 'boolean') || !['pink','blue'].includes(game.lights) ||
+        typeof game.volume !== 'number' || game.volume < 0 || game.volume > 1 ||
+        !Array.isArray(game.entities) || game.entities.length > 2000) return;
+    const ids = new Map<string, Entity>();
+    for (const item of game.entities) {
+      if (!item || typeof item.id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(item.id) || ids.has(item.id) || !Object.hasOwn(catalog, item.def) ||
+          !roomExists(item.room) || !validCoordinate(item.x) || !validCoordinate(item.y) ||
+          (item.size !== undefined && (!validCoordinate(item.size) || item.size < 5 || item.size > 55)) ||
+          (item.pose !== undefined && !['sleep','sit','play','wash','teeth'].includes(item.pose)) ||
+          (item.dirty !== undefined && (typeof item.dirty !== 'boolean' || definition(item.def).kind !== 'dish')) ||
+          (item.outfit !== undefined && (!Object.hasOwn(catalog, item.outfit) || definition(item.outfit).kind !== 'outfit'))) return;
+      if (item.id.startsWith('item-') && (!/^item-[1-9][0-9]*$/.test(item.id) || Number(item.id.slice(5)) > game.serial)) return;
+      if ((item.parent === undefined) !== (item.link === undefined) || (item.parent !== undefined && (typeof item.parent !== 'string' || !item.parent))) return;
+      if (item.link && !['carry','store','seat','input','surface'].includes(item.link)) return;
+      ids.set(item.id, item);
+    }
+    for (const [id, def] of spawns) {
+      const expected = definition(def).kind;
+      if ((!movable.has(expected) && expected !== 'mess') || characters.has(expected)) {
+        if (ids.get(id)?.def !== def) return;
+      }
+    }
+    for (const item of ids.values()) {
+      if (!item.parent) continue;
+      const seen = new Set([item.id]);
+      for (let ancestor = item.parent; ancestor;) {
+        const parent = ids.get(ancestor);
+        if (!parent || item.room !== parent.room || seen.has(ancestor)) return;
+        seen.add(ancestor);
+        ancestor = parent.parent ?? '';
+      }
+    }
+    return game;
+  } catch {
+    return undefined;
+  }
+}
+
+export function readSave(storage: Pick<Storage, 'getItem'>) {
+  try {
+    const raw = storage.getItem(SAVE);
+    const game = decode(raw);
+    if (game) return { game, notice: '' };
+    const backup = decode(storage.getItem(BACKUP));
+    if (backup) return { game: backup, notice: 'Viimeisin toimiva tallennus palautettiin.' };
+    return { game: newGame(), notice: raw ? 'Tallennusta ei voitu avata. Aloitetaan uusi leikki.' : '' };
+  } catch {
+    return { game: newGame(), notice: 'Selaintallennus ei ole käytettävissä.' };
+  }
+}
+
+export function writeSave(storage: Pick<Storage, 'getItem' | 'setItem'>, game: Game, reset = false) {
+  try {
+    const raw = JSON.stringify(game);
+    const previous = storage.getItem(SAVE);
+    storage.setItem(SAVE, raw);
+    if (reset) storage.setItem(BACKUP, raw);
+    else if (previous && previous !== raw && decode(previous)) storage.setItem(BACKUP, previous);
+    return true;
+  } catch {
+    return false;
+  }
+}

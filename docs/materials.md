@@ -1,0 +1,14 @@
+# Materiaalit
+
+Kuvallinen ilme kertoo neljästä huoneesta värein ja muodoilla. Kahvila käyttää vaaleanpunaista ja liilaa, keittiö minttua, keikkasali violettia sekä koti persikkaa. Kaikki piirrokset ja sävelet tehtiin tätä peliä varten.
+
+| Tärkeys | Erä | Lähde ja kohdistus |
+|---|---|---|
+| 1 | Neljä huonetta | `src/art.ts`, tausta 1000 × 560. Huoneen sisustusesineiden paikat ovat `src/content.ts`-tiedostossa. |
+| 1 | Ella, ystävät ja yhdeksän kissaa | `src/art.ts`, yhteiset 100 × 100 -pohjat ja asuvärit. Hahmon keskikohta on (50, 58). |
+| 2 | Laitteet, esineet, kalusteet ja juhlakakku | `src/art.ts`, erilliset vektorikerrokset ja yhdeksän kynttilää. |
+| 2 | Valot, konfetti ja reaktiot | `src/style.css`, hidas liike ja vähennetyn liikkeen asetus. |
+| 2 | Kuunvalon pop ja äänitehosteet | `src/audio.ts`, paikallinen Web Audio -synteesi. |
+| 3 | Sovelluskuvakkeet | `public/assets/icon.svg`, PNG-versiot 192 ja 512 pikseliä. Uusinta tarvittaessa `python scripts/icons.py` Pillow-asennuksella. |
+
+Koneellinen luettelo ja suomenkieliset kuvapromptit ovat tiedostossa `public/assets/manifest.json`. Jos jokin erä vaihdetaan, käytä saman ryhmän referenssinä nykyistä piirrosta tai selaimen kuvakaappausta. Säilytä kuvasuhde, läpinäkyvyys ja kiinnityspiste. Sovita uusi väri huoneen palettiin ja testaa pudotuskohde myös puhelinkoossa. Materiaali on julkaisuehdokkaan omaperäinen kuvitus. Lopullisen ilmeen hyväksyntä kuuluu lahjan antajalle.

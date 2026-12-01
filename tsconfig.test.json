@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "module": "NodeNext", "moduleResolution": "NodeNext", "noEmit": false, "outDir": ".delivery-cache/unit" },
+  "include": ["src/content.ts", "src/state.ts", "tests/state.test.ts"]
+}
