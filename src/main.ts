@@ -3,7 +3,7 @@ import { art, birthdayCake, character, roomArt } from './art';
 import { Sounds } from './audio';
 import { definition, phases, recipes, rooms } from './content';
 import type { Room } from './content';
-import { canMove, children, drop, find, invite, itemKind, newGame, nextDay, phase, readSave, restock, tap, transfer, writeSave } from './state';
+import { assessDrop, canMove, children, drop, find, invite, itemKind, newGame, nextDay, phase, readSave, restock, tap, transfer, writeSave } from './state';
 import type { Entity, Result } from './state';
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -33,7 +33,7 @@ function control(label: string, action: string, icon?: string, extra = '') {
 app.replaceChildren(shell(
   '<header class="topbar"><div class="brand"><div class="brand-icon">'+art('paw','#ecb7e9')+'</div><h1>Ella&#39;s K-Pop<br class="brand-break"> Kitty World</h1></div><div class="top-actions" id="top-actions"></div></header>'+
   '<nav class="rooms" aria-label="Huoneet" id="rooms"></nav>'+
-  '<section class="layout"><div class="room-card"><header class="room-head" id="room-head"></header><div class="board" id="board" aria-label="Leikkihuone" role="group"><div class="scenery" id="scenery"></div><div class="tint"></div><div id="sprites"></div><div class="effects" id="effects"></div></div>'+
+  '<section class="layout"><div class="room-card"><header class="room-head" id="room-head"></header><div class="board" id="board" aria-label="Leikkihuone" role="group"><div class="scenery" id="scenery"></div><div class="tint"></div><div id="sprites"></div><div class="effects" id="effects"></div><div id="placements"></div></div>'+
   '<div class="message"><span class="message-icon">'+art('star','#ffdd8e')+'</span><span id="feedback" aria-live="polite"></span></div></div>'+
   '<aside class="tools" aria-label="Huoneen toiminnot"><div class="tools-inner" id="tools"></div></aside></section>'+
   '<dialog id="dialog" aria-labelledby="dialog-title"></dialog>'));
@@ -44,6 +44,7 @@ const board = document.querySelector<HTMLElement>('#board')!;
 const scenery = document.querySelector<HTMLElement>('#scenery')!;
 const sprites = document.querySelector<HTMLElement>('#sprites')!;
 const effects = document.querySelector<HTMLElement>('#effects')!;
+const placements = document.querySelector<HTMLElement>('#placements')!;
 const tools = document.querySelector<HTMLElement>('#tools')!;
 const feedback = document.querySelector<HTMLElement>('#feedback')!;
 const dialog = document.querySelector<HTMLDialogElement>('#dialog')!;
@@ -106,7 +107,11 @@ function draw(after?: Result) {
       : '<p>Vedä tai napauta esinettä. Siirrä hahmoja huoneesta toiseen valitsemalla ne.</p>'+control('Tuo hahmo tänne','bring','door'))+
     '</div>'));
   if (localSelection) tools.querySelector('.selected-name')!.textContent = definition(selectedItem.def).name;
-  if (after) inform(after.text);
+  const targets = showPlacements(localSelection ? selected : '');
+  if (after || localSelection) {
+    const hint = localSelection ? placementHint(targets, selected) : '';
+    inform([after?.text, hint].filter(Boolean).join(' '));
+  }
   sound.update(game.concert && !quiet, game.muted, game.volume);
 }
 
@@ -161,6 +166,45 @@ function apply(result: Result, selection = '') {
   if (result.changed) persist();
   if (result.reaction) sound.chime('happy', game.muted);
 }
+function placementHint(targets: Map<string, string>, source: string, dragging = false) {
+  if (!targets.size) return dragging ? 'Päästä irti vapaassa kohdassa.' : 'Vedä vapaaseen kohtaan tai siirrä huoneeseen.';
+  if (dragging) return 'Vedä korostettuun kohtaan.';
+  const def = find(game, source)?.def;
+  const recipe = recipes.find(entry => def && entry.ingredients.includes(def) && targets.has(entry.device));
+  const cat = [...targets.keys()].find(id => itemKind(find(game, id)!) === 'cat');
+  const example = (recipe && targets.get(recipe.device)) ??
+    (cat && targets.get(cat)) ?? targets.values().next().value;
+  return 'Napauta korostettua kohdetta. ' + example + '.';
+}
+
+function showPlacements(source: string) {
+  const targets = new Map<string, string>();
+  const markers: HTMLButtonElement[] = [];
+  for (const sprite of sprites.querySelectorAll<HTMLButtonElement>('[data-item]')) {
+    const id = sprite.dataset.item!;
+    const result = source ? assessDrop(game, source, id) : undefined;
+    sprite.classList.toggle('placement-ready', !!result?.allowed);
+    if (!result?.allowed) continue;
+    targets.set(id, result.hint);
+    const item = find(game, id)!;
+    const [x] = position(item);
+    const marker = document.createElement('button');
+    marker.type = 'button';
+    marker.className = 'placement-marker';
+    marker.dataset.placement = id;
+    const targetName = definition(item.def).name;
+    marker.setAttribute('aria-label', result.hint.endsWith(' · ' + targetName) ? result.hint : targetName + ' · ' + result.hint);
+    marker.title = result.hint;
+    marker.style.setProperty('--x', x+'%');
+    const height = sprite.offsetHeight;
+    marker.style.setProperty('--marker-y', (sprite.offsetTop - height * .08 - 25)+'px');
+    marker.replaceChildren(shell('<span aria-hidden="true">✓</span>'));
+    markers.push(marker);
+  }
+  placements.replaceChildren(...markers);
+  return targets;
+}
+
 function choose(item: Entity) {
   const previous = find(game, selected);
   const kind = itemKind(item);
@@ -198,11 +242,11 @@ function choose(item: Entity) {
     openDialog('Tähtikissa', '<div class="secret-art">'+character('tahti')+'</div><p>Tähtikissa piileskeli yövalossa!</p>'+control('Jatka leikkiä','close','star','primary'));
     return;
   }
-  if (canMove(item) && !item.pose) result.text = definition(item.def).name + ' valittu. Napauta kohdetta tai siirrä huoneeseen.';
+  if (canMove(item) && !item.pose) result.text = definition(item.def).name + ' valittu.';
   apply(result, canMove(item) && item.id !== selected ? item.id : '');
 }
 
-type Drag = { id: string; pointer: number; x: number; y: number; startX: number; startY: number; moved: boolean; ghost?: HTMLElement; target?: HTMLElement; candidates: Map<string,boolean> };
+type Drag = { id: string; pointer: number; x: number; y: number; startX: number; startY: number; moved: boolean; ghost?: HTMLElement; target?: string; candidates: Map<string,string> };
 let drag: Drag | undefined;
 const stageCoords = (clientX: number, clientY: number) => {
   const rect = board.getBoundingClientRect();
@@ -234,25 +278,27 @@ board.addEventListener('pointermove', event => {
     old.classList.add('held');
     sprites.append(ghost);
     drag.ghost = ghost;
+    drag.candidates = showPlacements(drag.id);
+    inform(placementHint(drag.candidates, drag.id, true));
   }
   drag.ghost!.style.setProperty('--x',(drag.startX+x-drag.x)+'%');
   drag.ghost!.style.setProperty('--y',(drag.startY+y-drag.y)+'%');
-  drag.target?.classList.remove('drop-target');
-  drag.target = hit(event.clientX,event.clientY,drag);
-  if (drag.target && drag.candidates.get(drag.target.dataset.item!)) drag.target.classList.add('drop-target');
+  const target = hit(event.clientX,event.clientY,drag);
+  if (target !== drag.target) {
+    drag.target = target;
+    const hint = target && drag.candidates.get(target);
+    for (const marker of placements.querySelectorAll<HTMLButtonElement>('button')) {
+      marker.classList.toggle('placement-hover', marker.dataset.placement === target);
+    }
+    inform(hint ? 'Päästä irti · ' + hint : placementHint(drag.candidates, drag.id, true));
+  }
 });
 function hit(x: number,y: number, held: Drag) {
   const candidates = document.elementsFromPoint(x,y)
-    .map(node => node.closest<HTMLElement>('[data-item]'))
-    .filter((node): node is HTMLElement => Boolean(node && node.dataset.item !== held.id));
-  for (const candidate of candidates) {
-    const id = candidate.dataset.item!;
-    if (!held.candidates.has(id)) {
-      held.candidates.set(id,drop(structuredClone(game),held.id,0,0,id).changed);
-    }
-    if (held.candidates.get(id)) return candidate;
-  }
-  return candidates[0];
+    .map(node => node.closest<HTMLElement>('[data-placement], [data-item]'))
+    .map(node => node?.dataset.placement ?? node?.dataset.item)
+    .filter((id): id is string => !!id && id !== held.id);
+  return candidates.find(id => held.candidates.has(id)) ?? candidates[0];
 }
 function endDrag(event: PointerEvent, cancel: boolean) {
   if (!drag || event.pointerId !== drag.pointer) return;
@@ -272,7 +318,7 @@ function endDrag(event: PointerEvent, cancel: boolean) {
     return;
   }
   sound.unlock();
-  apply(drop(game,held.id,held.startX+x-held.x,held.startY+y-held.y,target?.dataset.item));
+  apply(drop(game,held.id,held.startX+x-held.x,held.startY+y-held.y,target));
 }
 board.addEventListener('pointerup', event => endDrag(event,false));
 board.addEventListener('pointercancel', event => endDrag(event,true));
@@ -283,6 +329,9 @@ window.addEventListener('pointerup', event => {
   if (!drag?.moved) endDrag(event,false);
 });
 window.addEventListener('pointercancel', event => endDrag(event,true));
+window.addEventListener('resize', () => {
+  if (!drag?.moved) showPlacements(selected);
+});
 
 let dialogFocus: HTMLElement | null = null;
 function openDialog(title: string, body: string, css = '') {
@@ -450,13 +499,14 @@ app.addEventListener('click',event => {
   if (!button) return;
   sound.unlock();
   if (button.dataset.action) action(button.dataset.action);
-  if (button.dataset.item) {
-    const item = find(game,button.dataset.item);
+  const itemId = button.dataset.placement ?? button.dataset.item;
+  if (itemId) {
+    const item = find(game,itemId);
     if (item) choose(item);
   }
   if (event.detail === 0 && !dialog.open && !button.isConnected) {
     const current = Array.from(app.querySelectorAll<HTMLButtonElement>('button')).find(node =>
-      (button.dataset.item && node.dataset.item === button.dataset.item) ||
+      (itemId && node.dataset.item === itemId) ||
       (button.dataset.action && node.dataset.action === button.dataset.action));
     current?.focus();
   }

@@ -8,4 +8,10 @@ P0 etenee siivuittain. Jokaisessa vaiheessa pelitila pysyy riippumattomana käyt
 4. Konsertti, koti, siivous ja syntymäpäivä.
 5. Palvelutyöntekijä, tuotantotestit, laitteen asennusohje ja paikallinen paketti.
 
+## Sijoittelun jatkotyö
+
+1. [Yhteinen sijoitteluarviointi ja kohdevihjeet](stories/06-sijoittelun-pohja.md).
+2. [Kissakahvila](stories/07-kissakahvilan-sijoittelu.md), [Keittiö](stories/08-keittion-sijoittelu.md), [Keikkasali](stories/09-keikkasalin-sijoittelu.md) ja [Ellan koti](stories/10-ellan-kodin-sijoittelu.md).
+3. [Tarkat säännöt](room-rules/README.md) ja niiden automaattiset testit osana koontitarkistusta.
+
 TypeScript määrittelee pelitilan, katalogin ja säännöt. Vite kokoaa staattisen sovelluksen. HTML-painikkeet ja SVG-piirroskerrokset jakavat saman koordinaatiston. Valinta poikkeaa Phaser-oletuksesta, koska peli tarvitsee kohdistettavia esineitä ja mukautuvan käyttöliittymän, mutta ei fysiikkaa eikä ruutusilmukkaa. Web Audio syntetisoi äänet paikallisesti. Palvelutyöntekijä esilataa saman julkaisuversion tiedostot. P1 ja P2 odottavat P0:n laitehyväksyntää.

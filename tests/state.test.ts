@@ -5,6 +5,9 @@ import { art, birthdayCake, character, roomArt } from '../src/art.js';
 import { catalog, definition, recipes, rooms, spawns } from '../src/content.js';
 import { BACKUP, SAVE, children, cook, decode, drop, find, invite, newGame, nextDay, phase, readSave, restock, tap, transfer, writeSave } from '../src/state.js';
 import type { Game } from '../src/state.js';
+import { testRoomRules } from './room-rules.js';
+
+testRoomRules();
 
 const at = (game: Game, id: string) => {
   const item = find(game,id);

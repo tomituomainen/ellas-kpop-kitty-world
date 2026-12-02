@@ -6,6 +6,9 @@ Suunnittele pieni deterministinen vuorovaikutuskerros riippumatta Phaser-näkymi
 Määritelmät (muuttumaton katalogi) ja instanssit (ajonaikainen tila) erotetaan. Huone määrittää taustan, rajat, kävely- ja sijoitusalueet, tasot, laitteiden paikat ja navigoinnin. Oliolla on vakaa yksilöllinen tunniste, määritelmän tunniste, huone/sijainti, koordinaatit, tila, mahdollinen säiliö/paikka/kantaja, ulkoasu ja katselusuunta. Hahmoilla on asu, kannettavat esineet, asento ja valinnaiset tarpeet. Kissoilla on ulkoasu, persoonallisuus ja itsenäinen toiminta. Laitteilla on nimetyt paikat, tuetut toiminnot ja tila. Jokaisella siirreltävällä esineellä on täsmälleen yksi omistaja tai sijainti; estä sisäkkäisten säiliöiden syklit ja kaksoiskappaleet. Validoi viittaukset buildissa tai testeissä.
 
 ## Vuorovaikutustaulukko
+
+Alla on alkuperäinen yleiskuva. [Huonekohtaiset sijoittelusäännöt](room-rules/README.md) kuvaavat käytössä olevat yhdistelmät, rajat, poikkeukset ja testitapaukset.
+
 | Kyvykkyys / kohde | Tulos | Virhetilanne |
 |---|---|---|
 | Siirreltävä / vapaa pinta | Siirrä ja säilytä sijainti | Rajaa tai palauta turvalliseen sijaintiin |

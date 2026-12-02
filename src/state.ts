@@ -92,17 +92,33 @@ export function transfer(game: Game, id: string, room: Room): Result {
   return okay(definition(item.def).name + ' saapui huoneeseen.', id);
 }
 
+type Placement = { allowed: true; hint: string; apply: () => Result } | { allowed: false; reason: string };
+const allow = (hint: string, apply: () => Result): Placement => ({ allowed: true, hint, apply });
+const reject = (reason = invalid): Placement => ({ allowed: false, reason });
+
+export function assessDrop(game: Game, id: string, targetId: string) {
+  const placement = planDrop(game, id, 0, 0, targetId);
+  return placement.allowed ? { allowed: true as const, hint: placement.hint } : placement;
+}
+
 export function drop(game: Game, id: string, x: number, y: number, targetId?: string): Result {
+  const placement = planDrop(game, id, x, y, targetId);
+  return placement.allowed ? placement.apply() : no(placement.reason);
+}
+
+function planDrop(game: Game, id: string, x: number, y: number, targetId?: string): Placement {
   const item = find(game, id);
   const target = targetId ? find(game, targetId) : undefined;
   if (!item || !canMove(item) || item.room !== game.room || (targetId && !target) ||
-      (target && (target.room !== item.room || createsCycle(game, item, target)))) return no();
+      (target && (target.room !== item.room || createsCycle(game, item, target)))) return reject();
   if (!target) {
-    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0 || x > 100 || y > 100) return no();
-    detach(item);
-    item.x = clamp(x, 6, 94);
-    item.y = clamp(y, 14, 89);
-    return okay('Siirretty.');
+    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0 || x > 100 || y > 100) return reject();
+    return allow('Siirrä vapaaseen kohtaan', () => {
+      detach(item);
+      item.x = clamp(x, 6, 94);
+      item.y = clamp(y, 14, 89);
+      return okay('Siirretty.');
+    });
   }
 
   const source = itemKind(item);
@@ -111,95 +127,126 @@ export function drop(game: Game, id: string, x: number, y: number, targetId?: st
   if ((source === 'catfood' && (dest === 'cat' || target.def === 'bowl')) ||
       (source === 'food' && dest === 'person')) {
     if (target.def === 'bowl') {
-      if (target.dirty) return no('Pese kuppi ennen täyttämistä.');
-      detach(item);
-      item.x = target.x;
-      item.y = target.y;
-      remove(game, target);
-      return okay('Ruokakuppi on täynnä.', item.id);
+      if (target.dirty) return reject('Pese kuppi ennen täyttämistä.');
+      return allow('Täytä ruokakuppi', () => {
+        detach(item);
+        item.x = target.x;
+        item.y = target.y;
+        remove(game, target);
+        return okay('Ruokakuppi on täynnä.', item.id);
+      });
     }
-    const dish = definition(item.def).dish;
-    detach(item);
-    if (dish && dish in catalog) {
-      item.def = dish as Def;
-      item.dirty = true;
-      item.x = clamp(target.x + 8, 8, 94);
-      item.y = clamp(target.y + 7, 18, 87);
-    } else remove(game, item);
-    return okay(dest === 'cat' ? name + ' maiskuttelee tyytyväisenä!' : name + ' sanoo: Nam, kiitos!', target.id);
+    return allow(dest === 'cat' ? 'Ruoki kissa' : 'Tarjoile herkku', () => {
+      const dish = definition(item.def).dish;
+      detach(item);
+      if (dish && dish in catalog) {
+        item.def = dish as Def;
+        item.dirty = true;
+        item.x = clamp(target.x + 8, 8, 94);
+        item.y = clamp(target.y + 7, 18, 87);
+      } else remove(game, item);
+      return okay(dest === 'cat' ? name + ' maiskuttelee tyytyväisenä!' : name + ' sanoo: Nam, kiitos!', target.id);
+    });
   }
   if (source === 'toy' && dest === 'cat') {
-    target.pose = 'play';
-    return okay(name + ' innostui leikkimään!', target.id);
+    return allow('Leiki kissan kanssa', () => {
+      target.pose = 'play';
+      return okay(name + ' innostui leikkimään!', target.id);
+    });
   }
   if (source === 'outfit' && dest === 'person') {
-    const next = item.def;
-    item.def = target.outfit ?? 'casual';
-    detach(item);
-    item.x = clamp(target.x - 9, 7, 93);
-    item.y = clamp(target.y + 5, 15, 89);
-    target.outfit = next;
-    return okay(name + ' vaihtoi asun!', target.id);
+    return allow('Vaihda asu', () => {
+      const next = item.def;
+      item.def = target.outfit ?? 'casual';
+      detach(item);
+      item.x = clamp(target.x - 9, 7, 93);
+      item.y = clamp(target.y + 5, 15, 89);
+      target.outfit = next;
+      return okay(name + ' vaihtoi asun!', target.id);
+    });
   }
   if (dest === 'device') {
     if (source !== 'ingredient' || children(game, target.id, 'input').filter(child => child !== item).length >= 2) {
-      return no('Laitteeseen mahtuu kaksi ainesta.');
+      return reject('Laitteeseen mahtuu vain kaksi ainesta.');
     }
-    attach(game, item, target, 'input');
-    return okay('Aines on laitteessa. Käynnistä napauttamalla.', target.id);
+    return allow('Lisää aines · ' + name, () => {
+      attach(game, item, target, 'input');
+      return okay('Aines on laitteessa. Käynnistä napauttamalla.', target.id);
+    });
   }
   if (dest === 'sink' && source === 'dirty') {
-    delete item.dirty;
-    detach(item);
-    item.x = target.x;
-    item.y = clamp(target.y + 13, 15, 89);
-    return okay('Astia on puhdas!', item.id);
+    return allow('Pese astia', () => {
+      delete item.dirty;
+      detach(item);
+      item.x = target.x;
+      item.y = clamp(target.y + 13, 15, 89);
+      return okay('Astia on puhdas!', item.id);
+    });
   }
   if (dest === 'mess' && (item.def === 'mop' || item.def === 'cloth')) {
-    remove(game, target);
-    return okay('Tahra katosi. Siistiä!', item.id);
+    return allow('Pyyhi sotku', () => {
+      remove(game, target);
+      return okay('Tahra katosi. Siistiä!', item.id);
+    });
   }
   if (dest === 'bin') {
-    if (source !== 'trash') return no('Roskiin kuuluvat vain paperiroskat.');
-    remove(game, item);
-    return okay('Paperi meni roskiin!', target.id);
+    if (source !== 'trash') return reject('Roskiin kuuluvat vain paperiroskat.');
+    return allow('Heitä paperi roskiin', () => {
+      remove(game, item);
+      return okay('Paperi meni roskiin!', target.id);
+    });
   }
   if (dest === 'bath' && item.def === 'ella') {
-    item.pose = 'wash';
-    return okay('Ella peseytyi. Kuplia!', item.id);
+    return allow('Pese Ella', () => {
+      item.pose = 'wash';
+      return okay('Ella peseytyi. Kuplia!', item.id);
+    });
   }
   if (dest === 'person' && target.def === 'ella' && (item.def === 'brush' || item.def === 'towel')) {
-    target.pose = item.def === 'brush' ? 'teeth' : 'wash';
-    return okay(item.def === 'brush' ? 'Ellan hampaat kiiltävät!' : 'Ella peseytyi ja kuivasi kasvot!', target.id);
+    const brushing = item.def === 'brush';
+    return allow(brushing ? 'Pese Ellan hampaat' : 'Kuivaa Ellan kasvot', () => {
+      target.pose = brushing ? 'teeth' : 'wash';
+      return okay(brushing ? 'Ellan hampaat kiiltävät!' : 'Ella peseytyi ja kuivasi kasvot!', target.id);
+    });
   }
   const seat = (source === 'person' && (dest === 'seat' || dest === 'bed' || dest === 'stage')) ||
     (source === 'cat' && (dest === 'petbed' || dest === 'tree' || dest === 'stage'));
   if (seat) {
-    if (children(game, target.id, 'seat').filter(child => child !== item).length >= (dest === 'stage' ? 5 : 1)) return no('Paikka on jo varattu.');
-    attach(game, item, target, 'seat');
-    item.pose = dest === 'bed' || dest === 'petbed' ? 'sleep' : 'sit';
-    if (dest === 'bed' && item.def === 'ella') {
-      game.slept = true;
-      return okay('Hyvää yötä, Ella! Aamun voi aloittaa kellosta.', item.id);
-    }
-    return okay(dest === 'stage' ? name + ' on valmiina esitykseen!' : name + ' sai oman paikan.', item.id);
+    if (children(game, target.id, 'seat').filter(child => child !== item).length >= (dest === 'stage' ? 5 : 1)) return reject('Paikka on jo varattu.');
+    const sleeping = dest === 'bed' || dest === 'petbed';
+    const hint = sleeping ? 'Nukkumaan' : dest === 'stage' ? 'Esiintymään' : dest === 'tree' ? 'Kiipeämään' : 'Istumaan';
+    return allow(hint + ' · ' + name, () => {
+      attach(game, item, target, 'seat');
+      item.pose = sleeping ? 'sleep' : 'sit';
+      if (dest === 'bed' && item.def === 'ella') {
+        game.slept = true;
+        return okay('Hyvää yötä, Ella! Aamun voi aloittaa kellosta.', item.id);
+      }
+      return okay(dest === 'stage' ? name + ' on valmiina esitykseen!' : name + ' sai oman paikan.', item.id);
+    });
   }
   if (dest === 'storage' && !characters.has(source)) {
-    if (children(game, target.id, 'store').filter(child => child !== item).length >= 6) return no('Kaappi on täynnä.');
-    attach(game, item, target, 'store');
-    return okay('Tallessa kaapissa. Napauta kalustetta noutaaksesi.', target.id);
+    if (children(game, target.id, 'store').filter(child => child !== item).length >= 6) return reject('Säilytyspaikka on täynnä.');
+    return allow('Laita talteen · ' + name, () => {
+      attach(game, item, target, 'store');
+      return okay('Tallessa kaapissa. Napauta kalustetta noutaaksesi.', target.id);
+    });
   }
   if (dest === 'table' && !characters.has(source)) {
-    if (children(game, target.id, 'surface').filter(child => child !== item).length >= 4) return no('Pöytä on täynnä.');
-    attach(game, item, target, 'surface');
-    return okay('Tarjolla pöydässä.', target.id);
+    if (children(game, target.id, 'surface').filter(child => child !== item).length >= 4) return reject('Pöytä on täynnä.');
+    return allow('Laita pöydälle', () => {
+      attach(game, item, target, 'surface');
+      return okay('Tarjolla pöydässä.', target.id);
+    });
   }
   if (dest === 'person' && source !== 'person' && !['ingredient','catfood','food'].includes(source)) {
-    if (children(game, target.id, 'carry').some(child => child !== item)) return no('Sylissä on jo tavara tai kissa.');
-    attach(game, item, target, 'carry');
-    return okay(source === 'cat' ? name + ' sai kissan syliin!' : name + ' otti tavaran mukaan.', item.id);
+    if (children(game, target.id, 'carry').some(child => child !== item)) return reject('Sylissä on jo tavara tai kissa.');
+    return allow(source === 'cat' ? 'Kissa syliin' : 'Tavara mukaan', () => {
+      attach(game, item, target, 'carry');
+      return okay(source === 'cat' ? name + ' sai kissan syliin!' : name + ' otti tavaran mukaan.', item.id);
+    });
   }
-  return no();
+  return reject();
 }
 
 export function cook(game: Game, device: Entity): Result {

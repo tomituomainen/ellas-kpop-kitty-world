@@ -18,13 +18,14 @@ Avaa http://localhost:5173. VS Codessa voit käynnistää pelin Chromessa myös 
 
 ## Leiki
 
-Vedä esine hahmolle, huonekalulle tai vapaalle lattialle. Voit myös napauttaa ensin esinettä ja sitten kohdetta. Napauta kissaa silittääksesi. Kun hahmo tai esine on valittu, **Siirrä huoneeseen** avaa huonevalikon. Kello vaihtaa päivän vaihetta. Peli tallentaa toiminnan selaimeen.
+Vedä esine hahmolle, huonekalulle tai vapaaseen kohtaan. Voit myös napauttaa ensin esinettä ja sitten kohdetta. Korostus ja ✓ näyttävät sopivat kohteet heti valinnan tai vedon alussa. Napauta kissaa silittääksesi. Kun hahmo tai esine on valittu, **Siirrä huoneeseen** avaa huonevalikon. Kello vaihtaa päivän vaihetta. Peli tallentaa toiminnan selaimeen.
 
 ## Määrittely ja jatkaminen
 
 - [Visio](docs/game-vision.md)
 - [Pelisuunnitelma](docs/game-design.md)
 - [Mekaniikat](docs/game-mechanics.md)
+- [Huonekohtaiset sijoittelusäännöt](docs/room-rules/README.md)
 - [Sisältökatalogi](docs/game-content.md)
 - [Visuaalinen tyyli ja ääni](docs/art-direction.md)
 - [Hyväksymiskriteerit](docs/acceptance-criteria.md)

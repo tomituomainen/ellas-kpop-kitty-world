@@ -1,5 +1,17 @@
 # Edistyminen
 
+## 2.12.2026 · Huonekohtaiset sijoittelusäännöt ja kohdevihjeet
+
+Storyt 06–10 toteutettiin. [Sijoittelusäännöt](room-rules/README.md) kuvaavat neljän huoneen kohteet, hyväksytyt yhdistelmät, kapasiteetit, seuraukset ja hylkäykset. Sääntösivujen testitapaukset tarkistavat pelin toimintaa ja tallennettavaa tilaa. Sijoitteluarviointi on yhteinen kohdevihjeille, napautukselle ja vedolle.
+
+Korostus ja ✓ näkyvät heti, kun pelaaja valitsee siirrettävän olion tai aloittaa vedon. Merkki toimii myös osittain peittyneen kohteen valintaan. Olemassa olevat sijoittelusäännöt ja tallennemuoto säilyivät. Keittiön lyhyt vihje suosittelee sopivaa reseptilaitetta, kun siinä on tilaa.
+
+- `npm.cmd run package` läpäisi lintin, 73 sääntö-, tila- ja materiaalitestiä, typecheckin ja tuotantokoosteen. Playwrightissa 14 testiä läpäisi ja kaksi ohitettiin suunnitellusti testiprofiilin perusteella. Offline-testissä valittiin ja käytettiin kohdevihjettä kaikissa neljässä huoneessa.
+- Neljän huoneen kuvat tarkastettiin [työpöydällä](../test-results/kohdevihjeet-tyopoyta.png), [Androidin pystynäkymässä](../test-results/kohdevihjeet-android-pysty.png) ja [Androidin vaakanäkymässä](../test-results/kohdevihjeet-android-vaaka.png). Vaakanäkymässä palauterivin teksti näkyy pelialueen alla ilman vieritystä. Joidenkin alareunassa olevien hahmojen nimilaput osuvat osittain pelialueen reunan taakse vaakanäkymässä.
+- Paikallinen [ZIP-paketti](../release/ellas-kpop-kitty-world.zip) luotiin koontitarkistuksen jälkeen. SHA-256 `0a2182f938c678a1bfe94f9a1be6570b6b0aedc8067f295bba3242eaa6a1ca53`.
+
+Androidin laitehyväksyntä on avoin. Kokeile varsinaisella kohdelaitteella [paikallisen asennuksen ohjeella](install.md), löytääkö pelaaja ilman aikuisen ohjetta kissanpedin ja taikinalle uunin. Katkaise sen jälkeen verkko ja toista molemmat. Androidin USB-työkalua ei löytynyt tämän ajon PowerShell-polusta.
+
 ## 1.12.2026 · Paikallinen julkaisuehdokas
 
 Neljä leikkihuonetta, Ella ja kolme ystävää, yhdeksän kissaa ja 52 käytettävää esinemääritelmää. Kahvilassa voi palvella vieraita ja keittiössä valmistaa kolme reseptiä. Kuunvalon pop -keikka käyttää omaperäistä äänisilmukkaa, kahta lavavaloväriä ja konfettia. Ellan kodista löytyvät iltatoimet, yövalon salaisuus ja toistettava syntymäpäiväjuhla yhdeksällä kynttilällä.
