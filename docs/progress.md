@@ -1,5 +1,11 @@
 # Edistyminen
 
+## 9.12.2026 · Pienemmät reittinuolet
+
+Etualan reittiviivojen pituus puolitettiin. Nuolenpään leveys ja korkeus pienennettiin 70 prosenttiin aiemmasta. Kärjet pysyvät samoissa kohdissa. `npm.cmd run build` ja kolme kohdennettua Playwright-testiä läpäisivät. Yksi testi ohitettiin selainprofiilin mukaan. [Ruutukaappaukset työpöydältä ja Android-emulaatiosta](../test-results/story-11-pienet-nuolet/reittinuolet.png)
+
+[Paikallinen ZIP](../release/ellas-kpop-kitty-world.zip) vastaa tuotantokoostetta. SHA-256 `4661ed71ce0f713b46911df85f7b3eea5301c6769fe2dcc4bd0e6c7f9f0a7cd1`.
+
 ## 9.12.2026 · Lähitoiminnot näppäimistöllä
 
 Nuolinäppäimillä ohjatessa Enter ja välilyönti käyttävät näkyvää ✓-lähitoimintoa ilman kohdemerkin erillistä kohdistamista. Sarkaimella kohdistetut painikkeet säilyttävät normaalin näppäinkäytön. Vitriinin lisäksi jääkaapilla, vaaterekillä ja vaatekaapilla on oma lähitoiminto. [Säilytyskalusteiden korostukset työpöydällä ja Android-emulaatiossa](../test-results/story-11-nappaimisto/sailytyskalusteet.png)

@@ -105,9 +105,9 @@ function floorExit(direction: 'left' | 'right') {
   const y = 560 * floorWalk.y / 100;
   const transform = direction === 'left' ? 'translate(0 '+y+')' : 'translate(1000 '+y+') scale(-1 1)';
   return '<g data-floor-exit="'+direction+'" transform="'+transform+'" stroke-linecap="round" stroke-linejoin="round">'+
-    '<path d="M278 0H68" stroke="#fff4e8" stroke-width="6" vector-effect="non-scaling-stroke"/>'+
-    '<path d="M278 0H68" stroke="#704b97" stroke-width="2.5" vector-effect="non-scaling-stroke"/>'+
-    '<path d="M36 0L79-22V22Z" fill="#704b97" stroke="#fff4e8" stroke-width="1.5" vector-effect="non-scaling-stroke"/></g>';
+    '<path d="M163.4 0H58.4" stroke="#fff4e8" stroke-width="6" vector-effect="non-scaling-stroke"/>'+
+    '<path d="M163.4 0H58.4" stroke="#704b97" stroke-width="2.5" vector-effect="non-scaling-stroke"/>'+
+    '<path d="M36 0L66.1-15.4V15.4Z" fill="#704b97" stroke="#fff4e8" stroke-width="1.5" vector-effect="non-scaling-stroke"/></g>';
 }
 
 export function roomArt(id: Room) {
