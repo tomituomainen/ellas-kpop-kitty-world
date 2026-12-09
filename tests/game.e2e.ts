@@ -344,12 +344,14 @@ test('Tuotantoversio ja äänet toimivat ilman verkkoa', async ({page,context},i
   await room(page,'cafe');
   await pair(page,'catfood','luna');
   await expect(message(page)).toContainText('maiskuttelee');
-  for (const [id, source, target] of [
-    ['cafe','yarn','luna'], ['kitchen','dough','oven'],
-    ['stage','disco','platform'], ['home','mochi','petbed2'],
-  ]) {
+  for (const [id, source, target, exits] of [
+    ['cafe','yarn','luna',['right']], ['kitchen','dough','oven',['left','right']],
+    ['stage','disco','platform',['left','right']], ['home','mochi','petbed2',['left']],
+  ] as const) {
     await room(page,id);
     await expect(page.locator('.room-art')).toBeVisible();
+    expect(await page.locator('[data-floor-exit]').evaluateAll(elements =>
+      elements.map(element => element.getAttribute('data-floor-exit')))).toEqual(exits);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await tap(page,source);
     await expect(marker(page,target)).toBeVisible();
@@ -449,6 +451,11 @@ test('Androidin vaakasuunta mahtuu ruudulle',async ({page},info) => {
     await room(page,id);
     const board = await page.locator('#board').boundingBox();
     expect(board!.y + board!.height).toBeLessThan(393);
+    for (const exit of await page.locator('[data-floor-exit]').all()) {
+      const bounds = (await exit.boundingBox())!;
+      expect(bounds.y).toBeGreaterThan(board!.y + board!.height * .85);
+      expect(bounds.y + bounds.height).toBeLessThan(board!.y + board!.height);
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(851);
     await item(page,source).tap();
     await expect(marker(page,target)).toBeVisible();

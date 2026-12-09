@@ -30,7 +30,7 @@ Lattian napautusta voi kokeilla myöhemmin valinnaisena ohjaustapana. Ella käve
 
 ## Hyväksymiskriteerit
 
-- Ella näkyy ohjattavana kaikissa neljässä huoneessa. Esineen valitseminen, sijoittaminen ja valinnan peruminen eivät vaihda ohjattavaa hahmoa. Ellan kulku onnistuu molempiin suuntiin kaikista kolmesta huonerajasta ja pysähtyy maailman päissä.
+- Ella näkyy ohjattavana kaikissa neljässä huoneessa. Esineen valitseminen, sijoittaminen ja valinnan peruminen eivät vaihda ohjattavaa hahmoa. Ellan kulku onnistuu molempiin suuntiin kaikista kolmesta huonerajasta ja pysähtyy maailman päissä. Etualan reittiviivat ja nuolet osoittavat naapurihuoneisiin vievät reunat.
 - Ylös siirtää Ellan vain yhdelle taaemmalle tasolle. Suunta ylös tai alas säilyttää Ellan sijainnin vaakasuunnassa. Ylätasolla kävely pysähtyy pöydän, lavan reunan tai sängyn kohdalla. Jos ylös siirtyminen estyy, pelaaja saa lyhyen vihjeen.
 - Vitriini, reseptilaitteet, lava, pesunurkkaus ja sänky ovat saavutettavissa taulukon mukaisesti. ✓ ilmestyy sopivalla tasolla lähialueella. Kävely kohteen ohi tai kohteen napautus etäältä ei käynnistä Ellan lähitoimintoa. Käyttö tuottaa nykyisen toiminnon palautteen. Varattu sänky, täysi lava ja väärä resepti eivät muuta peliä virheellisesti.
 - Ella ja kannettava esine tai kissa siirtyvät yhdessä. Lähtö istuma- tai esiintymispaikasta vapauttaa paikan. Jos pelaaja liikuttaa nukkuvaa Ellaa, Ella nousee sängystä ja päivä pysyy samana. **Aloita aamu** toimii tässäkin tapauksessa vain kerran.

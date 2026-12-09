@@ -8,7 +8,7 @@ Käytä [Android- tai selainasennuksen ohjetta](../install.md). Merkitse jokaise
 
 | Kohta | Kokeile | Tulos ja havainto |
 | --- | --- | --- |
-| Huonerajat | Pidä oikeaa nuolta pohjassa kahvilasta kotiin. Palaa vasemmalle. Kokeile myös maailman päätyjä ja huonevälilehtiä. | |
+| Huonerajat | Seuraa lattian reittinuolia kahvilasta kotiin ja takaisin. Tarkista, että keittiössä ja keikkasalissa on kaksi nuolta ja päätyhuoneissa yksi. Kokeile, ohjaavatko nuolet palaamaan etualalle ylätasolta. | |
 | Kahvilan pöytä | Kokeile nousta pöydän kohdalla ja sen molemmin puolin. Kävele ylätasolla pöytää kohti ja tarkista, että Ella pysähtyy. Palaa alas ja kierrä pöytä etualan kautta. Avaa vitriini ✓-merkistä. | |
 | Keittiö | Siirry koneiden eteen ja kävele uunilta juomalaitteelle. Tarkista, vaihtuuko merkki odotetusti. Laita taikina uuniin ja paista. Kokeile myös tyhjää laitetta. | |
 | Lava | Kokeile ylös lavan sivussa ja kahdessa eri kohdassa lavan leveydellä. Katso, osuvatko Ellan jalat lavan pintaan. Valitse **Esiintymään**, käynnistä keikka ja kävele alas. | |

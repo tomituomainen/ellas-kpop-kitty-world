@@ -1,4 +1,4 @@
-import { definition, rooms } from './content.js';
+import { definition, floorWalk, rooms } from './content.js';
 import type { Def, Room } from './content.js';
 
 const ink = '#62446f';
@@ -101,8 +101,19 @@ export function character(def: Def, outfit?: Def, pose?: string) {
 const archedWindow = '<g transform="translate(347 59)"><path d="M0 153V64a73 73 0 0 1 146 0v89Z" fill="#fff3ef" stroke="#ad80b2" stroke-width="5"/><path d="M12 142V65a61 61 0 0 1 122 0v77Z" fill="#c6e8f7"/><path d="M12 117q29-21 58 0 37-30 64-5v30H12Z" fill="#aedcc6"/><path d="M26 66q8-11 17-2 10-7 14 3H26m62 14q10-13 19-1 11-8 16 3H88" fill="#fff7ed"/><path d="M73 9v134M13 90h120" stroke="#fff4ee" stroke-width="5"/><rect x="-7" y="146" width="160" height="10" rx="5" fill="#f3c5da"/></g>';
 const garland = '<path d="M0 30Q100 135 205 35m590 0Q895 135 1000 30" fill="none" stroke="#b090b6" stroke-width="4"/><g fill="#e69fc3"><path d="m27 55 27 17-21 14Z"/><path d="m106 83 30-5-8 26Z"/><path d="m826 61 29 13-14 20Z"/><path d="m920 73 25-11-3 25Z"/></g><g fill="#c2ace7"><path d="m66 76 27 6-15 22Z"/><path d="m153 73 29-15-2 27Z"/><path d="m868 79 31 1-16 22Z"/><path d="m954 58 27-16-2 25Z"/></g>';
 
+function floorExit(direction: 'left' | 'right') {
+  const y = 560 * floorWalk.y / 100;
+  const transform = direction === 'left' ? 'translate(0 '+y+')' : 'translate(1000 '+y+') scale(-1 1)';
+  return '<g data-floor-exit="'+direction+'" transform="'+transform+'" stroke-linecap="round" stroke-linejoin="round">'+
+    '<path d="M278 0H68" stroke="#fff4e8" stroke-width="6" vector-effect="non-scaling-stroke"/>'+
+    '<path d="M278 0H68" stroke="#704b97" stroke-width="2.5" vector-effect="non-scaling-stroke"/>'+
+    '<path d="M36 0L79-22V22Z" fill="#704b97" stroke="#fff4e8" stroke-width="1.5" vector-effect="non-scaling-stroke"/></g>';
+}
+
 export function roomArt(id: Room) {
-  const r = rooms.find(room => room.id === id)!;
+  const index = rooms.findIndex(room => room.id === id);
+  const r = rooms[index];
+  const exits = (index > 0 ? floorExit('left') : '') + (index < rooms.length - 1 ? floorExit('right') : '');
   const wallPattern = id === 'kitchen'
     ? '<path d="M0 0h60v60H0Z" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="2"/>'
     : '<circle cx="7" cy="12" r="2" fill="#fff" opacity=".55"/><circle cx="37" cy="43" r="2" fill="#fff" opacity=".47"/><path d="M28 15v10m-5-5h10" stroke="#fff" stroke-width="2" opacity=".52"/>';
@@ -112,7 +123,7 @@ export function roomArt(id: Room) {
     : id === 'stage' ? '<path d="M0 0h205l-13 171-192 42ZM1000 0H795l13 171 192 42Z" fill="#9674c4"/><path d="M10 0v194m54-194v180m54-180v171m54-171v160M990 0v194M936 0v180M882 0v171M828 0v160" stroke="#a78ad0" stroke-width="16"/><rect x="274" y="21" width="452" height="92" rx="27" fill="#8162b4" stroke="#f4c7ee" stroke-width="5"/><text x="500" y="66" text-anchor="middle" fill="#fff1cd" font-family="system-ui" font-weight="900" font-size="35">KUUNVALON POP</text><text x="500" y="98" text-anchor="middle" fill="#ffdbf4" font-family="system-ui" font-size="23">✦　♪　✦</text>'
     : '<g transform="translate(-124 0)">'+archedWindow+'</g><g fill="#fffbeb" stroke="#d7a2bb" stroke-width="4"><rect x="678" y="57" width="94" height="105" rx="44"/><rect x="810" y="65" width="87" height="83" rx="10"/></g><g transform="translate(824 77) scale(.6)" opacity=".8"><polygon points="'+star+'" fill="#ffdc97"/></g>';
   return '<svg class="room-art" aria-hidden="true" viewBox="0 0 1000 560" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="wall" width="60" height="60" patternUnits="userSpaceOnUse">'+wallPattern+'</pattern><linearGradient id="depth" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".48"/></linearGradient></defs><path fill="'+r.wall+'" d="M0 0h1000v310H0Z"/><path fill="url(#wall)" d="M0 0h1000v310H0Z"/><path fill="'+r.floor+'" d="M0 290h1000v270H0Z"/><path fill="url(#depth)" d="M0 290h1000v270H0Z"/><path d="M0 290h1000M0 370h1000M0 449h1000M0 526h1000M130 290 0 546M310 290 226 560M481 290v270m175-270 70 270m116-270 158 250" fill="none" stroke="'+r.trim+'" stroke-opacity=".28" stroke-width="3"/><path d="M0 277h1000v12H0Z" fill="#fff8f1" opacity=".75"/>'+decor+
-    '<ellipse cx="505" cy="438" rx="310" ry="76" fill="'+(id==='kitchen'?'#d9f2d9':id==='stage'?'#bd9be3':id==='home'?'#ffe5d4':'#f6cde8')+'" stroke="#fff4ef" stroke-width="4"/><ellipse cx="505" cy="438" rx="288" ry="64" fill="none" stroke="#fff4ef" stroke-width="2" stroke-dasharray="4 8"/><g fill="#fff8db" opacity=".8"><circle cx="280" cy="442" r="4"/><circle cx="740" cy="437" r="5"/><circle cx="767" cy="424" r="3"/><circle cx="301" cy="426" r="3"/></g></svg>';
+    '<ellipse cx="505" cy="438" rx="310" ry="76" fill="'+(id==='kitchen'?'#d9f2d9':id==='stage'?'#bd9be3':id==='home'?'#ffe5d4':'#f6cde8')+'" stroke="#fff4ef" stroke-width="4"/><ellipse cx="505" cy="438" rx="288" ry="64" fill="none" stroke="#fff4ef" stroke-width="2" stroke-dasharray="4 8"/><g fill="#fff8db" opacity=".8"><circle cx="280" cy="442" r="4"/><circle cx="740" cy="437" r="5"/><circle cx="767" cy="424" r="3"/><circle cx="301" cy="426" r="3"/></g>'+exits+'</svg>';
 }
 
 export function birthdayCake() {

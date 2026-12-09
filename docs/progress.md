@@ -1,5 +1,13 @@
 # Edistyminen
 
+## 9.12.2026 · Etualan reittinuolet
+
+Etualan lattiaan lisättiin reittiviivat naapurihuoneisiin. Kahvilassa nuoli osoittaa oikealle, Ellan kodissa vasemmalle ja keittiössä sekä keikkasalissa kumpaankin suuntaan. Nuolten paikat vastaavat kävelyreitin korkeutta.
+
+`npm.cmd run lint`, `npm.cmd test` (78 testiä) ja `npm.cmd run build` läpäisivät. Kohdennettu Playwright-ajo tarkisti nuolten suunnat offline-tilassa, huonerajojen kävelyn ja Androidin vaakanäkymän. Viisi testiä läpäisi ja yksi ohitettiin selainprofiilin mukaan. [Ruutukaappaukset työpöydältä ja Android-emulaatiosta](../test-results/story-11-nuolet/reittinuolet.png)
+
+[Paikallinen ZIP](../release/ellas-kpop-kitty-world.zip) vastaa tuotantokoostetta. SHA-256 `a8d397d63c4cd40b9562367892f744a5141d0894f505f3738069136337dc0168`.
+
 ## 9.12.2026 · Tasonvaihto samasta kohdasta
 
 Pelikokeilun jälkeen tasonvaihto muutettiin toimimaan suoraan Ellan kohdalta. Kahvilassa pöytä ja kotona sänky katkaisevat ylätason kävelyreitin. Keittiön ylätaso kattaa koko kävelyalueen. Keikkasalissa nousu ja ylätason kävely ovat mahdollisia lavan kohdalla. Etualalle voi palata samasta kohdasta. Käytettävissä oleva ylös- tai alaspainike korostuu.
