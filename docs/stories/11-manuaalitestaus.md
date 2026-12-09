@@ -9,10 +9,10 @@ Käytä [Android- tai selainasennuksen ohjetta](../install.md). Merkitse jokaise
 | Kohta | Kokeile | Tulos ja havainto |
 | --- | --- | --- |
 | Huonerajat | Pidä oikeaa nuolta pohjassa kahvilasta kotiin. Palaa vasemmalle. Kokeile myös maailman päätyjä ja huonevälilehtiä. | |
-| Tiskin sivu | Etsi kahvilassa oikealla oleva kulkunuoli. Siirry ylös ja kävele vitriinin kohdalle. Avaa vitriini ✓-merkistä. Tarkista Ellan sijainti pöydän ja tiskin suhteen. | |
+| Kahvilan pöytä | Kokeile nousta pöydän kohdalla ja sen molemmin puolin. Kävele ylätasolla pöytää kohti ja tarkista, että Ella pysähtyy. Palaa alas ja kierrä pöytä etualan kautta. Avaa vitriini ✓-merkistä. | |
 | Keittiö | Siirry koneiden eteen ja kävele uunilta juomalaitteelle. Tarkista, vaihtuuko merkki odotetusti. Laita taikina uuniin ja paista. Kokeile myös tyhjää laitetta. | |
-| Lava | Kävele ylös lavan keskeltä. Katso, osuvatko Ellan jalat lavan pintaan. Valitse **Esiintymään**, käynnistä keikka ja kävele alas. | |
-| Koti | Kävele altaalle ja valitse **Peseydy**. Palaa alas ja kävele sängylle. Paina ✓, nouse kävelemällä ja tarkista päivän numero. Kokeile sitten **Aloita aamu** kahdesti. | |
+| Lava | Kokeile ylös lavan sivussa ja kahdessa eri kohdassa lavan leveydellä. Katso, osuvatko Ellan jalat lavan pintaan. Valitse **Esiintymään**, käynnistä keikka ja kävele alas. | |
+| Koti | Nouse sängyn sivulta ja kävele ylätasolla sänkyä kohti. Tarkista pysähtyminen. Kävele altaalle ja valitse **Peseydy**. Palaa alas ja kävele sängylle. Paina ✓, nouse kävelemällä ja tarkista päivän numero. Kokeile sitten **Aloita aamu** kahdesti. | |
 | Valinta ja kantaminen | Valitse vaate, pue se Ellalle ja peru uusi esinevalinta. Vedä kissa Ellan syliin, kävele huonerajan yli ja tarkista, että kissa seuraa. | |
 | Pysähtyminen | Päästä irti nuolesta kesken liikkeen, vedä sormi painikkeen ulkopuolelle tai vaihda sovellusta kesken painalluksen. Tarkista mihin liike pysähtyy. | |
 | Pysty ja vaaka | Käännä näyttöä altaalla tai lavalla. Kokeile kohdemerkkiä ja vedä lähistöllä olevaa esinettä. Tarkista, näkyvätkö kaikki nuolipainikkeet ja Ellan nimilappu. | |

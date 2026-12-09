@@ -7,12 +7,15 @@ export const rooms = [
 export type Room = typeof rooms[number]['id'];
 export type WalkLevel = 'front' | 'back';
 type WalkAction = { target: string; level: WalkLevel; label: string; x?: number; reach?: number; markerX?: number };
-type RoomWalk = { back: { y: number; left: number; right: number }; passage: number; arrival: number; actions: WalkAction[] };
+type WalkSpan = { left: number; right: number };
+type RoomWalk = { back: { y: number; spans: readonly [WalkSpan, ...WalkSpan[]]; blockedHint?: string }; arrival: number; actions: WalkAction[] };
 export const floorWalk = { y: 92, left: 7, right: 93 };
-export const passageReach = 7;
 export const walkRooms: Record<Room, RoomWalk> = {
   cafe: {
-    back: { y: 72, left: 68, right: 94 }, passage: 93, arrival: 34,
+    back: {
+      y: 72, spans: [{ left: 7, right: 40 }, { left: 62, right: 93 }],
+      blockedHint: 'Pöytä on tiellä. Kokeile sen sivulta.',
+    }, arrival: 34,
     actions: [
       { target: 'counter', level: 'back', label: 'Avaa vitriini' },
       { target: 'chair', level: 'front', label: 'Istumaan' },
@@ -20,7 +23,7 @@ export const walkRooms: Record<Room, RoomWalk> = {
     ],
   },
   kitchen: {
-    back: { y: 70, left: 30, right: 81 }, passage: 32, arrival: 32,
+    back: { y: 70, spans: [floorWalk] }, arrival: 32,
     actions: [
       { target: 'oven', level: 'back', label: 'Käynnistä uuni' },
       { target: 'blender', level: 'back', label: 'Käynnistä tehosekoitin' },
@@ -28,7 +31,9 @@ export const walkRooms: Record<Room, RoomWalk> = {
     ],
   },
   stage: {
-    back: { y: 45, left: 33, right: 67 }, passage: 50, arrival: 50,
+    back: {
+      y: 45, spans: [{ left: 33, right: 67 }], blockedHint: 'Lavalle pääsee lavan kohdalta.',
+    }, arrival: 50,
     actions: [
       { target: 'platform', level: 'back', label: 'Esiintymään', reach: 18, markerX: 72 },
       { target: 'bench', level: 'front', label: 'Istumaan' },
@@ -36,7 +41,10 @@ export const walkRooms: Record<Room, RoomWalk> = {
     ],
   },
   home: {
-    back: { y: 66, left: 67, right: 93 }, passage: 69, arrival: 52,
+    back: {
+      y: 66, spans: [{ left: 7, right: 11 }, { left: 41, right: 93 }],
+      blockedHint: 'Sänky on tiellä. Kokeile sen sivulta.',
+    }, arrival: 52,
     actions: [
       { target: 'bath', level: 'back', label: 'Peseydy' },
       { target: 'bed', level: 'front', label: 'Nukkumaan', x: 34 },

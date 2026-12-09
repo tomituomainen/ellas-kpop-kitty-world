@@ -32,8 +32,10 @@ test('Katalogin tunnisteet, huoneet, reseptit ja instanssit ovat kelvollisia', (
   }
   for (const {id} of rooms) {
     const path = walkRooms[id];
-    assert.ok(path.back.left <= path.passage && path.passage <= path.back.right);
-    assert.ok(floorWalk.left <= path.passage && path.passage <= floorWalk.right);
+    for (const [index, span] of path.back.spans.entries()) {
+      assert.ok(floorWalk.left <= span.left && span.left < span.right && span.right <= floorWalk.right);
+      if (index > 0) assert.ok(path.back.spans[index - 1].right < span.left);
+    }
     const targets = path.actions.map(action => action.target);
     assert.equal(new Set(targets).size, targets.length);
     for (const target of targets) assert.ok(spawns.some(([item,,room]) => item === target && room === id));
@@ -182,12 +184,10 @@ test('Kävely vaihtaa huonetta vain etualalta ja kannettava seuraa Ellaa', () =>
   assert.ok(walk(game,-100));
   assert.equal(ella.x,floorWalk.left);
   assert.equal(walk(game,-5),false);
-  assert.equal(changeWalkLevel(game,'back'),false);
-  assert.ok(walk(game,84));
   assert.ok(changeWalkLevel(game,'back'));
   assert.equal(changeWalkLevel(game,'back'),false);
   assert.ok(walk(game,100));
-  assert.equal(ella.x,walkRooms.cafe.back.right);
+  assert.equal(ella.x,walkRooms.cafe.back.spans[0].right);
   assert.equal(walk(game,5),false);
   assert.equal(game.room,'cafe');
   assert.ok(changeWalkLevel(game,'front'));
@@ -202,6 +202,37 @@ test('Kävely vaihtaa huonetta vain etualalta ja kannettava seuraa Ellaa', () =>
   assert.equal(walk(game,5),false);
   assert.ok(walk(game,-100));
   assert.equal(game.room,'stage');
+  assert.equal(ella.x,floorWalk.right);
+});
+
+test('Tasoa vaihdetaan samassa kohdassa ja esteet katkaisevat ylätason', () => {
+  const game = newGame();
+  const ella = at(game,'ella');
+  for (const [room, blockedX, openX, distance, edge] of [
+    ['cafe',51,70,-100,62],
+    ['stage',20,39,100,67],
+    ['home',25,52,-100,41],
+  ] as const) {
+    enterRoom(game,room);
+    walk(game,blockedX - ella.x);
+    assert.equal(changeWalkLevel(game,'back'),false,room);
+    assert.deepEqual([ella.x,ella.y],[blockedX,floorWalk.y]);
+    walk(game,openX - ella.x);
+    assert.ok(changeWalkLevel(game,'back'),room);
+    assert.equal(ella.x,openX);
+    assert.ok(walk(game,distance));
+    assert.equal(ella.x,edge);
+    assert.equal(walk(game,distance),false,room);
+    assert.ok(changeWalkLevel(game,'front'),room);
+    assert.deepEqual([ella.x,ella.y],[edge,floorWalk.y]);
+  }
+  enterRoom(game,'kitchen',floorWalk.left);
+  assert.ok(changeWalkLevel(game,'back'));
+  assert.equal(ella.x,floorWalk.left);
+  assert.ok(walk(game,100));
+  assert.equal(ella.x,floorWalk.right);
+  assert.ok(changeWalkLevel(game,'front'));
+  assert.ok(changeWalkLevel(game,'back'));
   assert.equal(ella.x,floorWalk.right);
 });
 

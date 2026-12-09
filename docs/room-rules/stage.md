@@ -2,7 +2,7 @@
 
 Pue lava-asu ihmiselle ja tarjoile vettä yleisölle [yhteisillä säännöillä](README.md). Mikrofoni on lelu ja kelpaa kissalle tai kannettavaksi. Keikan aloittamiseen tarvitaan lavalla vähintään yksi ihminen. Valoja voi vaihtaa huoneen ohjaimista ja konfettia käyttää keikan aikana.
 
-Kävele Ellalla lavan keskeltä ylös ja valitse **Esiintymään**. Esiintyjäpaikka vapautuu, kun Ella lähtee kävelemään. Keikan ohjaimet ovat huoneen toimintopaneelissa.
+Siirry Ellalla ylös lavan kohdalta ja valitse **Esiintymään**. Lavan reunat rajaavat kävelyä ylätasolla. Esiintyjäpaikka vapautuu, kun Ella lähtee kävelemään. Keikan ohjaimet ovat huoneen toimintopaneelissa.
 
 | Sääntö | Kohde | Siirrettävä | Ehto ja kapasiteetti | Tulos tai hylkäys |
 | --- | --- | --- | --- | --- |

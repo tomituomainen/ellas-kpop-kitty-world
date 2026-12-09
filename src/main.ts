@@ -1,9 +1,9 @@
 import './style.css';
 import { art, birthdayCake, character, roomArt } from './art';
 import { Sounds } from './audio';
-import { definition, floorWalk, phases, recipes, rooms, walkRooms } from './content';
+import { definition, phases, recipes, rooms, walkRooms } from './content';
 import type { Room } from './content';
-import { assessDrop, atPassage, canMove, changeWalkLevel, children, drop, enterRoom, find, invite, itemKind, nearbyAction, newGame, nextDay, phase, readSave, restock, stageSeatX, tap, transfer, useNearbyAction, walk, walkLevel, writeSave } from './state';
+import { assessDrop, canChangeWalkLevel, canMove, changeWalkLevel, children, drop, enterRoom, find, invite, itemKind, nearbyAction, newGame, nextDay, phase, readSave, restock, stageSeatX, tap, transfer, useNearbyAction, walk, walkLevel, writeSave } from './state';
 import type { Entity, Result } from './state';
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -33,7 +33,7 @@ function control(label: string, action: string, icon?: string, extra = '') {
 app.replaceChildren(shell(
   '<header class="topbar"><div class="brand"><div class="brand-icon">'+art('paw','#ecb7e9')+'</div><h1>Ella&#39;s K-Pop<br class="brand-break"> Kitty World</h1></div><div class="top-actions" id="top-actions"></div></header>'+
   '<nav class="rooms" aria-label="Huoneet" id="rooms"></nav>'+
-  '<section class="layout"><div class="room-card"><header class="room-head" id="room-head"></header><div class="board" id="board" aria-label="Leikkihuone" role="group"><div class="scenery" id="scenery"></div><div class="tint"></div><span id="passage" aria-hidden="true"></span><div id="sprites"></div><div class="effects" id="effects"></div><div id="placements"></div></div>'+
+  '<section class="layout"><div class="room-card"><header class="room-head" id="room-head"></header><div class="board" id="board" aria-label="Leikkihuone" role="group"><div class="scenery" id="scenery"></div><div class="tint"></div><div id="sprites"></div><div class="effects" id="effects"></div><div id="placements"></div></div>'+
   '<div class="walk-controls" id="walk-controls" role="group" aria-label="Ohjaa Ellaa"><span>Ohjaa Ellaa</span><button type="button" data-walk="ArrowLeft" aria-label="Kävele vasemmalle">←</button><button type="button" data-walk="ArrowUp" aria-label="Siirry taaemmas">↑</button><button type="button" data-walk="ArrowDown" aria-label="Palaa etualalle">↓</button><button type="button" data-walk="ArrowRight" aria-label="Kävele oikealle">→</button></div>'+
   '<div class="message"><span class="message-icon">'+art('star','#ffdd8e')+'</span><span id="feedback" aria-live="polite"></span></div></div>'+
   '<aside class="tools" aria-label="Huoneen toiminnot"><div class="tools-inner" id="tools"></div></aside></section>'+
@@ -50,7 +50,6 @@ const tools = document.querySelector<HTMLElement>('#tools')!;
 const feedback = document.querySelector<HTMLElement>('#feedback')!;
 const dialog = document.querySelector<HTMLDialogElement>('#dialog')!;
 const walkControls = document.querySelector<HTMLElement>('#walk-controls')!;
-const passage = document.querySelector<HTMLElement>('#passage')!;
 const ella = () => find(game, 'ella')!;
 let actionMarker = '';
 
@@ -113,7 +112,7 @@ function draw(after?: Result) {
     '</div>'));
   if (localSelection) tools.querySelector('.selected-name')!.textContent = definition(selectedItem.def).name;
   const targets = showPlacements(localSelection ? selected : '');
-  updatePassage();
+  updateDepthControls();
   if (after || localSelection) {
     const hint = localSelection ? placementHint(targets, selected) : '';
     inform([after?.text, hint].filter(Boolean).join(' '));
@@ -378,17 +377,9 @@ function activateNearby(id: string) {
   else apply(useNearbyAction(game, id));
 }
 
-function updatePassage() {
-  const player = ella();
-  const path = walkRooms[player.room];
-  const back = walkLevel(player) === 'back';
-  const ready = atPassage(game);
-  passage.textContent = back ? '↓' : '↑';
-  passage.style.setProperty('--x', path.passage+'%');
-  passage.style.setProperty('--y', (back ? path.back.y : floorWalk.y)+'%');
-  passage.classList.toggle('ready', ready);
+function updateDepthControls() {
   for (const button of walkControls.querySelectorAll<HTMLButtonElement>('[data-walk="ArrowUp"],[data-walk="ArrowDown"]')) {
-    button.classList.toggle('ready', ready && button.dataset.walk === (back ? 'ArrowDown' : 'ArrowUp'));
+    button.classList.toggle('ready', canChangeWalkLevel(game, button.dataset.walk === 'ArrowUp' ? 'back' : 'front'));
   }
 }
 
@@ -412,7 +403,7 @@ function updateWalk(move: () => boolean, animateLevel = false) {
       const marker = item.id === 'ella' && placements.querySelector<HTMLElement>('[data-placement="ella"]');
       if (marker) positionEllaMarker(marker, node);
     }
-    updatePassage();
+    updateDepthControls();
     if (!selected && (nearbyAction(game)?.target ?? '') !== actionMarker) showPlacements('');
   }
   return true;
@@ -443,8 +434,12 @@ function stopWalking(input?: string | number) {
 function startWalking(key: string, input?: string | number) {
   if (drag || dialog.open || document.hidden) return;
   if (key === 'ArrowUp' || key === 'ArrowDown') {
-    if (updateWalk(() => changeWalkLevel(game, key === 'ArrowUp' ? 'back' : 'front'), true)) persist();
-    else if (!atPassage(game)) inform('Vaihda tasoa lattian nuolen kohdalla.');
+    const level = key === 'ArrowUp' ? 'back' : 'front';
+    const hint = walkRooms[game.room].back.blockedHint;
+    if (updateWalk(() => changeWalkLevel(game, level), true)) {
+      if (feedback.textContent === hint) inform('Ella siirtyi taaemmas.');
+      persist();
+    } else if (level === 'back' && walkLevel(ella()) === 'front' && hint) inform(hint);
     return;
   }
   const direction = key === 'ArrowLeft' ? -1 : 1;

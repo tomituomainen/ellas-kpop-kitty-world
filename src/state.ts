@@ -1,4 +1,4 @@
-import { catalog, definition, floorWalk, passageReach, phases, recipes, rooms, spawns, supplies, walkRooms } from './content.js';
+import { catalog, definition, floorWalk, phases, recipes, rooms, spawns, supplies, walkRooms } from './content.js';
 import type { Def, Kind, Room, WalkLevel } from './content.js';
 
 export type Link = 'carry' | 'store' | 'seat' | 'input' | 'surface';
@@ -90,9 +90,12 @@ function walkOrigin(game: Game, ella: Entity) {
 }
 
 function placeOnWalk(ella: Entity, level: WalkLevel, x: number) {
-  const lane = level === 'front' ? floorWalk : walkRooms[ella.room].back;
-  ella.x = clamp(x, lane.left, lane.right);
-  ella.y = lane.y;
+  ella.x = x;
+  ella.y = level === 'front' ? floorWalk.y : walkRooms[ella.room].back.y;
+}
+
+function backSpan(room: Room, x: number) {
+  return walkRooms[room].back.spans.find(span => span.left <= x && x <= span.right);
 }
 
 export function enterRoom(game: Game, room: Room, x = walkRooms[room].arrival) {
@@ -105,33 +108,37 @@ export function enterRoom(game: Game, room: Room, x = walkRooms[room].arrival) {
   game.room = room;
 }
 
-export function atPassage(game: Game) {
+export function canChangeWalkLevel(game: Game, level: WalkLevel) {
   const ella = find(game, 'ella')!;
-  return Math.abs(walkOrigin(game, ella) - walkRooms[ella.room].passage) <= passageReach;
+  return walkLevel(ella) !== level && (level === 'front' || !!backSpan(ella.room, walkOrigin(game, ella)));
 }
 
 export function walk(game: Game, distance: number) {
   const ella = find(game, 'ella')!;
   const level = walkLevel(ella);
-  const lane = level === 'front' ? floorWalk : walkRooms[ella.room].back;
-  const x = walkOrigin(game, ella) + distance;
+  const origin = walkOrigin(game, ella);
+  const lane = level === 'front' ? floorWalk : backSpan(ella.room, origin);
+  if (!lane) return false;
+  const x = origin + distance;
   const index = rooms.findIndex(room => room.id === ella.room);
   const neighbor = x < lane.left ? rooms[index - 1] : x > lane.right ? rooms[index + 1] : undefined;
   if (neighbor && level === 'front') {
     enterRoom(game, neighbor.id, distance < 0 ? floorWalk.right : floorWalk.left);
     return true;
   }
-  if (!ella.parent && !ella.pose && clamp(x, lane.left, lane.right) === ella.x) return false;
+  const nextX = clamp(x, lane.left, lane.right);
+  if (!ella.parent && !ella.pose && nextX === ella.x) return false;
   detach(ella);
-  placeOnWalk(ella, level, x);
+  placeOnWalk(ella, level, nextX);
   return true;
 }
 
 export function changeWalkLevel(game: Game, level: WalkLevel) {
   const ella = find(game, 'ella')!;
-  if (walkLevel(ella) === level || !atPassage(game)) return false;
+  if (!canChangeWalkLevel(game, level)) return false;
+  const x = walkOrigin(game, ella);
   detach(ella);
-  placeOnWalk(ella, level, walkRooms[ella.room].passage);
+  placeOnWalk(ella, level, x);
   return true;
 }
 
@@ -457,9 +464,13 @@ function restoreWalk(game: Game) {
   game.room = ella.room;
   if (!ella.parent) {
     const back = walkRooms[ella.room].back;
-    const backDistance = Math.hypot(ella.y - back.y, ella.x - clamp(ella.x, back.left, back.right));
-    const frontDistance = Math.hypot(ella.y - floorWalk.y, ella.x - clamp(ella.x, floorWalk.left, floorWalk.right));
-    placeOnWalk(ella, backDistance < frontDistance ? 'back' : 'front', ella.x);
+    const frontX = clamp(ella.x, floorWalk.left, floorWalk.right);
+    const backX = back.spans.map(span => clamp(ella.x, span.left, span.right))
+      .reduce((nearest, x) => Math.abs(x - ella.x) < Math.abs(nearest - ella.x) ? x : nearest);
+    const backDistance = Math.hypot(ella.y - back.y, ella.x - backX);
+    const frontDistance = Math.hypot(ella.y - floorWalk.y, ella.x - frontX);
+    if (backDistance < frontDistance) placeOnWalk(ella, 'back', backX);
+    else placeOnWalk(ella, 'front', frontX);
   }
   return game;
 }

@@ -8,6 +8,7 @@ const item = (page: Page,id: string) => page.locator('[data-item="'+id+'"]');
 const marker = (page: Page,id: string) => page.locator('[data-placement="'+id+'"]');
 const nearby = (page: Page,id: string) => page.locator('[data-nearby="'+id+'"]');
 const control = (page: Page,action: string) => page.locator('[data-action="'+action+'"]');
+const depthControl = (page: Page,direction: 'Up' | 'Down') => page.locator('[data-walk="Arrow'+direction+'"]');
 const message = (page: Page) => page.locator('#feedback');
 const screenshot = (page: Page,path: string) => page.screenshot({path,scale:'css',timeout:15_000});
 const tap = async (page: Page,id: string) => void await item(page,id).click();
@@ -386,13 +387,12 @@ test('Ella kävelee huonerajojen yli, käyttää tasoa ja pysähtyy keskeytyksee
   await tap(page,'bed');
   await expect(item(page,'ella')).not.toHaveClass(/sleeping/);
   await expect(nearby(page,'bath')).toHaveCount(0);
+  const before = await playerX(page);
   await stepDepth(page,'ArrowUp',touch);
-  await expect(page.locator('#passage')).toHaveText('↑');
-  await walkTo(page,69,touch);
+  await expect(depthControl(page,'Down')).toHaveClass(/ready/);
+  expect(await playerX(page)).toBe(before);
   await stepDepth(page,'ArrowUp',touch);
-  await expect(page.locator('#passage')).toHaveText('↓');
-  await stepDepth(page,'ArrowUp',touch);
-  await expect(page.locator('#passage')).toHaveText('↓');
+  await expect(depthControl(page,'Down')).toHaveClass(/ready/);
   await walkTo(page,83,touch);
   if (touch) await nearby(page,'bath').tap();
   else {
@@ -407,10 +407,36 @@ test('Ella kävelee huonerajojen yli, käyttää tasoa ja pysähtyy keskeytyksee
   await page.waitForTimeout(140);
   expect(await playerX(page)).toBe(stopped);
   await page.reload();
-  await expect(page.locator('#passage')).toHaveText('↓');
+  await expect(depthControl(page,'Down')).toHaveClass(/ready/);
   await expect.poll(() => playerX(page)).toBe(stopped);
   await stepDepth(page,'ArrowDown',touch);
-  await expect(page.locator('#passage')).toHaveText('↑');
+  await expect(depthControl(page,'Up')).toHaveClass(/ready/);
+});
+
+test('Ylätason esteet ja lavan rajat näkyvät ohjauksessa',async ({page},info) => {
+  const touch = info.project.name === 'android-emulaatio';
+  for (const [id, blocked, allowed, hint] of [
+    ['cafe',51,70,'Pöytä on tiellä'],
+    ['stage',23,39,'Lavalle pääsee'],
+    ['home',25,52,'Sänky on tiellä'],
+  ] as const) {
+    await room(page,id);
+    await walkTo(page,blocked,touch);
+    const before = await playerX(page);
+    await stepDepth(page,'ArrowUp',touch);
+    await expect(message(page)).toContainText(hint);
+    expect(await playerX(page)).toBe(before);
+    await expect(depthControl(page,'Down')).not.toHaveClass(/ready/);
+    await walkTo(page,allowed,touch);
+    const at = await playerX(page);
+    await stepDepth(page,'ArrowUp',touch);
+    await expect(depthControl(page,'Down')).toHaveClass(/ready/);
+    expect(await playerX(page)).toBe(at);
+    await screenshot(page,info.outputPath(id+'-ylataso.png'));
+    await stepDepth(page,'ArrowDown',touch);
+    await expect(depthControl(page,'Up')).toHaveClass(/ready/);
+    expect(await playerX(page)).toBe(at);
+  }
 });
 
 test('Androidin vaakasuunta mahtuu ruudulle',async ({page},info) => {

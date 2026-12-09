@@ -1,5 +1,13 @@
 # Edistyminen
 
+## 9.12.2026 · Tasonvaihto samasta kohdasta
+
+Pelikokeilun jälkeen tasonvaihto muutettiin toimimaan suoraan Ellan kohdalta. Kahvilassa pöytä ja kotona sänky katkaisevat ylätason kävelyreitin. Keittiön ylätaso kattaa koko kävelyalueen. Keikkasalissa nousu ja ylätason kävely ovat mahdollisia lavan kohdalla. Etualalle voi palata samasta kohdasta. Käytettävissä oleva ylös- tai alaspainike korostuu.
+
+`npm.cmd run lint`, `npm.cmd test` (78 testiä) ja `npm.cmd run build` läpäisivät. `npm.cmd run test:e2e -- --workers=2 --output=test-results/story-11-tasot` tuotti 17 läpäisyä ja kaksi profiilin mukaista ohitusta. Palvelutyöntekijän päivitystesti osui koontiajossa aikarajaan ja läpäisi yksin ajetun uusinnan. [Tasonvaihdon ruutukaappaukset työpöydältä ja Android-emulaatiosta](../test-results/story-11-tasot/ylatasot.png)
+
+[Paikallinen ZIP](../release/ellas-kpop-kitty-world.zip) vastaa tuotantokoostetta. SHA-256 `6bad7f469f0a614d2f17ea2e2224f4ac26d80265dace2ed4a024ca59489d9a30`. [Päivitetty manuaalitestauspohja](stories/11-manuaalitestaus.md)
+
 ## 9.12.2026 · Ellan liikkuminen
 
 [Story 11](stories/11-ellan-liikkuminen.md) toteutettiin. Ella kävelee näppäimistöllä tai kosketuspainikkeilla neljän huoneen läpi, vaihtaa tasoa lattian nuolen kohdalla ja voi käyttää lähitoimintoja ✓-merkistä. Esineiden sijoittelu säilyttää omat kohdevihjeensä. Kävelytaso palautuu tallenteesta ja sama tallennusavain lukee myös aiemmat tallenteet.

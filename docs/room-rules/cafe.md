@@ -2,7 +2,7 @@
 
 [Yhteiset säännöt](README.md) kattavat myös tarjoilun, kissan ruokinnan ja leikin sekä sotkun siivoamisen. Kahvilan avaaminen ja vieraan kutsuminen löytyvät huoneen ohjaimista. Vitriinin täydennys tuo saataville kahvia, muffinssia, kakkua, kissanruokaa, mukeja ja lautasia.
 
-Ella istuu tuoliin etualan ✓-merkistä. Kulje tiskin oikealta sivulta taaemmalle tasolle ja kävele vitriinin kohdalle noutaaksesi säilytetyn esineen.
+Ella istuu tuoliin etualan ✓-merkistä. Taaemmalle tasolle pääsee pöydän kummaltakin puolelta. Ylätasolla pöytä katkaisee kävelyreitin. Kävele vitriinin kohdalle noutaaksesi säilytetyn esineen.
 
 | Sääntö | Kohde | Siirrettävä | Ehto ja kapasiteetti | Tulos tai hylkäys |
 | --- | --- | --- | --- | --- |

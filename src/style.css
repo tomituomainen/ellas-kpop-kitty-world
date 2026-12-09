@@ -124,13 +124,6 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 .step-depth { transition: top .2s ease-out; }
 .walking .figure { animation: walk-bob .26s ease-in-out infinite alternate; }
 @keyframes walk-bob { from { transform: translateY(0); } to { transform: translateY(-4%); } }
-#passage {
-  position: absolute; z-index: 410; pointer-events: none; left: var(--x); top: var(--y);
-  transform: translate(-50%,-20%); display: grid; place-items: center;
-  width: 20px; height: 20px; border-radius: 50%; border: 1px solid #704b97;
-  background: #fffafd; color: #5b387b; opacity: .7; font-weight: 900;
-}
-#passage.ready { opacity: 1; background: #fff2ad; }
 .walk-controls { display: flex; align-items: center; justify-content: center; gap: 5px; padding-top: 5px; }
 .walk-controls span { margin-right: 5px; color: var(--muted); font-size: .79rem; font-weight: 800; }
 .walk-controls button {
