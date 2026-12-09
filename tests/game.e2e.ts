@@ -441,6 +441,40 @@ test('Ylätason esteet ja lavan rajat näkyvät ohjauksessa',async ({page},info)
   }
 });
 
+test('Enter ja välilyönti käyttävät lähitoimintoa ilman kohdemerkin kohdistamista', async ({page},info) => {
+  const board = page.locator('#board');
+  for (const [id, target, name, x, upper, key] of [
+    ['kitchen','fridge','Jääkaappi',13,true,'Enter'],
+    ['stage','rack','Vaaterekki',87,false,'Space'],
+    ['home','cabinet','Vaatekaappi',53,true,'Enter'],
+  ] as const) {
+    await room(page,id);
+    await expect(nearby(page,target)).toHaveCount(0);
+    await walkTo(page,x);
+    if (upper) {
+      await expect(nearby(page,target)).toHaveCount(0);
+      await stepDepth(page,'ArrowUp');
+    } else {
+      await page.keyboard.press('ArrowLeft');
+    }
+    await expect(board).toBeFocused();
+    await expect(nearby(page,target)).toBeVisible();
+    await expect(item(page,target)).toHaveClass(/placement-ready/);
+    await screenshot(page,info.outputPath(target+'-toimintomerkki.png'));
+    await page.keyboard.press(key);
+    await expect(page.getByRole('dialog',{name})).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).not.toBeVisible();
+  }
+  await stepDepth(page,'ArrowDown');
+  await walkTo(page,34);
+  await page.keyboard.press('ArrowLeft');
+  await expect(board).toBeFocused();
+  await expect(nearby(page,'bed')).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect(item(page,'ella')).toHaveClass(/sleeping/);
+});
+
 test('Androidin vaakasuunta mahtuu ruudulle',async ({page},info) => {
   test.skip(info.project.name !== 'android-emulaatio','Vaakasuunta testataan Android-profiilissa.');
   await page.setViewportSize({width: 851,height:393});

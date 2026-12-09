@@ -1,5 +1,13 @@
 # Edistyminen
 
+## 9.12.2026 · Lähitoiminnot näppäimistöllä
+
+Nuolinäppäimillä ohjatessa Enter ja välilyönti käyttävät näkyvää ✓-lähitoimintoa ilman kohdemerkin erillistä kohdistamista. Sarkaimella kohdistetut painikkeet säilyttävät normaalin näppäinkäytön. Vitriinin lisäksi jääkaapilla, vaaterekillä ja vaatekaapilla on oma lähitoiminto. [Säilytyskalusteiden korostukset työpöydällä ja Android-emulaatiossa](../test-results/story-11-nappaimisto/sailytyskalusteet.png)
+
+`npm.cmd run lint`, `npm.cmd test` (78 testiä) ja `npm.cmd run build` läpäisivät. Kymmenen kohdennettua Playwright-testiä läpäisi kahdessa selainprofiilissa. Testit kattoivat Enterin, välilyönnin, säilytyskalusteiden korostukset, nukkumisen, aiemmat sijoittelut ja offline-pelin.
+
+[Paikallinen ZIP](../release/ellas-kpop-kitty-world.zip) vastaa tuotantokoostetta. SHA-256 `aeda25919b54c395c58b252d22406611fa50d1b87806eea96925a05f088ebd59`.
+
 ## 9.12.2026 · Etualan reittinuolet
 
 Etualan lattiaan lisättiin reittiviivat naapurihuoneisiin. Kahvilassa nuoli osoittaa oikealle, Ellan kodissa vasemmalle ja keittiössä sekä keikkasalissa kumpaankin suuntaan. Nuolten paikat vastaavat kävelyreitin korkeutta.

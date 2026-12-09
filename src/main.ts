@@ -33,7 +33,7 @@ function control(label: string, action: string, icon?: string, extra = '') {
 app.replaceChildren(shell(
   '<header class="topbar"><div class="brand"><div class="brand-icon">'+art('paw','#ecb7e9')+'</div><h1>Ella&#39;s K-Pop<br class="brand-break"> Kitty World</h1></div><div class="top-actions" id="top-actions"></div></header>'+
   '<nav class="rooms" aria-label="Huoneet" id="rooms"></nav>'+
-  '<section class="layout"><div class="room-card"><header class="room-head" id="room-head"></header><div class="board" id="board" aria-label="Leikkihuone" role="group"><div class="scenery" id="scenery"></div><div class="tint"></div><div id="sprites"></div><div class="effects" id="effects"></div><div id="placements"></div></div>'+
+  '<section class="layout"><div class="room-card"><header class="room-head" id="room-head"></header><div class="board" id="board" aria-label="Leikkihuone" role="group" tabindex="-1" aria-keyshortcuts="Enter Space"><div class="scenery" id="scenery"></div><div class="tint"></div><div id="sprites"></div><div class="effects" id="effects"></div><div id="placements"></div></div>'+
   '<div class="walk-controls" id="walk-controls" role="group" aria-label="Ohjaa Ellaa"><span>Ohjaa Ellaa</span><button type="button" data-walk="ArrowLeft" aria-label="Kävele vasemmalle">←</button><button type="button" data-walk="ArrowUp" aria-label="Siirry taaemmas">↑</button><button type="button" data-walk="ArrowDown" aria-label="Palaa etualalle">↓</button><button type="button" data-walk="ArrowRight" aria-label="Kävele oikealle">→</button></div>'+
   '<div class="message"><span class="message-icon">'+art('star','#ffdd8e')+'</span><span id="feedback" aria-live="polite"></span></div></div>'+
   '<aside class="tools" aria-label="Huoneen toiminnot"><div class="tools-inner" id="tools"></div></aside></section>'+
@@ -243,14 +243,17 @@ function choose(item: Entity) {
     return;
   }
   if (item.id === 'ella') return;
-  if (walkRooms[game.room].actions.some(action => action.target === item.id)) {
-    if (nearbyAction(game)?.target === item.id) activateNearby(item.id);
-    else inform('Kävele ensin lähemmäs.');
+  if (nearbyAction(game)?.target === item.id) {
+    activateNearby(item.id);
     return;
   }
-  if (kind === 'storage') {
+  if (kind === 'storage' && item.id !== 'counter') {
     selected = '';
     openStorage(item);
+    return;
+  }
+  if (walkRooms[game.room].actions.some(action => action.target === item.id)) {
+    inform('Kävele ensin lähemmäs.');
     return;
   }
   if (kind === 'gift') {
@@ -371,9 +374,11 @@ window.addEventListener('resize', () => {
 });
 
 function activateNearby(id: string) {
-  if (selected || nearbyAction(game)?.target !== id) return;
+  if (drag || selected || nearbyAction(game)?.target !== id) return;
+  const target = find(game, id)!;
   stopWalking();
-  if (id === 'counter') openStorage(find(game, id)!);
+  sound.unlock();
+  if (itemKind(target) === 'storage') openStorage(target);
   else apply(useNearbyAction(game, id));
 }
 
@@ -452,10 +457,22 @@ function startWalking(key: string, input?: string | number) {
   }
 }
 window.addEventListener('keydown', event => {
-  if (!arrows.has(event.key) || dialog.open || event.altKey || event.ctrlKey || event.metaKey ||
-      (event.target instanceof HTMLElement && event.target.closest('input,select,textarea,[contenteditable]'))) return;
-  event.preventDefault();
-  if (!event.repeat) startWalking(event.key, event.key);
+  if (event.defaultPrevented || dialog.open || event.altKey || event.ctrlKey || event.metaKey || drag) return;
+  const target = event.target instanceof Element ? event.target : undefined;
+  if (target?.closest('input,select,textarea,[contenteditable]')) return;
+  if (arrows.has(event.key)) {
+    event.preventDefault();
+    if (!event.repeat) {
+      board.focus({preventScroll:true});
+      startWalking(event.key, event.key);
+    }
+    return;
+  }
+  if ((event.key === 'Enter' || event.key === ' ') && actionMarker && !selected &&
+      !target?.closest('button:not(.player),a[href]')) {
+    event.preventDefault();
+    if (!event.repeat) activateNearby(actionMarker);
+  }
 });
 window.addEventListener('keyup', event => {
   if (heldDirections.has(event.key)) stopWalking(event.key);

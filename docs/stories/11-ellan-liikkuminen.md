@@ -8,7 +8,7 @@ Pelaajana haluan ohjata Ellaa suoraan huoneesta toiseen ja saada toiminnon näky
 
 1. **Vasen ja oikea.** Ella kävelee tasaisesti kumpaankin suuntaan nuolinäppäimellä tai vastaavalla kosketuspainikkeella. Kävely kestää, kunnes ohjain vapautetaan tai Ella saavuttaa käytävän pään. Huonejärjestys on kissakahvila → keittiö → keikkasali → Ellan koti. Etualan kulkureitti jatkuu huoneen reunasta naapurihuoneen vastakkaiselle reunalle. Ensimmäisen ja viimeisen huoneen ulkoreunoilla Ella pysähtyy. Nykyiset huonevälilehdet toimivat pikareitteinä ja tuovat Ellan näkyviin kohdehuoneessa.
 2. **Ylös ja alas.** Jokaisessa huoneessa on etuala ja yksi taaempi taso. Ylänuoli vie taaemmas, kun Ellan kohdalla on kuljettava alue. Alanuoli vie samasta kohdasta takaisin etualalle. Käytettävissä oleva ylös- tai alaspainike korostuu. Kosketuspainikkeet käyttävät samaa liikkumislogiikkaa kuin näppäimistö. Liike pysähtyy, jos kosketus peruuntuu, ikkuna menettää kohdistuksen tai valintaikkuna avautuu.
-3. **Toiminto kohdalla.** Kun Ella saapuu sopivalle tasolle ja riittävän lähelle käytettävää kohdetta, kohde korostuu ja nykyinen ✓-merkki näyttää toiminnon. Merkki katoaa, kun Ella poistuu alueelta. Jos alueet osuvat päällekkäin, näytä lähin kohde ja ratkaise tasatilanne johdonmukaisesti. Toimintoa yritetään, kun pelaaja klikkaa, napauttaa tai aktivoi merkin näppäimistöllä. Tarkista silloin sijainti uudelleen ja käytä toiminnon nykyisiä ehtoja ja palautetta esimerkiksi paikan ollessa varattu.
+3. **Toiminto kohdalla.** Kun Ella saapuu sopivalle tasolle ja riittävän lähelle käytettävää kohdetta, kohde korostuu ja ✓-merkki näyttää toiminnon. Merkki katoaa, kun Ella poistuu alueelta. Jos alueet osuvat päällekkäin, näytä lähin kohde ja ratkaise tasatilanne johdonmukaisesti. Pelaaja voi napauttaa merkkiä tai painaa Enteriä tai välilyöntiä suoraan Ellaa ohjatessaan. Tarkista silloin sijainti uudelleen ja käytä toiminnon nykyisiä ehtoja ja palautetta esimerkiksi paikan ollessa varattu.
 4. **Ella ja esinevalinta.** Ellan ohjaus ja jatkuva valinta ovat erillään esineen tai muun hahmon tilapäisestä valinnasta. Tilapäinen valinta näyttää omat sijoitteluvihjeensä ja voi peittää liikkumisen toimintomerkin, kunnes sijoittelu päättyy tai perutaan. Muut hahmot, kissat ja esineet toimivat edelleen vetämällä tai napauttamalla. Ellan siirtyminen ja Ellan omat kohteisiin sidotut toiminnot käyttävät uusia ohjaimia ja toimintomerkkejä. Ellaa voi edelleen käyttää esimerkiksi vaatteen, hammasharjan tai kannettavan kissan pudotuskohteena.
 
 ## Ensimmäiset kohteet huoneittain
@@ -16,9 +16,9 @@ Pelaajana haluan ohjata Ellaa suoraan huoneesta toiseen ja saada toiminnon näky
 | Huone | Taaempi taso ja kulkurajat | Käveltävä toiminto |
 | --- | --- | --- |
 | Kissakahvila | Tiskin taso. Pöytä estää nousun omalla kohdallaan ja katkaisee ylätason kävelyreitin. | Vitriinin kohdalla **Avaa vitriini**. Asiakkaan ovi säilyttää vierastoimintonsa. |
-| Keittiö | Kodinkoneiden edusta. Nouse missä tahansa huoneen kävelyalueella. | Uunin, tehosekoittimen tai juomalaitteen kohdalla **Käynnistä**. Käytä nykyisiä reseptitarkistuksia ja palautetta myös silloin, kun ainekset ovat väärät tai puuttuvat. |
-| Keikkasali | Lavan pinta. Nouse lavan kohdalta. Ella voi kävellä lavan reunojen sisällä. | Lavalla **Esiintymään**. Aktivointi käyttää nykyistä esiintyjäpaikkaa ja lavan kapasiteettia. Lavalle kävely ei käynnistä keikkaa. |
-| Ellan koti | Pesunurkkauksen taso. Sänky estää nousun omalla kohdallaan ja katkaisee ylätason kävelyreitin. | Altaan kohdalla **Peseydy**. Etualalla sängyn vieressä **Nukkumaan**. Nukkumaanmeno ja **Aloita aamu** toimivat kuten nykyisissä kodin säännöissä. |
+| Keittiö | Kodinkoneiden edusta. Nouse missä tahansa huoneen kävelyalueella. | **Avaa jääkaappi** tai käynnistä uuni, tehosekoitin tai juomalaite. Reseptit tarkistavat ainekset kuten ennenkin. |
+| Keikkasali | Lavan pinta. Nouse lavan kohdalta. Ella voi kävellä lavan reunojen sisällä. | Lavalla **Esiintymään** ja etualan oikeassa laidassa **Avaa vaaterekki**. Esiintyminen käyttää nykyistä esiintyjäpaikkaa ja lavan kapasiteettia. |
+| Ellan koti | Pesunurkkauksen taso. Sänky estää nousun omalla kohdallaan ja katkaisee ylätason kävelyreitin. | Altaan kohdalla **Peseydy**, kaapin kohdalla **Avaa vaatekaappi** ja etualalla sängyn vieressä **Nukkumaan**. |
 
 ## Toteutuskelpoisuus ja ehdotus
 

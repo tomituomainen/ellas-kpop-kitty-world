@@ -25,6 +25,7 @@ export const walkRooms: Record<Room, RoomWalk> = {
   kitchen: {
     back: { y: 70, spans: [floorWalk] }, arrival: 32,
     actions: [
+      { target: 'fridge', level: 'back', label: 'Avaa jääkaappi' },
       { target: 'oven', level: 'back', label: 'Käynnistä uuni' },
       { target: 'blender', level: 'back', label: 'Käynnistä tehosekoitin' },
       { target: 'brewer', level: 'back', label: 'Käynnistä juomalaite' },
@@ -38,6 +39,7 @@ export const walkRooms: Record<Room, RoomWalk> = {
       { target: 'platform', level: 'back', label: 'Esiintymään', reach: 18, markerX: 72 },
       { target: 'bench', level: 'front', label: 'Istumaan' },
       { target: 'bench2', level: 'front', label: 'Istumaan' },
+      { target: 'rack', level: 'front', label: 'Avaa vaaterekki' },
     ],
   },
   home: {
@@ -46,6 +48,7 @@ export const walkRooms: Record<Room, RoomWalk> = {
       blockedHint: 'Sänky on tiellä. Kokeile sen sivulta.',
     }, arrival: 52,
     actions: [
+      { target: 'cabinet', level: 'back', label: 'Avaa vaatekaappi' },
       { target: 'bath', level: 'back', label: 'Peseydy' },
       { target: 'bed', level: 'front', label: 'Nukkumaan', x: 34 },
     ],

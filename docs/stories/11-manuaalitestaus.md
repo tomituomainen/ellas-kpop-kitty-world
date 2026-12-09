@@ -13,6 +13,7 @@ Käytä [Android- tai selainasennuksen ohjetta](../install.md). Merkitse jokaise
 | Keittiö | Siirry koneiden eteen ja kävele uunilta juomalaitteelle. Tarkista, vaihtuuko merkki odotetusti. Laita taikina uuniin ja paista. Kokeile myös tyhjää laitetta. | |
 | Lava | Kokeile ylös lavan sivussa ja kahdessa eri kohdassa lavan leveydellä. Katso, osuvatko Ellan jalat lavan pintaan. Valitse **Esiintymään**, käynnistä keikka ja kävele alas. | |
 | Koti | Nouse sängyn sivulta ja kävele ylätasolla sänkyä kohti. Tarkista pysähtyminen. Kävele altaalle ja valitse **Peseydy**. Palaa alas ja kävele sängylle. Paina ✓, nouse kävelemällä ja tarkista päivän numero. Kokeile sitten **Aloita aamu** kahdesti. | |
+| Näppäimistön lähitoiminnot | Kävele jääkaapin, vaaterekin ja vaatekaapin luo. Varmista, että kaluste korostuu. Kokeile Enteriä ja välilyöntiä kohdistamatta ✓-merkkiä ensin. | |
 | Valinta ja kantaminen | Valitse vaate, pue se Ellalle ja peru uusi esinevalinta. Vedä kissa Ellan syliin, kävele huonerajan yli ja tarkista, että kissa seuraa. | |
 | Pysähtyminen | Päästä irti nuolesta kesken liikkeen, vedä sormi painikkeen ulkopuolelle tai vaihda sovellusta kesken painalluksen. Tarkista mihin liike pysähtyy. | |
 | Pysty ja vaaka | Käännä näyttöä altaalla tai lavalla. Kokeile kohdemerkkiä ja vedä lähistöllä olevaa esinettä. Tarkista, näkyvätkö kaikki nuolipainikkeet ja Ellan nimilappu. | |
