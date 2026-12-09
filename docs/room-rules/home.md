@@ -2,6 +2,8 @@
 
 Pyjama, hammasharja ja pyyhe käytetään Ellaan [yhteisten sääntöjen](README.md) mukaisesti. Moppi ja siivousliina toimivat murusiin myös kotona. Sotku ei estä nukkumista. Nukkumaan meneminen ei vielä vaihda päivää. **Aloita aamu** vaihtaa päivän ja herättää sängyssä nukkuvan Ellan. Sama jo alkanut aamu ei ala toista kertaa.
 
+Pesunurkkaus on taaemmalla tasolla ja sänkyä käytetään etualalta. Kävele kohteen luo ja valitse ✓-merkistä **Peseydy** tai **Nukkumaan**.
+
 | Sääntö | Kohde | Siirrettävä | Ehto ja kapasiteetti | Tulos tai hylkäys |
 | --- | --- | --- | --- | --- |
 | H1 | Ellan sänky `bed` | Ihminen | Yksi henkilö. | Hahmo nukkuu sängyssä. Jos nukkuja on Ella, seuraavan aamun voi aloittaa kellosta. |

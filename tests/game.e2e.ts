@@ -6,8 +6,10 @@ import type { AddressInfo } from 'node:net';
 
 const item = (page: Page,id: string) => page.locator('[data-item="'+id+'"]');
 const marker = (page: Page,id: string) => page.locator('[data-placement="'+id+'"]');
+const nearby = (page: Page,id: string) => page.locator('[data-nearby="'+id+'"]');
 const control = (page: Page,action: string) => page.locator('[data-action="'+action+'"]');
 const message = (page: Page) => page.locator('#feedback');
+const screenshot = (page: Page,path: string) => page.screenshot({path,scale:'css',timeout:15_000});
 const tap = async (page: Page,id: string) => void await item(page,id).click();
 const click = async (page: Page,action: string) => void await control(page,action).click();
 const pair = async (page: Page,source: string,target: string) => { await tap(page,source); await tap(page,target); };
@@ -24,6 +26,48 @@ const ready = (page: Page) => page.evaluate(async () => {
     navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true});
   });
 });
+
+async function holdArrow(page: Page,key: string,touch: boolean,until: () => Promise<void>,cancel = false) {
+  if (!touch) {
+    await page.keyboard.down(key);
+    try { await until(); }
+    finally { await page.keyboard.up(key); }
+    return;
+  }
+  const arrow = page.locator('[data-walk="'+key+'"]');
+  await arrow.scrollIntoViewIfNeeded();
+  const box = (await arrow.boundingBox())!;
+  const client = await page.context().newCDPSession(page);
+  await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]});
+  try { await until(); }
+  finally {
+    await client.send('Input.dispatchTouchEvent',{type:cancel?'touchCancel':'touchEnd',touchPoints:[]});
+    await client.detach();
+  }
+}
+
+const playerX = (page: Page) => item(page,'ella').evaluate(el => Number.parseFloat(el.style.getPropertyValue('--x')));
+async function walkTo(page: Page,x: number,touch = false) {
+  const start = await playerX(page);
+  const arrow = page.locator('[data-walk="'+(start < x?'ArrowRight':'ArrowLeft')+'"]');
+  if (!touch) await arrow.focus();
+  for (let step = 0; step < 50; step++) {
+    const at = await playerX(page);
+    if (Math.abs(at-x) <= 3) return;
+    if ((start < x && at > x) || (start > x && at < x)) break;
+    if (touch) await arrow.tap();
+    else await page.keyboard.press('Enter');
+  }
+  expect(Math.abs(await playerX(page)-x)).toBeLessThanOrEqual(3);
+}
+const stepDepth = async (page: Page,key: 'ArrowUp' | 'ArrowDown',touch = false) => {
+  if (touch) await page.locator('[data-walk="'+key+'"]').tap();
+  else await page.keyboard.press(key);
+  await item(page,'ella').evaluate(async el => {
+    el.getBoundingClientRect();
+    await Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => undefined)));
+  });
+};
 
 async function gesture(page: Page,source: string,target: string,touch: boolean,cancel = false, beforeTarget?: () => Promise<void>, viaMarker = false) {
   const start = await item(page,source).boundingBox();
@@ -71,7 +115,7 @@ test('Sopivat kohteet näkyvät ennen osumista ja osittain peittynyt tuoli toimi
     await expect(marker(page,'mango')).toBeVisible();
     await expect(marker(page,'ella')).toHaveCount(0);
   });
-  await expect(page.locator('.placement-marker')).toHaveCount(0);
+  await expect(page.locator('[data-placement]')).toHaveCount(0);
   await click(page,'cafe');
   await page.evaluate(() => {
     const key = 'ellankittyworld-v1';
@@ -82,19 +126,17 @@ test('Sopivat kohteet näkyvät ennen osumista ja osittain peittynyt tuoli toimi
     localStorage.setItem(key,JSON.stringify(game));
   });
   await page.reload();
-  await tap(page,'ella');
-  await expect(marker(page,'chair')).toBeVisible();
-  await expect(marker(page,'chair2')).toBeVisible();
+  await expect(nearby(page,'chair')).toBeVisible();
+  await expect(nearby(page,'chair2')).toHaveCount(0);
   await expect(marker(page,'petbed')).toHaveCount(0);
-  await expect(message(page)).toContainText('Napauta korostettua kohdetta');
   expect(await item(page,'chair').evaluate(element => {
     const rect = element.getBoundingClientRect();
     return document.elementsFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)
       .map(node => node.closest('[data-item]')).find(Boolean)?.getAttribute('data-item');
   })).toBe('aava');
-  if (touch) await marker(page,'chair').tap();
-  else await marker(page,'chair').click();
-  await expect(page.locator('.placement-marker')).toHaveCount(0);
+  if (touch) await nearby(page,'chair').tap();
+  else await nearby(page,'chair').click();
+  await expect(page.locator('[data-nearby]')).toHaveCount(0);
   expect((await save(page)).entities.find((entity: {id:string}) => entity.id === 'ella')).toMatchObject({parent:'chair',pose:'sit'});
   await tap(page,'aava');
   await expect(marker(page,'chair')).toHaveCount(0);
@@ -122,11 +164,15 @@ test('Sormella tai hiirellä ruoki, peru, kanna ja lataa uudelleen', async ({pag
   await click(page,'deselect');
   await pair(page,'cup','counter');
   await expect(item(page,'cup')).toHaveCount(0);
-  await tap(page,'counter');
+  await walkTo(page,90);
+  await stepDepth(page,'ArrowUp');
+  await walkTo(page,70);
+  await screenshot(page,info.outputPath('ella-vitriinilla.png'));
+  await nearby(page,'counter').click();
   await control(page,'take:0:counter').click();
   await tap(page,'ella');
   await expect(message(page)).toContainText('otti tavaran');
-  await send(page,'ella','home');
+  await room(page,'home');
   await page.reload();
   await expect(page.getByRole('heading',{name:'Ellan koti',exact:true})).toBeVisible();
   expect((await save(page)).entities.find((thing: {id:string})=>thing.id==='cup')).toMatchObject({room:'home',parent:'ella'});
@@ -137,33 +183,38 @@ test('Vieras, reseptit, tarjoilu ja tiskaus', async ({page},info) => {
   await pair(page,'aava','chair');
   await pair(page,'coffee','aava');
   await expect(message(page)).toContainText('Nam, kiitos');
-  await page.screenshot({path:info.outputPath('kahvilapalvelu.png')});
+  await screenshot(page,info.outputPath('kahvilapalvelu.png'));
   await send(page,'coffee','kitchen');
   await pair(page,'coffee','sink');
   await expect(item(page,'coffee')).toHaveAccessibleName('Muki');
   await pair(page,'milk','oven');
-  await tap(page,'oven');
+  await stepDepth(page,'ArrowUp');
+  await screenshot(page,info.outputPath('ella-uunilla.png'));
+  await nearby(page,'oven').click();
   await expect(message(page)).toContainText('Ainekset ovat tallessa');
   await expect(item(page,'milk')).toBeVisible();
   await click(page,'restock');
   const milk = page.getByRole('button',{name:'Maito',exact:true});
   await milk.last().click();
-  await tap(page,'blender');
+  await marker(page,'blender').click();
   await pair(page,'berry','blender');
-  await tap(page,'blender');
+  await walkTo(page,56);
+  await nearby(page,'blender').click();
   await expect(page.getByRole('button',{name:'Mansikkasmoothie',exact:true})).toBeVisible();
   await tap(page,'milk');
   await click(page,'move');
   await click(page,'transfer:cafe');
   await room(page,'kitchen');
   await pair(page,'dough','oven');
-  await tap(page,'oven');
+  await stepDepth(page,'ArrowUp');
+  await nearby(page,'oven').click();
   await expect(page.getByRole('button',{name:'Tähtikeksit',exact:true})).toBeVisible();
   await click(page,'restock');
   await page.getByRole('button',{name:'Maito',exact:true}).click();
-  await tap(page,'brewer');
+  await marker(page,'brewer').click();
   await pair(page,'cocoa','brewer');
-  await tap(page,'brewer');
+  await walkTo(page,72);
+  await nearby(page,'brewer').click();
   await expect(page.getByRole('button',{name:'Kuuma kaakao',exact:true})).toBeVisible();
   await pair(page,'wrapper','bin');
   await expect(item(page,'wrapper')).toHaveCount(0);
@@ -181,10 +232,12 @@ test('Keikka ja kuultavan musiikin elinkaari', async ({page},info) => {
   });
   await page.reload();
   const started = () => page.evaluate(() => (window as unknown as {__testAudio:{started:number}}).__testAudio.started);
-  await send(page,'ella','stage');
+  await room(page,'stage');
   await click(page,'artist');
   await pair(page,'nova','platform');
-  await pair(page,'ella','platform');
+  await stepDepth(page,'ArrowUp');
+  await screenshot(page,info.outputPath('ella-lavalla.png'));
+  await nearby(page,'platform').click();
   await pair(page,'disco','platform');
   await click(page,'concert');
   await expect(page.locator('#board')).toHaveClass(/concert/);
@@ -196,7 +249,7 @@ test('Keikka ja kuultavan musiikin elinkaari', async ({page},info) => {
   await expect(page.locator('#effects')).toHaveClass(/sparkling/);
   await pair(page,'water','sumi');
   await expect(message(page)).toContainText('Nam, kiitos');
-  await page.screenshot({path:info.outputPath('konsertti.png')});
+  await screenshot(page,info.outputPath('konsertti.png'));
   await click(page,'mute');
   const muted = await started();
   await page.waitForTimeout(550);
@@ -215,16 +268,22 @@ test('Iltatoimet, päivän vaihto, juhla ja turvallinen nollaus', async ({page},
   await send(page,'mop','cafe');
   await pair(page,'mop','spill');
   await expect(item(page,'spill')).toHaveCount(0);
-  await send(page,'ella','home');
+  await room(page,'home');
   await click(page,'clock');
   await click(page,'phase:5');
   await expect(page.locator('#board')).toHaveClass(/night/);
   await pair(page,'pajamas','ella');
   await pair(page,'brush','ella');
   await expect(message(page)).toContainText('hampaat');
-  await pair(page,'ella','bath');
+  await walkTo(page,69);
+  await stepDepth(page,'ArrowUp');
+  await walkTo(page,83);
+  await nearby(page,'bath').click();
   await expect(message(page)).toContainText('peseytyi');
-  await pair(page,'ella','bed');
+  await walkTo(page,69);
+  await stepDepth(page,'ArrowDown');
+  await walkTo(page,34);
+  await nearby(page,'bed').click();
   await expect(item(page,'ella')).toHaveClass(/sleeping/);
   await page.getByRole('button',{name:'Aloita aamu',exact:true}).click();
   await page.getByRole('button',{name:'Aloita aamu',exact:true}).click();
@@ -236,7 +295,7 @@ test('Iltatoimet, päivän vaihto, juhla ja turvallinen nollaus', async ({page},
   await tap(page,'gift');
   await expect(page.getByRole('dialog')).toContainText('Hyvää 9-vuotissyntymäpäivää, Ella!');
   await expect(page.locator('.candle')).toHaveCount(9);
-  await page.screenshot({path:info.outputPath('syntymapaiva.png')});
+  await screenshot(page,info.outputPath('syntymapaiva.png'));
   await click(page,'party');
   await page.getByRole('button',{name:'Jatka leikkiä'}).click();
   await click(page,'settings');
@@ -275,6 +334,13 @@ test('Tuotantoversio ja äänet toimivat ilman verkkoa', async ({page,context},i
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByRole('heading',{name:'Kissakahvila',exact:true})).toBeVisible();
+  await holdArrow(page,'ArrowRight',info.project.name === 'android-emulaatio',
+    () => expect(page.getByRole('heading',{name:'Keittiö',exact:true})).toBeVisible());
+  await room(page,'home');
+  await walkTo(page,34);
+  await nearby(page,'bed').click();
+  await expect(item(page,'ella')).toHaveClass(/sleeping/);
+  await room(page,'cafe');
   await pair(page,'catfood','luna');
   await expect(message(page)).toContainText('maiskuttelee');
   for (const [id, source, target] of [
@@ -286,7 +352,7 @@ test('Tuotantoversio ja äänet toimivat ilman verkkoa', async ({page,context},i
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await tap(page,source);
     await expect(marker(page,target)).toBeVisible();
-    await page.screenshot({path:info.outputPath(id+'-kohdevihje.png')});
+    await screenshot(page,info.outputPath(id+'-kohdevihje.png'));
     await marker(page,target).click();
   }
   await room(page,'stage');
@@ -298,6 +364,53 @@ test('Tuotantoversio ja äänet toimivat ilman verkkoa', async ({page,context},i
   expect(audio).toEqual({ secure:true, worker:true, webAudio:true });
   await expect.poll(() => page.evaluate(() => (window as unknown as {__testOfflineAudio:{started:number}}).__testOfflineAudio.started)).toBeGreaterThan(8);
   expect(external).toEqual([]);
+});
+
+test('Ella kävelee huonerajojen yli, käyttää tasoa ja pysähtyy keskeytykseen', async ({page},info) => {
+  const touch = info.project.name === 'android-emulaatio';
+  const heading = (name: string) => page.getByRole('heading',{name,exact:true});
+  await expect(item(page,'ella')).toHaveAttribute('aria-pressed','true');
+  await tap(page,'yarn');
+  await expect(item(page,'ella')).toHaveAttribute('aria-pressed','true');
+  await click(page,'deselect');
+  for (const [direction, names] of [
+    ['ArrowRight',['Keittiö','Keikkasali','Ellan koti']],
+    ['ArrowLeft',['Keikkasali','Keittiö','Kissakahvila']],
+  ] as const) {
+    for (const name of names) {
+      await holdArrow(page,direction,touch,() => expect(heading(name)).toBeVisible());
+      await expect(item(page,'ella')).toBeVisible();
+    }
+  }
+  await room(page,'home');
+  await tap(page,'bed');
+  await expect(item(page,'ella')).not.toHaveClass(/sleeping/);
+  await expect(nearby(page,'bath')).toHaveCount(0);
+  await stepDepth(page,'ArrowUp',touch);
+  await expect(page.locator('#passage')).toHaveText('↑');
+  await walkTo(page,69,touch);
+  await stepDepth(page,'ArrowUp',touch);
+  await expect(page.locator('#passage')).toHaveText('↓');
+  await stepDepth(page,'ArrowUp',touch);
+  await expect(page.locator('#passage')).toHaveText('↓');
+  await walkTo(page,83,touch);
+  if (touch) await nearby(page,'bath').tap();
+  else {
+    await nearby(page,'bath').focus();
+    await page.keyboard.press('Enter');
+  }
+  await expect(message(page)).toContainText('peseytyi');
+  await screenshot(page,info.outputPath('ella-pesunurkkauksessa.png'));
+  await holdArrow(page,'ArrowLeft',touch,() => expect.poll(() => playerX(page)).toBeLessThan(74),true);
+  const stopped = await playerX(page);
+  await expect(nearby(page,'bath')).toHaveCount(0);
+  await page.waitForTimeout(140);
+  expect(await playerX(page)).toBe(stopped);
+  await page.reload();
+  await expect(page.locator('#passage')).toHaveText('↓');
+  await expect.poll(() => playerX(page)).toBe(stopped);
+  await stepDepth(page,'ArrowDown',touch);
+  await expect(page.locator('#passage')).toHaveText('↑');
 });
 
 test('Androidin vaakasuunta mahtuu ruudulle',async ({page},info) => {
@@ -315,7 +428,9 @@ test('Androidin vaakasuunta mahtuu ruudulle',async ({page},info) => {
     await expect(marker(page,target)).toBeVisible();
     const feedback = await message(page).boundingBox();
     expect(feedback!.y + feedback!.height).toBeLessThan(393);
-    await page.screenshot({path:info.outputPath(id+'-vaaka.png')});
+    const arrows = await page.locator('#walk-controls').boundingBox();
+    expect(arrows!.y + arrows!.height).toBeLessThan(393);
+    await screenshot(page,info.outputPath(id+'-vaaka.png'));
   }
 });
 

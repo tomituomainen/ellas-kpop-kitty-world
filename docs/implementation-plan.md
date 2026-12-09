@@ -15,3 +15,7 @@ P0 etenee siivuittain. Jokaisessa vaiheessa pelitila pysyy riippumattomana käyt
 3. [Tarkat säännöt](room-rules/README.md) ja niiden automaattiset testit osana koontitarkistusta.
 
 TypeScript määrittelee pelitilan, katalogin ja säännöt. Vite kokoaa staattisen sovelluksen. HTML-painikkeet ja SVG-piirroskerrokset jakavat saman koordinaatiston. Valinta poikkeaa Phaser-oletuksesta, koska peli tarvitsee kohdistettavia esineitä ja mukautuvan käyttöliittymän, mutta ei fysiikkaa eikä ruutusilmukkaa. Web Audio syntetisoi äänet paikallisesti. Palvelutyöntekijä esilataa saman julkaisuversion tiedostot. P1 ja P2 odottavat P0:n laitehyväksyntää.
+
+## Liikkumisen jatkotyö
+
+[Story 11 · Ellan liikkuminen huoneissa](stories/11-ellan-liikkuminen.md) määrittelee sivuttaiskävelyn, kaksi syvyystasoa ja lähietäisyydeltä käytettävät toiminnot. Kosketuksen tuntuman ja reittien löydettävyyden voi kirjata [manuaalitestauspohjaan](stories/11-manuaalitestaus.md).

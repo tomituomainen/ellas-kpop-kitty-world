@@ -1,5 +1,5 @@
-import { catalog, definition, phases, recipes, rooms, spawns, supplies } from './content.js';
-import type { Def, Kind, Room } from './content.js';
+import { catalog, definition, floorWalk, passageReach, phases, recipes, rooms, spawns, supplies, walkRooms } from './content.js';
+import type { Def, Kind, Room, WalkLevel } from './content.js';
 
 export type Link = 'carry' | 'store' | 'seat' | 'input' | 'surface';
 export type Entity = {
@@ -77,6 +77,81 @@ export type Result = { text: string; changed: boolean; reaction?: string };
 const okay = (text: string, reaction?: string): Result => ({ text, changed: true, reaction });
 const no = (text = invalid): Result => ({ text, changed: false });
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+export function walkLevel(ella: Entity): WalkLevel {
+  return ella.parent === 'platform' || (!ella.parent && ella.y === walkRooms[ella.room].back.y) ? 'back' : 'front';
+}
+
+export const stageSeatX = (stage: Entity, index: number) => stage.x - 16 + index * 8;
+
+function walkOrigin(game: Game, ella: Entity) {
+  const stage = ella.parent === 'platform' && find(game, 'platform');
+  return stage ? stageSeatX(stage, children(game, stage.id, 'seat').indexOf(ella)) : ella.x;
+}
+
+function placeOnWalk(ella: Entity, level: WalkLevel, x: number) {
+  const lane = level === 'front' ? floorWalk : walkRooms[ella.room].back;
+  ella.x = clamp(x, lane.left, lane.right);
+  ella.y = lane.y;
+}
+
+export function enterRoom(game: Game, room: Room, x = walkRooms[room].arrival) {
+  const ella = find(game, 'ella')!;
+  if (ella.room !== room) {
+    detach(ella);
+    updateRoom(game, ella, room);
+    placeOnWalk(ella, 'front', x);
+  }
+  game.room = room;
+}
+
+export function atPassage(game: Game) {
+  const ella = find(game, 'ella')!;
+  return Math.abs(walkOrigin(game, ella) - walkRooms[ella.room].passage) <= passageReach;
+}
+
+export function walk(game: Game, distance: number) {
+  const ella = find(game, 'ella')!;
+  const level = walkLevel(ella);
+  const lane = level === 'front' ? floorWalk : walkRooms[ella.room].back;
+  const x = walkOrigin(game, ella) + distance;
+  const index = rooms.findIndex(room => room.id === ella.room);
+  const neighbor = x < lane.left ? rooms[index - 1] : x > lane.right ? rooms[index + 1] : undefined;
+  if (neighbor && level === 'front') {
+    enterRoom(game, neighbor.id, distance < 0 ? floorWalk.right : floorWalk.left);
+    return true;
+  }
+  if (!ella.parent && !ella.pose && clamp(x, lane.left, lane.right) === ella.x) return false;
+  detach(ella);
+  placeOnWalk(ella, level, x);
+  return true;
+}
+
+export function changeWalkLevel(game: Game, level: WalkLevel) {
+  const ella = find(game, 'ella')!;
+  if (walkLevel(ella) === level || !atPassage(game)) return false;
+  detach(ella);
+  placeOnWalk(ella, level, walkRooms[ella.room].passage);
+  return true;
+}
+
+export function nearbyAction(game: Game) {
+  const ella = find(game, 'ella')!;
+  if (ella.parent || ella.room !== game.room) return;
+  const level = walkLevel(ella);
+  return walkRooms[ella.room].actions
+    .filter(action => action.level === level && find(game, action.target))
+    .map(action => ({ ...action, distance: Math.abs(ella.x - (action.x ?? find(game, action.target)!.x)) }))
+    .filter(action => action.distance <= (action.reach ?? 7))
+    .sort((left, right) => left.distance - right.distance)[0];
+}
+
+export function useNearbyAction(game: Game, target: string): Result {
+  if (nearbyAction(game)?.target !== target) return no('Kävele ensin lähemmäs.');
+  const item = find(game, target)!;
+  if (itemKind(item) === 'device') return cook(game, item);
+  return drop(game, 'ella', item.x, item.y, target);
+}
 
 export function transfer(game: Game, id: string, room: Room): Result {
   const item = find(game, id);
@@ -171,7 +246,7 @@ function planDrop(game: Game, id: string, x: number, y: number, targetId?: strin
     }
     return allow('Lisää aines · ' + name, () => {
       attach(game, item, target, 'input');
-      return okay('Aines on laitteessa. Käynnistä napauttamalla.', target.id);
+      return okay('Aines on laitteessa. Kävele laitteen luo ja napauta ✓.', target.id);
     });
   }
   if (dest === 'sink' && source === 'dirty') {
@@ -305,8 +380,7 @@ export function nextDay(game: Game): Result {
   const ella = find(game, 'ella');
   if (ella?.pose === 'sleep') {
     detach(ella);
-    ella.x = 34;
-    ella.y = 74;
+    placeOnWalk(ella, 'front', 34);
   }
   return okay('Hyvää huomenta, Ella!', 'ella');
 }
@@ -369,13 +443,25 @@ export function readSave(storage: Pick<Storage, 'getItem'>) {
   try {
     const raw = storage.getItem(SAVE);
     const game = decode(raw);
-    if (game) return { game, notice: '' };
+    if (game) return { game: restoreWalk(game), notice: '' };
     const backup = decode(storage.getItem(BACKUP));
-    if (backup) return { game: backup, notice: 'Viimeisin toimiva tallennus palautettiin.' };
+    if (backup) return { game: restoreWalk(backup), notice: 'Viimeisin toimiva tallennus palautettiin.' };
     return { game: newGame(), notice: raw ? 'Tallennusta ei voitu avata. Aloitetaan uusi leikki.' : '' };
   } catch {
     return { game: newGame(), notice: 'Selaintallennus ei ole käytettävissä.' };
   }
+}
+
+function restoreWalk(game: Game) {
+  const ella = find(game, 'ella')!;
+  game.room = ella.room;
+  if (!ella.parent) {
+    const back = walkRooms[ella.room].back;
+    const backDistance = Math.hypot(ella.y - back.y, ella.x - clamp(ella.x, back.left, back.right));
+    const frontDistance = Math.hypot(ella.y - floorWalk.y, ella.x - clamp(ella.x, floorWalk.left, floorWalk.right));
+    placeOnWalk(ella, backDistance < frontDistance ? 'back' : 'front', ella.x);
+  }
+  return game;
 }
 
 export function writeSave(storage: Pick<Storage, 'getItem' | 'setItem'>, game: Game, reset = false) {

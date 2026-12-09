@@ -1,6 +1,6 @@
 # Keittiö
 
-[Yhteiset säännöt](README.md) pätevät myös keittiössä. **Täydennä ainekset** tuo tarjolle maitoa, mansikkaa, taikinaa ja kaakaojauhetta. Laitteeseen laitettu aines jää näkyviin ja voidaan vetää pois. Napauta laitetta ilman valittua esinettä käynnistääksesi sen. Oikeat ainekset kuluvat ja valmis annos ilmestyy laitteen viereen. Ylimääräinen, puuttuva tai väärä aines estää valmistuksen ja säilyttää kaikki ainekset. Lisääminen ja käynnistäminen tarkistetaan erikseen: esimerkiksi maito käy uunin ainespaikkaan, mutta siitä ei synny keksejä.
+[Yhteiset säännöt](README.md) pätevät myös keittiössä. **Täydennä ainekset** tuo tarjolle maitoa, mansikkaa, taikinaa ja kaakaojauhetta. Laitteeseen laitettu aines jää näkyviin ja voidaan vetää pois. Kävele taaemmalle tasolle laitteen eteen ja napauta ✓. Oikeat ainekset kuluvat ja valmis annos ilmestyy laitteen viereen. Ylimääräinen, puuttuva tai väärä aines estää valmistuksen ja säilyttää kaikki ainekset. Aineksen lisäämisellä ja laitteen käynnistämisellä on omat ehtonsa. Esimerkiksi maito käy uunin ainespaikkaan, mutta siitä ei synny keksejä.
 
 | Sääntö | Kohde | Siirrettävä | Ehto ja kapasiteetti | Tulos tai hylkäys |
 | --- | --- | --- | --- | --- |

@@ -27,6 +27,9 @@ Alla on alkuperäinen yleiskuva. [Huonekohtaiset sijoittelusäännöt](room-rule
 | Ihminen tai kissa / ovi tai huonesiirto | Siirrä valittuun huoneeseen kannettavine esineineen | Peruutus säilyttää tilan |
 
 ## Ohjaus ja palaute
+
+Ellaa ohjataan nuolinäppäimillä tai kosketuspainikkeilla. Etualan reitti jatkuu huoneiden reunojen yli. Lattian nuoli näyttää, missä voi vaihtaa kävelytasoa. Lähellä näkyvä ✓ käynnistää Ellan toiminnon. Esineen valinnan aikana ✓ näyttää ensin sen sijoittelukohteet. [Ellan liikkumisen story](stories/11-ellan-liikkuminen.md)
+
 Tue hiirtä ja kosketusta yhdenmukaisesti: erota napautus ja vetäminen liikerajan avulla, käytä pointer capturea tai vastaavaa, säilytä vetämisen siirtymä, valitse päällimmäinen kelvollinen kohde, korosta pudotuspaikat ja käsittele vapautus sekä peruutus. Estä vahinkonapautukset vedettäessä ja selaimen vieritys/zoomaus pelialueella. Huoneohjaimet ovat suuria (noin 44–48 CSS-pikseliä tai enemmän). Älä vaadi monikosketusta. Virheellisessä pudotuksessa palauta aiempaan sijaintiin ja anna lyhyt lempeä palaute. Esineet eivät katoa. Pidä tärkeät esineet saavutettavissa ja tarjoa palautustoiminto kadonneille sijainneille. Suosi pientä pomppua, ääntä tai hiukkasefektiä pitkien dialogien sijaan. Vältä nopeaa vilkkumista.
 
 ## Reseptien säännöt

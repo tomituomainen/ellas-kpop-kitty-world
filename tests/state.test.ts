@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { art, birthdayCake, character, roomArt } from '../src/art.js';
-import { catalog, definition, recipes, rooms, spawns } from '../src/content.js';
-import { BACKUP, SAVE, children, cook, decode, drop, find, invite, newGame, nextDay, phase, readSave, restock, tap, transfer, writeSave } from '../src/state.js';
+import { catalog, definition, floorWalk, recipes, rooms, spawns, walkRooms } from '../src/content.js';
+import { BACKUP, SAVE, changeWalkLevel, children, cook, decode, drop, enterRoom, find, invite, nearbyAction, newGame, nextDay, phase, readSave, restock, tap, transfer, useNearbyAction, walk, walkLevel, writeSave } from '../src/state.js';
 import type { Game } from '../src/state.js';
 import { testRoomRules } from './room-rules.js';
 
@@ -29,6 +29,14 @@ test('Katalogin tunnisteet, huoneet, reseptit ja instanssit ovat kelvollisia', (
     assert.equal(definition(recipe.device).kind,'device');
     assert.equal(definition(recipe.output).kind,'food');
     assert.ok(recipe.ingredients.every(def=>definition(def).kind==='ingredient'));
+  }
+  for (const {id} of rooms) {
+    const path = walkRooms[id];
+    assert.ok(path.back.left <= path.passage && path.passage <= path.back.right);
+    assert.ok(floorWalk.left <= path.passage && path.passage <= floorWalk.right);
+    const targets = path.actions.map(action => action.target);
+    assert.equal(new Set(targets).size, targets.length);
+    for (const target of targets) assert.ok(spawns.some(([item,,room]) => item === target && room === id));
   }
   assert.ok(decode(JSON.stringify(newGame())));
 });
@@ -165,4 +173,103 @@ test('Tallenne, varmuuskopio ja versiosta palautuminen', () => {
   Object.assign(at(cyclic,'ella'),{parent:'luna',link:'carry'});
   Object.assign(at(cyclic,'luna'),{parent:'ella',link:'carry'});
   assert.equal(decode(JSON.stringify(cyclic)),undefined);
+});
+
+test('Kävely vaihtaa huonetta vain etualalta ja kannettava seuraa Ellaa', () => {
+  const game = newGame();
+  const ella = at(game,'ella');
+  assert.ok(drag(game,'luna','ella').changed);
+  assert.ok(walk(game,-100));
+  assert.equal(ella.x,floorWalk.left);
+  assert.equal(walk(game,-5),false);
+  assert.equal(changeWalkLevel(game,'back'),false);
+  assert.ok(walk(game,84));
+  assert.ok(changeWalkLevel(game,'back'));
+  assert.equal(changeWalkLevel(game,'back'),false);
+  assert.ok(walk(game,100));
+  assert.equal(ella.x,walkRooms.cafe.back.right);
+  assert.equal(walk(game,5),false);
+  assert.equal(game.room,'cafe');
+  assert.ok(changeWalkLevel(game,'front'));
+  for (const next of ['kitchen','stage','home']) {
+    assert.ok(walk(game,100));
+    assert.equal(game.room,next);
+    assert.equal(ella.x,floorWalk.left);
+    assert.equal(at(game,'luna').room,next);
+    assert.equal(at(game,'luna').parent,'ella');
+  }
+  assert.ok(walk(game,100));
+  assert.equal(walk(game,5),false);
+  assert.ok(walk(game,-100));
+  assert.equal(game.room,'stage');
+  assert.equal(ella.x,floorWalk.right);
+});
+
+test('Lähitoiminto vaatii oikean tason, sijainnin ja vapaan paikan', () => {
+  const game = newGame();
+  const ella = at(game,'ella');
+  enterRoom(game,'home');
+  assert.equal(useNearbyAction(game,'bed').changed,false);
+  assert.ok(walk(game,17));
+  assert.ok(changeWalkLevel(game,'back'));
+  assert.equal(nearbyAction(game),undefined);
+  assert.ok(walk(game,14));
+  assert.equal(nearbyAction(game)?.target,'bath');
+  assert.ok(useNearbyAction(game,'bath').changed);
+  assert.ok(walk(game,-14));
+  assert.ok(changeWalkLevel(game,'front'));
+  assert.ok(walk(game,-35));
+  assert.equal(nearbyAction(game)?.target,'bed');
+
+  assert.ok(transfer(game,'sumi','home').changed);
+  assert.ok(drag(game,'sumi','bed').changed);
+  assert.equal(useNearbyAction(game,'bed').changed,false);
+  assert.equal(ella.parent,undefined);
+  assert.ok(transfer(game,'sumi','stage').changed);
+  enterRoom(game,'home');
+  assert.ok(useNearbyAction(game,'bed').changed);
+  assert.equal(ella.pose,'sleep');
+  assert.ok(walk(game,2));
+  assert.equal(ella.parent,undefined);
+  assert.equal(game.day,1);
+  assert.ok(nextDay(game).changed);
+  assert.equal(nextDay(game).changed,false);
+});
+
+test('Lavalle kävely ei varaa esiintyjäpaikkaa eikä ohita kapasiteettia', () => {
+  const game = newGame();
+  enterRoom(game,'stage');
+  for (const id of ['sumi','disco','tahti','luna','mango']) {
+    if (at(game,id).room !== game.room) assert.ok(transfer(game,id,'stage').changed);
+    assert.ok(drag(game,id,'platform').changed);
+  }
+  assert.ok(changeWalkLevel(game,'back'));
+  assert.equal(useNearbyAction(game,'platform').changed,false);
+  assert.equal(walkLevel(at(game,'ella')),'back');
+  assert.equal(at(game,'ella').parent,undefined);
+  assert.ok(transfer(game,'disco','home').changed);
+  enterRoom(game,'stage');
+  assert.ok(useNearbyAction(game,'platform').changed);
+  assert.ok(walk(game,2));
+  assert.equal(at(game,'ella').parent,undefined);
+  assert.equal(walkLevel(at(game,'ella')),'back');
+});
+
+test('Tallenne palauttaa kävelytason ja sovittaa vanhan sijainnin kävelyalueelle', () => {
+  const game = newGame();
+  const ella = at(game,'ella');
+  enterRoom(game,'home');
+  assert.ok(walk(game,17));
+  assert.ok(changeWalkLevel(game,'back'));
+  const load = () => readSave({getItem: () => JSON.stringify(game)}).game;
+  assert.deepEqual(at(load(),'ella'),ella);
+  Object.assign(ella,{x:84,y:43});
+  game.room = 'cafe';
+  const legacy = load();
+  assert.equal(legacy.room,'home');
+  assert.equal(at(legacy,'ella').x,84);
+  assert.equal(at(legacy,'ella').y,walkRooms.home.back.y);
+  game.room = 'home';
+  assert.ok(drag(game,'ella','bed').changed);
+  assert.deepEqual(at(load(),'ella'),ella);
 });

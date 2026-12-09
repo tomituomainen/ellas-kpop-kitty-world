@@ -1,5 +1,19 @@
 # Edistyminen
 
+## 9.12.2026 · Ellan liikkuminen
+
+[Story 11](stories/11-ellan-liikkuminen.md) toteutettiin. Ella kävelee näppäimistöllä tai kosketuspainikkeilla neljän huoneen läpi, vaihtaa tasoa lattian nuolen kohdalla ja voi käyttää lähitoimintoja ✓-merkistä. Esineiden sijoittelu säilyttää omat kohdevihjeensä. Kävelytaso palautuu tallenteesta ja sama tallennusavain lukee myös aiemmat tallenteet.
+
+Lint, 77 tila-, sääntö- ja materiaalitestiä sekä TypeScriptin tarkistus ja tuotantokooste läpäisivät. Ajokomennot olivat `npm.cmd run lint`, `npm.cmd test` ja `npm.cmd run build`.
+
+Selaintestien koonti `npm.cmd run test:e2e -- --workers=2` tuotti 15 läpäisyä ja kaksi profiilin mukaista ohitusta. Yhdessä työpöytätestissä apufunktion pitkä nuolipainallus vei Ellan kohdan ohi toiseen huoneeseen. Kohdistaminen vaihdettiin lyhyisiin painalluksiin ja viisi sitä käyttävää skenaariota uusittiin molemmissa selainprofiileissa. Kaikki 10 uusintatestiä läpäisivät. Kävelyn omassa päästä päähän -testissä käytettiin edelleen pitkiä näppäin- ja kosketuspainalluksia. Tuotantoversion offline-testissä käveltiin huoneesta toiseen ja käytettiin sänkyä verkon katkaisun jälkeen.
+
+Neljän huoneen kuvat tarkastettiin [työpöydällä](../test-results/story-11-tyopoyta.png), [Androidin pystynäkymässä](../test-results/story-11-android-pysty.png) ja [Androidin vaakanäkymässä](../test-results/story-11-android-vaaka.png). Lyhyessä vaakanäkymässä joidenkin hahmojen nimilaput sekä lattian nuolen alareuna voivat osua pelialueen rajaan. Nuolipainikkeet ja palaute näkyvät pelialueen alla.
+
+`node scripts/package.mjs` loi paikallisen [ZIP-paketin](../release/ellas-kpop-kitty-world.zip). Sen yhdeksän tiedostoa täsmäävät tuotantokoosteeseen. SHA-256 `98cda03602819fb4c2a4b38249a2da6de2078610b28fe6c5efe23ebe9c214507`.
+
+Kosketuksen tuntuma ja reittien löydettävyys varsinaisella kohdelaitteella ovat avoinna. [Manuaalitestauspohja](stories/11-manuaalitestaus.md)
+
 ## 2.12.2026 · Huonekohtaiset sijoittelusäännöt ja kohdevihjeet
 
 Storyt 06–10 toteutettiin. [Sijoittelusäännöt](room-rules/README.md) kuvaavat neljän huoneen kohteet, hyväksytyt yhdistelmät, kapasiteetit, seuraukset ja hylkäykset. Sääntösivujen testitapaukset tarkistavat pelin toimintaa ja tallennettavaa tilaa. Sijoitteluarviointi on yhteinen kohdevihjeille, napautukselle ja vedolle.

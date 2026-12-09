@@ -1,7 +1,7 @@
 # Pelisuunnitelma
 
 ## Maailma ja liikkuminen (P0)
-Neljä kiinteää huonetta, ensisijaisesti vaakasuunnassa, responsiivisella skaalauksella ja helppokäyttöisellä navigoinnilla. Kapealla pystynäytöllä näytä selkeä kääntöehdotus tai käyttökelpoinen sovitettu näkymä; olennaiset ohjaimet eivät saa leikkautua. Huoneen vaihto on ilmeinen (ovi tai pysyvät huonekuvakkeet). Hahmot ja niiden kantamat esineet siirtyvät huoneiden välillä erillisellä siirtotoiminnolla, mitään katoamatta.
+Neljä kiinteää huonetta, ensisijaisesti vaakasuunnassa, responsiivisella skaalauksella ja helppokäyttöisellä navigoinnilla. Kapealla pystynäytöllä ohjaimet sovitetaan näytölle. Ella kävelee sivuttain huoneesta toiseen ja voi siirtyä lattian nuolen kohdalla yhden tason taaemmas. Huonevälilehdet vievät Ellan suoraan valittuun huoneeseen. Kissa tai esine kulkee Ellan sylissä mukana. Muut hahmot ja esineet voi siirtää erillisellä siirtotoiminnolla. [Ellan liikkumisen story](stories/11-ellan-liikkuminen.md)
 
 | Huone | Kalusteet ja laitteet | Leikkiesimerkkejä |
 |---|---|---|

@@ -5,6 +5,44 @@ export const rooms = [
   { id: 'home', name: 'Ellan koti', icon: 'bed', title: 'Ellan koti', detail: 'Pyjamia ja pieniä yllätyksiä', wall: '#ffeadb', floor: '#f0bcca', trim: '#c88baa' },
 ] as const;
 export type Room = typeof rooms[number]['id'];
+export type WalkLevel = 'front' | 'back';
+type WalkAction = { target: string; level: WalkLevel; label: string; x?: number; reach?: number; markerX?: number };
+type RoomWalk = { back: { y: number; left: number; right: number }; passage: number; arrival: number; actions: WalkAction[] };
+export const floorWalk = { y: 92, left: 7, right: 93 };
+export const passageReach = 7;
+export const walkRooms: Record<Room, RoomWalk> = {
+  cafe: {
+    back: { y: 72, left: 68, right: 94 }, passage: 93, arrival: 34,
+    actions: [
+      { target: 'counter', level: 'back', label: 'Avaa vitriini' },
+      { target: 'chair', level: 'front', label: 'Istumaan' },
+      { target: 'chair2', level: 'front', label: 'Istumaan' },
+    ],
+  },
+  kitchen: {
+    back: { y: 70, left: 30, right: 81 }, passage: 32, arrival: 32,
+    actions: [
+      { target: 'oven', level: 'back', label: 'Käynnistä uuni' },
+      { target: 'blender', level: 'back', label: 'Käynnistä tehosekoitin' },
+      { target: 'brewer', level: 'back', label: 'Käynnistä juomalaite' },
+    ],
+  },
+  stage: {
+    back: { y: 45, left: 33, right: 67 }, passage: 50, arrival: 50,
+    actions: [
+      { target: 'platform', level: 'back', label: 'Esiintymään', reach: 18, markerX: 72 },
+      { target: 'bench', level: 'front', label: 'Istumaan' },
+      { target: 'bench2', level: 'front', label: 'Istumaan' },
+    ],
+  },
+  home: {
+    back: { y: 66, left: 67, right: 93 }, passage: 69, arrival: 52,
+    actions: [
+      { target: 'bath', level: 'back', label: 'Peseydy' },
+      { target: 'bed', level: 'front', label: 'Nukkumaan', x: 34 },
+    ],
+  },
+};
 export const phases = [
   ['08.00', 'Aamu'], ['10.00', 'Kahvila-aika'], ['17.00', 'Valmistelut'],
   ['19.00', 'Keikka-aika'], ['22.00', 'Iltapuuhat'], ['23.00', 'Uniaika'],
@@ -88,7 +126,7 @@ export type Spawn = [id: string, def: Def, room: Room, x: number, y: number, siz
 export const spawns: Spawn[] = [
   ['door','door','cafe',10,35,15], ['tree','tree','cafe',26,44,21], ['counter','counter','cafe',70,38,33],
   ['table','table','cafe',51,62,20], ['chair','chair','cafe',39,65,13], ['chair2','chair','cafe',63,65,13],
-  ['petbed','petbed','cafe',85,67,16], ['ella','ella','cafe',34,79,13], ['luna','luna','cafe',57,82,12],
+  ['petbed','petbed','cafe',85,67,16], ['ella','ella','cafe',34,floorWalk.y,13], ['luna','luna','cafe',57,82,12],
   ['mango','mango','cafe',81,83,12], ['noki','noki','cafe',22,61,11],
   ['catfood','catfood','cafe',15,85], ['yarn','yarn','cafe',72,86], ['coffee','coffee','cafe',60,41],
   ['muffin','muffin','cafe',75,41], ['cake','cake','cafe',84,41], ['cup','cup','cafe',94,54], ['apron','apron','cafe',8,65],
