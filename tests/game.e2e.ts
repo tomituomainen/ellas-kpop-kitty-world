@@ -450,7 +450,7 @@ test('Sormella tai hiirellä ruoki, peru, kanna ja lataa uudelleen', async ({pag
   expect((await save(page)).entities.find((thing: {id:string})=>thing.id==='cup')).toMatchObject({room:'home',parent:'ella'});
 });
 
-test('Vieras, reseptit, tarjoilu ja tiskaus', async ({page},info) => {
+test('Vieras, tarjoilu ja tiskaus', async ({page},info) => {
   await click(page,'restock');
   await click(page,'cafe');
   await pair(page,'aava','chair');
@@ -459,39 +459,96 @@ test('Vieras, reseptit, tarjoilu ja tiskaus', async ({page},info) => {
   await expect(message(page)).toContainText('Hörps');
   await screenshot(page,info.outputPath('kahvilapalvelu.png'));
   await send(page,'cup','kitchen');
-  await pair(page,'cup','sink');
+  await useMark(page,'cup','sink',info.project.name === 'android-emulaatio');
   await expect(item(page,'cup')).toHaveAccessibleName('Muki');
-  await pair(page,'milk','oven');
-  await stepDepth(page,'ArrowUp');
-  await screenshot(page,info.outputPath('ella-uunilla.png'));
-  await nearby(page,'oven').click();
-  await expect(message(page)).toContainText('Ainekset ovat tallessa');
-  await expect(item(page,'milk')).toBeVisible();
+});
+
+test('Keittiön vapaa leikki · kolme reseptiä ja annos kahvilaan', async ({page},info) => {
+  const touch = info.project.name === 'android-emulaatio';
+  await cafeOrientation(page,touch);
+  if (process.env.KITTY_CAFE_LANDSCAPE === '1') await page.emulateMedia({reducedMotion:'reduce'});
+  await ready(page);
+  await room(page,'kitchen');
+  await click(page,'recipes');
+  await page.getByRole('button',{name:'Mansikkasmoothie',exact:true}).click();
+  const smoothie = page.getByRole('region',{name:'Mansikkasmoothie · ohje'});
+  await expect(smoothie.getByRole('button',{name:'Lisää maito'})).toBeVisible();
+  await click(page,'recipe-add:milk');
+  await screenshot(page,info.outputPath('smoothien-ohje.png'));
+  await page.context().setOffline(true);
+  await page.reload();
+  expect(await savedItem(page,'milk')).toMatchObject({parent:'blender',link:'input'});
+  await pointTap(page,await boardPoint(page,56,47),touch);
+  await click(page,'recipe-add:berry');
+  await click(page,'recipe-add:glass');
+  await click(page,'cook:blender');
+  expect(await savedItem(page,'glass')).toMatchObject({parent:'blender',link:'output',fill:'smoothie'});
+  await page.reload();
+  expect(await savedItem(page,'glass')).toMatchObject({parent:'blender',link:'output',fill:'smoothie'});
+  await pointTap(page,await boardPoint(page,56,47),touch);
+  await click(page,'recipe-serve:glass');
+  await expect(message(page)).toHaveText('Hörps!');
+  expect(await savedItem(page,'glass')).toMatchObject({dirty:true});
+  await useMark(page,'glass','sink',touch);
+  await useMark(page,'glass','sink',touch);
+  expect(await savedItem(page,'glass')).toMatchObject({fill:'water'});
+  await page.context().setOffline(false);
+
+  await gesture(page,'dough','oven',touch);
+  expect(await savedItem(page,'dough')).toMatchObject({parent:'oven',link:'input'});
+  await useMark(page,'kitchen-plate','oven',touch);
+  await click(page,'cook:oven');
+  expect(await savedItem(page,'kitchen-plate')).toMatchObject({parent:'oven',link:'output',fill:'cookies'});
+  await send(page,'kitchen-plate','cafe');
+  expect(await savedItem(page,'kitchen-plate')).toMatchObject({room:'cafe',fill:'cookies'});
+  await useMark(page,'kitchen-plate','ella',touch);
+  expect(await savedItem(page,'kitchen-plate')).toMatchObject({room:'cafe',dirty:true});
+
+  await room(page,'kitchen');
   await click(page,'restock');
   const milk = page.getByRole('button',{name:'Maito',exact:true});
-  await milk.last().click();
-  await marker(page,'blender').click();
-  await pair(page,'berry','blender');
-  await walkTo(page,56);
-  await nearby(page,'blender').click();
-  await expect(page.getByRole('button',{name:'Mansikkasmoothie',exact:true})).toBeVisible();
-  await tap(page,'milk');
-  await click(page,'move');
-  await click(page,'transfer:cafe');
+  await (touch ? milk.tap() : milk.click());
+  await expect(marker(page,'oven')).toHaveCount(0);
+  await (touch ? item(page,'oven').tap() : item(page,'oven').click());
+  await expect(message(page)).toContainText('tarvitsee nämä');
+  const milkId = (await milk.getAttribute('data-item'))!;
+  await gesture(page,milkId,'brewer',touch);
+  await useMark(page,'cocoa','brewer',touch);
+  await gesture(page,'kitchen-cup','brewer',touch);
+  await click(page,'cook:brewer');
+  await expect(item(page,'kitchen-cup')).toHaveAccessibleName('Kuuma kaakao');
+  const surface = (await item(page,'worktop').locator('[data-surface]').boundingBox())!;
+  await gesture(page,'kitchen-cup',[surface.x+surface.width*.7,surface.y+surface.height*.45],touch);
+  expect(await savedItem(page,'kitchen-cup')).toMatchObject({parent:'worktop',fill:'chocolate'});
+  await screenshot(page,info.outputPath('kaakao-tyotasolla.png'));
+});
+
+test('Keittiön vapaa leikki · jääkaappi, matto ja Lumi', async ({page},info) => {
+  const touch = info.project.name === 'android-emulaatio';
+  await cafeOrientation(page,touch);
   await room(page,'kitchen');
-  await pair(page,'dough','oven');
-  await stepDepth(page,'ArrowUp');
-  await nearby(page,'oven').click();
-  await expect(page.getByRole('button',{name:'Tähtikeksit',exact:true})).toBeVisible();
-  await click(page,'restock');
-  await page.getByRole('button',{name:'Maito',exact:true}).click();
-  await marker(page,'brewer').click();
-  await pair(page,'cocoa','brewer');
-  await walkTo(page,72);
-  await nearby(page,'brewer').click();
-  await expect(page.getByRole('button',{name:'Kuuma kaakao',exact:true})).toBeVisible();
-  await pair(page,'wrapper','bin');
+  await useMark(page,'glass','fridge',touch);
+  await tap(page,'fridge');
+  const fridge = page.getByRole('region',{name:'Jääkaapin sisältö'});
+  await expect(fridge).toBeVisible();
+  await expect(item(page,'glass')).toBeVisible();
+  await click(page,'take:0:fridge');
+  await expect(message(page)).toContainText('Lasi noudettu');
+  await click(page,'kitchen-close');
+  const cat = (await item(page,'lumi').boundingBox())!;
+  const [matX,matY] = await boardPoint(page,39,86);
+  await gesture(page,'lumi',[matX,matY-cat.height*.44],touch);
+  await expect(message(page)).toHaveText('Paikallaan!');
+  expect((await savedItem(page,'lumi')).x).toBeGreaterThan(30);
+  await gesture(page,'kitchen-mouse',await boardPoint(page,94,10),touch);
+  await expect(message(page)).toContainText('Kokeile lattiaa');
+  await useMark(page,'kitchen-mouse','lumi',touch);
+  await expect(message(page)).toContainText('Lumi nappasi lelun');
+  await useMark(page,'wrapper','bin',touch);
   await expect(item(page,'wrapper')).toHaveCount(0);
+  await click(page,'restock');
+  await click(page,'restock');
+  await expect(message(page)).toHaveText('Tarvikkeet ovat jo esillä.');
 });
 
 test('Keikka ja kuultavan musiikin elinkaari', async ({page},info) => {
@@ -735,9 +792,16 @@ test('Enter ja välilyönti käyttävät lähitoimintoa ilman kohdemerkin kohdis
     await expect(item(page,target)).toHaveClass(/placement-ready/);
     await screenshot(page,info.outputPath(target+'-toimintomerkki.png'));
     await page.keyboard.press(key);
-    await expect(page.getByRole('dialog',{name})).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog')).not.toBeVisible();
+    if (id === 'kitchen') {
+      await expect(page.getByRole('region',{name:'Jääkaapin sisältö'})).toBeVisible();
+      await control(page,'kitchen-close').focus();
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('region',{name:'Jääkaapin sisältö'})).toHaveCount(0);
+    } else {
+      await expect(page.getByRole('dialog',{name})).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).not.toBeVisible();
+    }
   }
   await stepDepth(page,'ArrowDown');
   await walkTo(page,34);

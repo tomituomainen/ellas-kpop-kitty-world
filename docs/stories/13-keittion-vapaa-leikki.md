@@ -1,0 +1,72 @@
+# Story 13 · Ohjattu kokkailu ja vapaa leikki keittiössä
+
+**Tila:** Toteutettu paikalliseen peliin. [Keittiön säännöt](../room-rules/kitchen.md) kuvaavat käytössä olevat yhdistelmät ja [edistyminen](../progress.md) varmennukset.
+
+## Tavoite
+
+Kun pelaaja tulee keittiöön, hän voi napauttaa **Tee herkkuja** ja valita, mitä haluaa tehdä. Jos hän aloittaa leikin suoraan tavarasta, keittiö näyttää, mihin tavara sopii. Pelaaja saa ensimmäisen annoksen valmiiksi ja voi tarjota sen Ellalle tai viedä kahvilaan ilman ulkopuolista ohjetta. Välillä voi järjestellä tavaroita, kaataa vettä tai leikkiä Lumin kanssa. Pelaaja päättää tahdin ja voi vaihtaa tekemistä kesken kaiken.
+
+## Lähtötilanne
+
+Ennen muutosta ketju oli **Reseptit → lisää ainekset laitteeseen → kävele taaemmalle tasolle laitteen eteen → ✓ → ota annos laitteen vierestä**. Maito ja mansikka kuuluivat tehosekoittimeen, taikina uuniin sekä maito ja kaakaojauhe juomalaitteeseen. Valmiin annoksen pystyi tarjoamaan ihmiselle. Pesuallas pesi likaiset astiat ja roskis otti paperiroskan.
+
+- Korostus kertoi, mihin raaka-aineen voi sijoittaa. Esimerkiksi maito pääsi uuniin, vaikka keksireseptiin tarvittiin vain taikina. Virheen huomasi vasta, kun yritti käynnistää laitteen.
+- Reseptiluettelo näytti yhdistelmät erillisessä ikkunassa. Reseptin vaihe, puuttuvat ainekset ja seuraava painallus eivät näkyneet suoraan laitteen kohdalla.
+- Jääkaappiin laitettu tavara katosi näkyvistä, kunnes kaapin avasi. Täydennys lisäsi puuttuvia vapaita aineksia lattialle ja saattoi lisätä uuden myös silloin, kun sama aines oli jo laitteen sisällä.
+
+Lähtötilanteen arvio perustui koodiin, sääntöihin ja olemassa olleeseen selaintestiin, joka kattoi kolmen reseptin valmistuksen ja uuniin laitetun maidon palautteen.
+
+## Pelaajan polku
+
+1. **Valitse tekeminen.** Keittiöön tullessa **Tee herkkuja** näyttää kuvalliset valinnat **Mansikkasmoothie**, **Tähtikeksit** ja **Kuuma kaakao**. Reseptin valinta osoittaa laitteen. Myös laitteen napautus ja Ellan nykyinen lähitoiminto avaavat saman reseptin.
+2. **Lisää ainekset.** Valitun laitteen vieressä näkyvät tarvittavat kuvat ja nimet, esimerkiksi *Maito ✓ · Mansikka puuttuu*. Napauta **Lisää mansikka** tai vie mansikka laitteeseen vetämällä tai napauttamalla esinettä ja kohdetta. Nimetty painike käyttää yhden näkyvissä vapaan aineksen samasta huoneesta. Jos aines on kaapissa tai toisessa laitteessa, ohje kertoo mistä sen saa. Puuttuvan aineksen kohdalla tarjotaan **Täydennä tarvikkeet**.
+3. **Valitse astia ja valmista.** Laite näyttää tarvittavan astian. Sen voi lisätä samalla tavalla kuin aineksen. Kun ainekset ja tyhjä, puhdas astia ovat paikallaan, näytetään **Sekoita smoothie**, **Paista keksit** tai **Tee kaakao**. Pelaaja voi käyttää nimettyä painiketta suoraan. Valmiin annoksen alla oleva astia pysyy samana ja asettuu laitteen omalle ottopaikalle. Näytetään *Valmis! Tarjoa Ellalle tai ota mukaan*.
+4. **Jatka omalla tavalla.** Napauta **Tarjoa Ellalle**, valitse toinen samassa huoneessa oleva ihminen tai siirrä valmis annos pöydälle tai kahvilaan. Tarjoilusta jää sama astia tyhjänä ja likaisena. Sen voi pestä, siirtää sivuun tai ottaa uuden astian hyllyltä.
+
+Reseptin ohje on auki yhdelle laitteelle kerrallaan. Sen sulkeminen tai reseptin vaihtaminen jättää laitteeseen jo sijoitetut ainekset ja astian. Ne voi ottaa takaisin yksitellen. Suoraan leikittäessä sopivan aineksen ensimmäinen pudotus avaa laitteen tilan automaattisesti, ja aineksen valinta näyttää kaikki siihen juuri nyt sopivat laitteet. Valmistuksen käynnistää aina nimetty toiminto.
+
+| Valmis herkku | Laite | Ainekset ja astia |
+| --- | --- | --- |
+| Mansikkasmoothie | Tehosekoitin | 1 maito, 1 mansikka, 1 lasi |
+| Tähtikeksit | Uuni | 1 taikina, 1 lautanen |
+| Kuuma kaakao | Juomalaite | 1 maito, 1 kaakaojauhe, 1 muki |
+
+Valitulle tavaralle näytetään toiminnon nimi, esimerkiksi **Lisää maito**, **Pese muki** tai **Tarjoa kaakao**. Laite hyväksyy vain reseptiin vielä puuttuvan aineksen tai siihen sopivan tyhjän ja puhtaan astian. Väärä, ylimääräinen tai päällekkäinen aines palaa lähtöpaikkaan. Pelaaja saa tilanteeseen sopivan ohjeen, kuten *Uuniin tarvitaan taikina* tai *Maito on jo lisätty*. Jokaisella laitteella on yksi ottopaikka. Jos edellinen annos on siinä, *Ota valmis annos ensin* ohjaa vapauttamaan paikan. Ainekset kuluvat vasta onnistuneessa valmistuksessa.
+
+## Keittiön muut leikit
+
+| Pelaaja tekee | Sääntö ja lopputulos | Näkyvä palaute |
+| --- | --- | --- |
+| Laskee tavaran, kissan tai vieraan lattialle tai matolle | Vapaa näkyvä lattia hyväksyy olion. Esineen pohja tai hahmon jalat osoittavat paikan. Seinälle, ulos huoneesta tai varattuun kalustepaikkaan tähdätty pudotus palauttaa olion lähtöön. Ellaa ohjataan edelleen nuolilla. | Sijoitusmerkki näkyy vedon aikana, ja olio laskeutuu paikalleen. Hylkäyksessä näkyy esimerkiksi *Kokeile lattiaa*. |
+| Järjestelee tavaroita työtasolle | Lähin vapaa paikka valitaan neljästä näkyvästä paikasta. Raaka-aine, astia tai annos vie yhden paikan. Laitepaikat ja ottopaikat ovat erillään. Tavaran voi ottaa takaisin lattialle. Täysi työtaso säilyttää tavaran lähtöpaikassa. | Tavara asettuu tasolle. *Lasi työtasolla* tai *Työtaso on täynnä*. |
+| Avaa jääkaapin tai täydentää tarvikkeita | Jääkaapin kuusi omaa säilytyspaikkaa näkyvät avatessa. Valitse tavara ja **Ota**, jolloin se tulee näkyvään noutopaikkaan kaapin viereen, tai vedä se suoraan vapaaseen kohteeseen. Varattu noutopaikka jättää tavaran kaappiin. Erillisellä avohyllyllä on seitsemän paikkaa, yksi maidolle, mansikalle, taikinalle, kaakaojauheelle, lasille, mukille ja lautaselle. Täydennys täyttää vain tyhjät hyllypaikat. Kaappiin laitetut ja muualla huoneessa olevat tavarat pysyvät paikoillaan. | Ovi aukeaa ja tavara tulee näkyviin. Hyllytäydennys näkyy paikallaan. *Maito hyllyllä* tai *Tarvikkeet ovat jo esillä*. |
+| Tarjoaa tai vie annoksen kahvilaan | Valmis juoma tai keksilautanen liikkuu yhtenä esineenä, vie yhden tasopaikan ja säilyttää sisältönsä huonesiirrossa. Kyseiset annokset sopivat ihmisille. Tyhjä tai likainen astia säilyy, jos sitä yrittää tarjota. | Muki kallistuu tai hahmo maiskuttaa. *Hörps!* tai *Nam, tähtikeksejä!* |
+| Pesee astian tai kaataa vettä | Pesupisteellä **Pese** puhdistaa tyhjän likaisen astian ja palauttaa sen altaan viereen. **Täytä vedellä** täyttää tyhjän puhtaan lasin samassa paikassa. Näillä yhdistelmillä ✓ ja veto tekevät saman toiminnon. Täyttä astiaa tai muuta esinettä ei muuteta. Vettä voi tarjota ihmiselle tai siirtää kahvilaan. | Pesussa kuplia, täytössä vesijuova. *Puhdasta tuli!* tai *Lasi täynnä vettä!* |
+| Leikkii Lumin kanssa | Lumi voi oleskella lattialla ja matolla. Napautus silittää. Keittiöön lisätään leluhiiri, jonka voi antaa mille tahansa keittiössä olevalle kissalle. Lelu säilyy lähtöpaikassaan. Kissojen paikka on lattialla, matolla tai sylissä. | Silittäessä sydän, leikissä tassun kurotus. *Prrr!* tai *Lumi nappasi hiiren!* |
+| Pyyhkii muruset tai laittaa paperin roskiin | Nykyinen liina tai moppi poistaa sotkun. Roskis ottaa vain paperiroskan. Näitä voi tehdä omaksi iloksi, ja reseptit ovat käytettävissä myös silloin, kun keittiössä on sotkua. | Murut kutistuvat tai roskis heilahtaa. *Siistiä tuli!* tai *Paperi roskiksessa!* |
+
+Vedossa näkyvä esineen pohjapiste kertoo, mihin esine olisi laskeutumassa. ✓ tai nimetty painike käyttää merkittyä kohdetta. Nimilappu tai läpinäkyvä painikealue ei peitä vapaata lattiaa. Kesken vedon voi siirtyä väärältä kohteelta sopivaan tai perua sijoituksen. Napautus ja veto käyttävät samaa sijoitteluarviota.
+
+Lyhyt teksti ja pieni reaktio näkyvät laitteen tai hahmon kohdalla, tai huoneen otsikon alla, jos kohdan vieressä ei ole tilaa. Esimerkiksi uuni välähtää, kun keksit valmistuvat. Onnistumisen voi ymmärtää ilman ääntä. Laitteen pysyvä tilateksti kertoo puuttuvat osat myös reaktion päätyttyä. Vähennetyn liikkeen tilassa teksti ja kohteen ilmeen muutos riittävät.
+
+## Toteutettavuus ja työjärjestys
+
+1. **Reseptin löytäminen ja valmistus.** Hyödynnetään nykyisiä reseptimäärittelyjä, sijoitteluarviointia ja Ellan lähitoimintoja storyista [06](06-sijoittelun-pohja.md), [08](08-keittion-sijoittelu.md) ja [11](11-ellan-liikkuminen.md). Ensimmäinen päästä päähän -ketju on smoothie hyllyltä tarjoiluun. Samalla mallilla lisätään keksit ja kaakao. Astioiden täyttö ja lautasen sisältö perustuvat [storyn 12](12-kissakahvilan-vapaa-leikki.md) toimintaan. Useita huoneita käyttävä annos on syytä tarkistaa ensimmäisenä, koska valmistus, tarjoilu ja tiskaus käsittelevät samaa esinettä.
+2. **Vapaa sijoittelu ja tarvikkeiden näkyvyys.** Sovitetaan kahvilan sijoitteluperiaate keittiön seinä–lattiarajaan ja mallinnetaan työtason, hyllyn sekä laitteiden erilliset paikat. Hylly ja työtaso tarvitsevat nykyiseen tyyliin sopivat kuvat. Osumakohdat tarkistetaan erityisesti pienessä vaakanäkymässä.
+3. **Vesi ja kissaleikki.** Käytetään nykyistä vesimääritystä, lasia, leluhiirtä ja yhteisiä kissa- sekä siivoustoimintoja. Kokeillaan pesupisteen kahta toimintoa tyhjällä puhtaalla, täydellä ja likaisella astialla.
+
+Tallennetaan laitteeseen asetetut tavarat, valmiit annokset astioineen sekä hylly-, taso- ja lattiasijainnit. Valmistuksen, tarjoilun ja huonesiirron tilamuutos tehdään kerralla, jotta toistuva painallus tai uudelleenlataus animaation aikana ei kopioi annosta. Vanhoissa tallenteissa valmiit irtoannokset pysyvät käyttökelpoisina ja jääkaappiesineet noudettavina. Väärät tai ylimääräiset vanhat laiteainekset siirretään näkyvälle vapaalle lattialle laitteen lähelle. Myös irtonaiset seinäsijainnit palautetaan vapaalle lattialle. Tarkastetaan, että kahvilan kannu, astiat ja tarjoilu toimivat edelleen omilla nykyisillä säännöillään.
+
+## Hyväksymiskriteerit ja testit toteutukselle
+
+| Tarkistus | Odotettu tulos |
+| --- | --- |
+| Ensikertalaisen kokeilu uudessa pelissä | Pelaaja tekee smoothien ja tarjoaa sen Ellalle ilman suullista ohjetta tai README:tä. Kokeile erikseen aloittamista reseptivalinnasta ja suoraan maidosta. |
+| Kolme reseptiä molemmilla ohjaustavoilla | Tee jokainen annos sekä napautuksilla että vetämällä ainekset ja astia ennen valmistuspainallusta. Laitteen tilasta näkee aina seuraavan vaiheen. Laske valmiita annoksia tasolle ja vie yksi kahvilaan tarjoiltavaksi. |
+| Virhetilanne ja paluu leikkiin | Kokeile maitoa uuniin, toista maitoa samaan laitteeseen, väärää tai likaista astiaa, puuttuvaa ainesta ja varattua ottopaikkaa. Palaute kertoo, mitä voi tehdä seuraavaksi. Tavarat säilyvät. Varmista, että keskeytettyä reseptiä voi jatkaa tai purkaa. |
+| Hylly, jääkaappi ja työtaso | Täydennä kahdesti, nouda kaapista ja kokeile täyttä työtasoa sekä vapaata lattiaa aivan sen vieressä. Kukin täydennys tuottaa korkeintaan yhden tavaran kuhunkin vapaaseen hyllypaikkaan. Seinälle pudotus ja vedon peruminen säilyttävät lähtöpaikan. |
+| Tarjoilu ja vapaa leikki | Tarkista annoksen kuluminen kerran, saman astian tiskaus, veden tarjoilu, Lumi matolla ja hiiren toistuva käyttö. Varmista, että siivous ja tiskaus voi ohittaa seuraavaa annosta tehdessä. |
+| Tallennus ja vanha peli | Lataa uudelleen kesken reseptin ja heti valmistuksen sekä tarjoilun jälkeen. Tarkista vanha tallenne, jossa on väärä aines uunissa, valmis kaakao ja astia jääkaapissa. Sisältö ei häviä eikä kahdennu. |
+| Selain ja Android | Aja `npm.cmd run package`. Tarkista Playwrightilla tuotantoversion offline-uudelleenlataus, hiiri, kosketus ja näppäimistö. Katso työpöydän sekä Android-emulaation pysty- ja vaakasommittelu, palaute ja vähennetty liike. Kirjaa fyysisen Android-laitteen ensikokeilu erikseen. |
+
+Päivitä toteutuksen yhteydessä [keittiön säännöt](../room-rules/kitchen.md), sääntötaulukot, olemassa olevat selainpolut sekä toteutuksen varmennukset [edistymisraporttiin](../progress.md).

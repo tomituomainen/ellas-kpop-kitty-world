@@ -146,6 +146,25 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 .cafe-board .sprite[data-link="topping"] { min-width: 12px; min-height: 12px; clip-path: inset(0 10% 15% 10%); }
 .cafe-board .sprite:not(.player) .name { top: 87%; }
 .cafe-board .sprite .name { font-size: clamp(.62rem,1.1vw,.82rem); }
+.kitchen-board .art-pantry { max-width: none; width: clamp(210px, 53%, 530px); height: clamp(46px, 13%, 102px); border-radius: 12%; }
+.kitchen-board .art-pantry .figure { height: 100%; }
+.kitchen-board [data-item="worktop"] { max-width: none; }
+.kitchen-board [data-item="fridge"] { transition: filter .2s; }
+.kitchen-board.fridge-open [data-item="fridge"] { filter: drop-shadow(0 0 5px #fff); }
+.kitchen-board .recipe-active .figure { filter: drop-shadow(0 0 4px #fff5a9); }
+.kitchen-board .recipe-active .name { width: max-content; max-width: min(24vw, 128px); white-space: normal; background: #fff7db; }
+.kitchen-board .sprite:is([data-link="input"],[data-link="store"]) { min-width: 20px; min-height: 20px; }
+.kitchen-board .sprite[data-link="output"] { min-width: 32px; min-height: 32px; }
+.kitchen-board .sprite[data-link="output"] .name { top: 72%; background: #fff7db; }
+.cookie-on-plate { position: absolute; inset: 12% 25% 35%; pointer-events: none; }
+.kitchen-board [data-effect="cook"] .figure { animation: kitchen-ready .55s ease-out; }
+.kitchen-board [data-effect="wash"]::after {
+  content: '○ ◦ ○'; color: #38798a; position: absolute; inset: -28% -20% auto; pointer-events: none;
+  animation: heart-up .65s ease-out;
+}
+@keyframes kitchen-ready {
+  35% { transform: scale(1.13); filter: drop-shadow(0 0 8px #fff7ba); }
+}
 #drop-preview {
   position: absolute; z-index: 650; transform: translate(-50%,-50%); pointer-events: none;
   border: 2px solid #fff; background: #e8f7cb; color: #295836; border-radius: 100%; text-align: center;
@@ -213,6 +232,14 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 .selection p { color: var(--muted); font-size: .86rem; line-height: 1.45; margin-bottom: 8px; }
 .selection .selected-name { font-weight: 800; color: var(--ink); }
 .selection .control + .control { margin-top: 6px; }
+.kitchen-panel { background: #edf8ef; border: 1px solid #b8d7bf; border-radius: 13px; padding: 8px; margin-bottom: 12px; }
+.kitchen-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 6px; }
+.kitchen-panel-head h3 { margin: 0; }
+.kitchen-panel-head .control { width: auto; }
+.kitchen-panel p { margin: 0 0 7px; }
+.recipe-steps { display: grid; gap: 5px; list-style: none; padding: 0; margin: 0 0 5px; }
+.recipe-missing { display: block; font-size: .85rem; margin-bottom: 3px; }
+.recipe-buttons { display: grid; gap: 5px; }
 dialog {
   background: #fffafd; color: var(--ink); border: 1px solid #d5b7df; border-radius: 21px; padding: 0;
   width: min(430px,calc(100% - 24px)); max-height: calc(100dvh - 24px); box-shadow: 0 12px 55px #4c265e45;
@@ -262,6 +289,8 @@ dialog select { min-height: 44px; max-width: 100%; margin: 6px 0 11px; border: 1
   .tools-inner { padding: 10px; }
   .tools .actions { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .tools-inner:has(.selected-name) { display: flex; flex-direction: column; }
+  .tools-inner:has(.kitchen-panel) .selection { order: 0; margin-top: 8px; border-bottom: 0; }
+  .recipe-steps, .recipe-buttons { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .selection:has(.selected-name) { order: -1; margin: 0 0 9px; padding: 0 0 9px; border-top: 0; border-bottom: 1px solid var(--outline); }
   .selection { margin-top: 9px; }
 }
@@ -297,6 +326,7 @@ dialog select { min-height: 44px; max-width: 100%; margin: 6px 0 11px; border: 1
   .board { height: max(132px,calc(100dvh - 240px)); aspect-ratio: auto; }
   .sprite { max-width: 22dvh; }
   .sprite-stage, .art-counter { max-width: 58dvh; }
+  .kitchen-board .art-pantry { height: 39px; margin-top: -6px; }
   .room-head { padding: 1px 2px 5px; }
   .room-head h2 { font-size: 1.25rem; }
   .room-head p { font-size: .77rem; margin-top: 2px; }

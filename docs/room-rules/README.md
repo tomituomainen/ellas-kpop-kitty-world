@@ -8,7 +8,7 @@ Tämän hakemiston säännöt kuvaavat pelin nykyistä toimintaa. Kalusteen sä�
 
 Valitse esine tai hahmo napauttamalla tai aloita veto. Korostus ja ✓ näyttävät näkyvät kohteet, jotka hyväksyvät valinnan juuri nyt. Napauta merkkiä tai vedä merkille tai kohteen päälle. Vedon aikana päällimmäinen sopiva kohde voittaa. Jos kohdalla on vain sopimattomia kohteita, sijoitus hylätään. Valinnan voi perua napauttamalla taustaa tai valitsemalla **Peru valinta**. Vedon peruutus ja huoneen ulkopuolelle pudottaminen jättävät esineen ennalleen.
 
-Esinettä voi vetää myös vapaaseen kohtaan pelialueella. Tämä irrottaa sen paikasta tai kantajasta ja rajaa sijainnin pelialueelle. Kissakahvilassa vapaa sijoittelu käyttää [näkyvän lattian ja kalusteiden sääntöjä](cafe.md). **Siirrä huoneeseen** irrottaa valinnan aiemmasta paikasta ja siirtää sen sekä mukana kulkevat esineet. Ella seuraa huoneen vaihtuessa. Eri huoneissa olevia olioita, oliota itseensä tai kantajaa omaan kannettavaansa ei voi yhdistää.
+Esinettä voi vetää myös vapaaseen kohtaan pelialueella. Tämä irrottaa sen paikasta tai kantajasta ja rajaa sijainnin pelialueelle. Näkyvän lattian ja kalusteiden tarkemmat säännöt löytyvät [kissakahvilan](cafe.md) ja [keittiön](kitchen.md) sivuilta. **Siirrä huoneeseen** irrottaa valinnan aiemmasta paikasta ja siirtää sen sekä mukana kulkevat esineet. Ella seuraa huoneen vaihtuessa. Eri huoneissa olevia olioita, oliota itseensä tai kantajaa omaan kannettavaansa ei voi yhdistää.
 
 Muilla pelihahmoilla ja irtoesineillä on vetovalinta. Ellaa ohjataan nuolilla, ja Ellan oma toiminto, kuten istuminen tai nukkuminen, avataan lähietäisyydellä näkyvästä ✓-merkistä. Samat taulukoissa dokumentoidut kalusteiden ehdot ja kapasiteetit pätevät. Taulukoiden Ellan sijoitustestit tarkistavat yhteistä tilalogiikkaa. Kalusteet, tahrat ja muut ympäristökohteet ovat kiinteitä. Kalustetaulukoissa **irtoesine** tarkoittaa kaikkia siirrettäviä esineitä, myös likaisia astioita, mutta ei ihmisiä eikä kissoja. Kapasiteetti lasketaan muista jo paikan käyttävistä olioista. Onnistunut muutos tallentuu paikallisesti. Hylätty sijoitus ei muuta pelitilaa. Testit tarkistavat myös onnistuneen tilan luettavuuden tallenteesta.
 
@@ -28,7 +28,7 @@ Muilla pelihahmoilla ja irtoesineillä on vetovalinta. Ellaa ohjataan nuolilla, 
 
 Täyttäessä voit valita kumman tahansa esineen ensin ja vedossa osua myös astian kosketusalueen reunaan. Yhdistäminen toimii, kun esineet ovat samassa huoneessa, myös kalusteilla ja sylissä. ✓-merkki auttaa, jos toinen esine peittää astiaa.
 
-Kissan napauttaminen silittää kissaa. Jos irtoesine tai hahmo on jo valittu, eri kissan napauttaminen yrittää ensin sijoitusta. Yhdistelmät, joita näillä sivuilla ei sallita, hylätään. Kissanruoka sopii kissalle ja kissakahvilassa myös Kakkupala käy kissalle.
+Kissan napauttaminen silittää kissaa. Jos irtoesine tai hahmo on jo valittu, eri kissan napauttaminen yrittää ensin sijoitusta. Yhdistelmät, joita näillä sivuilla ei sallita, hylätään. Kissanruoka sopii kissalle ja kissakahvilassa myös Kakkupala käy kissalle. Keittiössä tyhjän tai likaisen astian tarjoiluyritys säilyttää astian lähtöpaikassa.
 
 ## Testitapaukset
 

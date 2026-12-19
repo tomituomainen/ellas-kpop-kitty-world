@@ -19,7 +19,9 @@ export function art(key: string, c = '#dbb1ec', filled = false) {
     case 'pot': return wrap(path('M71 37q24-9 22 17-2 17-20 14l-2-9q10 3 12-9 1-9-10-5Z','#fff1ed')+
       path('M17 39h13l6-12h29l8 13 6 24q0 17-16 19H38q-17-1-17-16l3-15Z',c)+
       ellipse(50,29,17,5,'#fff0e4')+ellipse(49,22,6,5,'#efafcc')+badge(38,42,.25,'#fff0a8',heart));
-    case 'glass': return wrap(path('M53 37l10-25 16-3')+path('M25 29h50l-8 54q-1 6-7 6H40q-6 0-7-6Z','#fff2fa')+path('M29 49q22 8 42-1l-6 34H35Z',c)+ellipse(44,61,3,4,'#fffbea','stroke="none"'));
+    case 'glass': return wrap((filled ? path('M53 37l10-25 16-3') : '')+path('M25 29h50l-8 54q-1 6-7 6H40q-6 0-7-6Z','#fff2fa')+
+      (filled ? path('M29 49q22 8 42-1l-6 34H35Z',c)+ellipse(44,61,3,4,'#fffbea','stroke="none"')
+        : '<path d="M32 40l5 37" fill="none" stroke="#d6bcd2" stroke-width="2"/>'));
     case 'bowl': return wrap(ellipse(50,74,38,10,'#ecd3e7','stroke="none"')+path('M13 44q1 32 19 34h36q18-2 19-34Z',c)+ellipse(50,45,37,12,'#fff2e3')+
       (filled ? ellipse(49,46,24,7,'#af786e','stroke="none"')+path('M36 44h1m11 5h1m10-5h1') : '')+badge(38,51,.24,'#fff1c8',heart));
     case 'kibble': return wrap(path('M29 15h42l-3 15 10 47q0 8-8 8H30q-8 0-8-8l10-47Z',c)+
@@ -47,7 +49,12 @@ export function art(key: string, c = '#dbb1ec', filled = false) {
       '<ellipse data-surface cx="50" cy="44" rx="46" ry="14" fill="#fff0e9"/>'+badge(43,34,.14,'#f6b6cb',heart));
     case 'counter': return wrap(rect(4,75,92,18,c,6)+rect(8,9,84,67,'#f7eafa',9)+path('M10 30h80M10 52h80M10 74h80')+
       rect(2,76,96,8,'#fff1dc',4)+badge(44,81,.12,'#fff5dc',heart),'0 -5 100 110');
+    case 'pantry': return wrap('<rect x="1" y="12" width="98" height="22" rx="3" fill="#fff5ea" stroke="'+c+'" stroke-width=".8"/>'+
+      '<path d="M2 28h96v4H2Z" fill="'+c+'"/>'+
+      [15,29,43,57,71,85].map(x => '<path d="M'+x+' 15v11" stroke="#e8d1d9" stroke-width=".5"/>').join(''),'0 12 100 22');
     case 'fridge': return wrap(rect(20,83,9,9,ink,3)+rect(71,83,9,9,ink,3)+rect(17,9,66,77,c,11)+path('M18 37h64M29 22v8m0 17v12')+badge(57,48,.16,'#fff3cb')+badge(57,24,.13,'#fff1ed',heart));
+    case 'fridge-open': return wrap(rect(20,83,9,9,ink,3)+rect(71,83,9,9,ink,3)+rect(17,9,66,77,c,11)+
+      rect(22,16,56,65,'#edf8ee',5)+path('M23 39h54M23 62h54')+path('M17 11 3 19v70l14-4Z',c));
     case 'rack': return wrap(path('M20 85V16h60v69M11 86h18m42 0h18')+path('M43 40q-4-10 5-10 9 1 4 8l-1 5 21 12H30l21-12')+path('M43 48q7 6 14 0l15 7-6 13-7-1v15H41V67l-7 1-6-13Z',c));
     case 'oven': return wrap(rect(15,86,8,7,'#a881a6',3)+rect(76,86,8,7,'#a881a6',3)+rect(11,19,78,69,c,9)+rect(20,44,60,33,'#674f81',6)+path('M28 52h44','#fff2e1')+ellipse(24,32,4,4,'#fff2e1')+ellipse(39,32,4,4,'#fff2e1')+ellipse(73,32,4,4,'#ffb4a1')+badge(43,55,.15,'#fbe28f'));
     case 'blender': return wrap(rect(30,67,40,22,c)+path('M28 20h42l-7 49H39Z','#edf9ff')+path('M31 38q18 5 36 0l-4 28H39Z','#f3c8ea')+path('M70 27h10q10 0 6 11l-9 16H66')+rect(24,13,51,9,c,5)+ellipse(50,78,4,4,'#fff4c4'));

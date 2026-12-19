@@ -1,5 +1,17 @@
 # Edistyminen
 
+## 19.12.2026 · Ohjattu kokkailu ja vapaa leikki keittiössä
+
+[Story 13](stories/13-keittion-vapaa-leikki.md) tuo keittiöön kolme ohjattua reseptiä. Valittu laite näyttää ainekset, sopivan astian ja valmistuspainikkeen. Valmis annos säilyy omassa astiassaan myös kahvilaan siirrettäessä. Keittiössä on neljän paikan työtaso, avohylly, avattava jääkaappi, veden kaataminen ja Lumin leluhiiri. Vanhojen tallenteiden virheelliset laiteainekset siirtyvät näkyvälle lattialle. [Keittiön säännöt](room-rules/kitchen.md)
+
+`npm.cmd run lint`, `npm.cmd test` (115 testiä) ja `npm.cmd run build` läpäisivät. `npm.cmd run test:e2e -- --workers=2 --output=test-results/story-13-koonti` tuotti 34 läpäisyä ja kaksi selainprofiilin mukaista ohitusta. Androidin vaakanäkymän kolmessa testissä tarkistettiin reseptit, annoksen huonesiirto, jääkaappi, lattia ja tuotantoversion offline-uudelleenlataus vähennetyllä liikkeellä. Aseta `$env:KITTY_CAFE_LANDSCAPE='1'` ja aja `npm.cmd run test:e2e -- --project=android-emulaatio --grep 'Keittiön vapaa leikki|Androidin vaakasuunta' --output=test-results/story-13-vaaka`.
+
+Kuvista tarkistettiin reseptiohje ja annos työtasolla [työpöydällä](../test-results/story-13-kuvat/tyopoyta-smoothien-ohje.png), [Androidin pystynäkymässä](../test-results/story-13-kuvat/android-pysty-smoothien-ohje.png) ja [Androidin vaakanäkymässä](../test-results/story-13-kuvat/android-vaaka-smoothien-ohje.png).
+
+`node scripts/package.mjs` loi [paikallisen ZIP-paketin](../release/ellas-kpop-kitty-world.zip). Sen yhdeksän tiedostoa täsmäävät tuotantokoosteeseen. SHA-256 `58f289d52fb2807b04c10036b682565064be9aaff7e3fdecd6f1920913af7848`.
+
+Fyysisen Android-laitteen kosketuksen tuntuma ja ensikertalaisen ohjeeton kokeilu ovat avoinna.
+
 ## 19.12.2026 · Astioiden täytön kohdistus
 
 Ongelma toistui hiirellä ja kosketuksella ennen korjausta. Astian reunan lähelle osunut veto saatettiin tulkita pudotukseksi vitriiniin. Pöydän kohdalla näkyvä sijoitusmerkki saattoi peittää astian kosketusalueen.

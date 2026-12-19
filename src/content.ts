@@ -26,9 +26,9 @@ export const walkRooms: Record<Room, RoomWalk> = {
     back: { y: 70, spans: [floorWalk] }, arrival: 32,
     actions: [
       { target: 'fridge', level: 'back', label: 'Avaa jääkaappi' },
-      { target: 'oven', level: 'back', label: 'Käynnistä uuni' },
-      { target: 'blender', level: 'back', label: 'Käynnistä tehosekoitin' },
-      { target: 'brewer', level: 'back', label: 'Käynnistä juomalaite' },
+      { target: 'oven', level: 'back', label: 'Katso tähtikeksien ohje' },
+      { target: 'blender', level: 'back', label: 'Katso smoothien ohje' },
+      { target: 'brewer', level: 'back', label: 'Katso kaakaon ohje' },
     ],
   },
   stage: {
@@ -114,6 +114,8 @@ export const catalog = {
   tree: { name: 'Kiipeilypuu', kind: 'tree', art: 'tree', color: '#b7a3df' },
   table: { name: 'Pöytä', kind: 'table', art: 'table', color: '#efb4c8' },
   counter: { name: 'Vitriini', kind: 'storage', art: 'counter', color: '#f3b1cf' },
+  pantry: { name: 'Tarvikehylly', kind: 'storage', art: 'pantry', color: '#aa84a8' },
+  worktop: { name: 'Työtaso', kind: 'table', art: 'table', color: '#b5dbbc' },
   fridge: { name: 'Jääkaappi', kind: 'storage', art: 'fridge', color: '#abe0cd' },
   cabinet: { name: 'Vaatekaappi', kind: 'storage', art: 'fridge', color: '#dfa4ca' },
   rack: { name: 'Vaaterekki', kind: 'storage', art: 'rack', color: '#d5a5ec' },
@@ -137,6 +139,11 @@ export type Def = keyof typeof catalog;
 export const definition = (id: Def): Definition => catalog[id];
 export type Spawn = [id: string, def: Def, room: Room, x: number, y: number, size?: number];
 export const cafeExit: Spawn = ['exit', 'exit', 'cafe', 8, 68, 11];
+export const kitchenFixtures: Spawn[] = [
+  ['pantry','pantry','kitchen',54,19,49],
+  ['worktop','worktop','kitchen',48,78,33],
+  ['kitchen-mouse','mouse','kitchen',27,68,8],
+];
 export const spawns: Spawn[] = [
   ['door','door','cafe',10,35,15], cafeExit, ['tree','tree','cafe',26,44,21], ['counter','counter','cafe',70,38,33],
   ['table','table','cafe',51,62,20], ['chair','chair','cafe',39,65,13], ['chair2','chair','cafe',63,65,13],
@@ -148,6 +155,7 @@ export const spawns: Spawn[] = [
   ['milk','milk','kitchen',10,70], ['berry','berry','kitchen',23,72], ['dough','dough','kitchen',35,72],
   ['cocoa','cocoa','kitchen',49,72], ['mop','mop','kitchen',74,81], ['cloth','cloth','kitchen',64,79],
   ['wrapper','wrapper','kitchen',54,87], ['lumi','lumi','kitchen',19,87,11], ['glass','glass','kitchen',59,64],
+  ...kitchenFixtures,
   ['platform','platform','stage',50,44,52], ['rack','rack','stage',87,46,19],
   ['bench','bench','stage',29,71,16], ['bench2','bench','stage',71,71,16],
   ['water','water','stage',11,78], ['mic','mic','stage',64,45], ['glitter','glitter','stage',90,69],
@@ -167,13 +175,16 @@ export const cafeSlots = {
   counter: [30, 52, 74].flatMap(y => [16, 33, 50, 67, 84].map(x => [x,y] as const)),
 } as const;
 export const cafeDisplay = ['cake', 'muffin', 'catfood', 'pot', 'cup', 'plate', 'bowl'] as const;
+export const kitchenDisplay = ['milk', 'berry', 'dough', 'cocoa', 'glass', 'cup', 'plate'] as const;
+export const kitchenShelfSlots = kitchenDisplay.map((_, index) => [8 + index * 14, 28] as const);
+export const fridgePickup = { x: 16, y: 62 };
 export const cafeWcReturn = { x: 12, y: 72 };
-export const recipes: { device: Def; ingredients: Def[]; output: Def }[] = [
-  { device: 'blender', ingredients: ['milk', 'berry'], output: 'smoothie' },
-  { device: 'oven', ingredients: ['dough'], output: 'cookies' },
-  { device: 'brewer', ingredients: ['milk', 'cocoa'], output: 'chocolate' },
+export type KitchenMeal = 'smoothie' | 'cookies' | 'chocolate';
+export const recipes: { device: Def; ingredients: Def[]; vessel: Def; output: KitchenMeal; action: string }[] = [
+  { device: 'blender', ingredients: ['milk', 'berry'], vessel: 'glass', output: 'smoothie', action: 'Sekoita smoothie' },
+  { device: 'oven', ingredients: ['dough'], vessel: 'plate', output: 'cookies', action: 'Paista keksit' },
+  { device: 'brewer', ingredients: ['milk', 'cocoa'], vessel: 'cup', output: 'chocolate', action: 'Tee kaakao' },
 ];
 export const supplies: Partial<Record<Room, Def[]>> = {
-  kitchen: ['milk', 'berry', 'dough', 'cocoa'],
   stage: ['water'],
 };

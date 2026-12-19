@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { art, birthdayCake, character, roomArt } from '../src/art.js';
 import { catalog, definition, floorWalk, recipes, rooms, spawns, walkRooms } from '../src/content.js';
-import { assessDrop, BACKUP, SAVE, changeWalkLevel, children, cook, decode, drop, enterRoom, find, invite, nearbyAction, newGame, nextDay, phase, readSave, restock, storageItems, tap, transfer, useNearbyAction, walk, walkLevel, writeSave } from '../src/state.js';
+import { assessDrop, BACKUP, SAVE, changeWalkLevel, children, cook, decode, drop, enterRoom, find, invite, nearbyAction, newGame, nextDay, phase, readSave, recipeSupply, restock, storageItems, takeStored, tap, transfer, useNearbyAction, walk, walkLevel, writeSave } from '../src/state.js';
 import type { Game } from '../src/state.js';
 import { testRoomRules } from './room-rules.js';
 
@@ -28,6 +28,8 @@ test('Katalogin tunnisteet, huoneet, reseptit ja instanssit ovat kelvollisia', (
   for (const recipe of recipes) {
     assert.equal(definition(recipe.device).kind,'device');
     assert.equal(definition(recipe.output).kind,'food');
+    assert.equal(definition(recipe.vessel).kind,'dish');
+    assert.equal(definition(recipe.output).dish,recipe.vessel);
     assert.ok(recipe.ingredients.every(def=>definition(def).kind==='ingredient'));
   }
   for (const {id} of rooms) {
@@ -96,21 +98,66 @@ test('Kantaminen, säilytys ja huonesiirrot pitävät yksikäsitteiset sijainnit
 
 test('Kaikki kolme reseptiä toimivat ja virheellinen resepti ei kuluta aineksia', () => {
   const game = newGame();
-  game.room = 'kitchen';
-  assert.ok(drag(game,'milk','oven').changed);
+  enterRoom(game,'kitchen');
+  const original = JSON.stringify(game);
+  assert.equal(drag(game,'milk','oven').changed,false);
   assert.equal(cook(game,at(game,'oven')).changed,false);
-  assert.equal(at(game,'milk').parent,'oven');
-  assert.ok(drop(game,'milk',31,73).changed);
+  assert.equal(JSON.stringify(game), original);
   for (const recipe of recipes) {
     restock(game);
+    const vessel = recipeSupply(game,recipe.vessel)!;
+    assert.ok(drag(game,vessel.id,recipe.device).changed);
     for (const def of recipe.ingredients) {
-      const item = game.entities.find(item=>item.def===def && !item.parent);
+      const item = recipeSupply(game,def);
       assert.ok(item);
       assert.ok(drag(game,item.id,recipe.device).changed);
+      assert.equal(cook(game,at(game,recipe.device)).changed,def === recipe.ingredients.at(-1));
     }
-    assert.ok(cook(game,at(game,recipe.device)).changed);
-    assert.ok(game.entities.some(item=>item.def===recipe.output));
+    assert.equal(at(game,vessel.id).fill,recipe.output);
+    assert.equal(at(game,vessel.id).link,'output');
+    assert.equal(cook(game,at(game,recipe.device)).changed,false);
+    assert.equal(decode(JSON.stringify(game))?.entities.find(item => item.id === vessel.id)?.fill,recipe.output);
   }
+});
+
+test('Työtaso, jääkaapin nouto ja hylly säilyttävät tavarat keittiössä', () => {
+  const game = newGame();
+  enterRoom(game,'kitchen');
+  assert.equal(restock(game).changed,false);
+  for (const id of ['milk','berry','dough','cocoa']) assert.ok(drag(game,id,'worktop').changed);
+  assert.equal(drag(game,'glass','worktop').changed,false);
+  assert.equal(drop(game,'milk',35,32).changed,false);
+  assert.ok(drag(game,'milk','fridge').changed);
+  assert.ok(takeStored(game,at(game,'fridge'),at(game,'milk')).changed);
+  assert.ok(drag(game,'berry','fridge').changed);
+  assert.equal(takeStored(game,at(game,'fridge'),at(game,'berry')).changed,false);
+  assert.ok(drag(game,'berry','worktop').changed);
+  assert.ok(restock(game).changed);
+  assert.equal(restock(game).changed,false);
+  assert.equal(children(game,'pantry','display').length,7);
+});
+
+test('Vanha keittiötallenne palauttaa väärän aineksen lattialle ja säilyttää annokset', () => {
+  const legacy = newGame();
+  enterRoom(legacy,'kitchen');
+  legacy.entities = legacy.entities.filter(item =>
+    !['pantry','worktop','kitchen-mouse','kitchen-cup','kitchen-plate'].includes(item.id));
+  for (const id of ['milk','berry','dough','cocoa','glass']) {
+    const item = at(legacy,id);
+    delete item.parent;
+    delete item.link;
+    delete item.slot;
+    [item.x,item.y] = [30,70];
+  }
+  Object.assign(at(legacy,'milk'),{parent:'oven',link:'input',x:37,y:45});
+  Object.assign(at(legacy,'glass'),{parent:'fridge',link:'store'});
+  legacy.entities.push({id:'legacy-kaakao',def:'chocolate',room:'kitchen',x:72,y:60});
+  const {game} = readSave({getItem:key => key === SAVE ? JSON.stringify(legacy) : null});
+  assert.equal(at(game,'milk').parent,undefined);
+  assert.ok(at(game,'milk').y > 52);
+  assert.equal(at(game,'glass').parent,'fridge');
+  assert.equal(at(game,'legacy-kaakao').def,'chocolate');
+  assert.equal(at(game,'kitchen-mouse').def,'mouse');
   assert.ok(decode(JSON.stringify(game)));
 });
 
