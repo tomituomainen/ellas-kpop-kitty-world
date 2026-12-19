@@ -29,20 +29,20 @@ Kissan napauttaminen silittää kissaa. Jos irtoesine tai hahmo on jo valittu, e
 
 ## Testitapaukset
 
-Lähtökohtana on uusi peli. Valmistelussa `@tunniste` tuo esineen huoneeseen, `+tunniste` lisää uuden ja `dirty` merkitsee astian likaiseksi. `esine > kohde` yrittää sijoitusta ja `cook` käynnistää laitteen. Testi lukee tuloksesta tarkistettavat tilakentät. `-` tarkoittaa tyhjää saraketta. `null` tarkoittaa poistettua instanssia tai puuttuvaa kenttää. `$` viittaa koko pelin tilaan.
+Lähtökohtana on uusi peli. Valmistelussa `@tunniste` tuo esineen huoneeseen, `+tunniste` lisää uuden ja `dirty` merkitsee astian likaiseksi. `täydennä vitriini` tuo myös kahvilan astiat hyllyille. `esine > kohde` yrittää sijoitusta ja `cook` käynnistää laitteen. Testi lukee tuloksesta tarkistettavat tilakentät. `-` tarkoittaa tyhjää saraketta. `null` tarkoittaa poistettua instanssia tai puuttuvaa kenttää. `$` viittaa koko pelin tilaan.
 
 | Sääntö | Valmistelu | Toiminto | Sijoitus onnistuu | Tulos |
 | --- | --- | --- | --- | --- |
-| Y1 | - | coffee > ella | kyllä | {"coffee":{"def":"cup","dirty":true,"parent":null}} |
-| Y2 | - | catfood > luna | kyllä | {"catfood":{"def":"bowl","dirty":true,"parent":null}} |
-| Y3 | @bowl | catfood > bowl | kyllä | {"catfood":null,"bowl":{"def":"bowl","fill":"catfood","x":10,"y":70}} |
-| Y3 | @bowl; dirty bowl | catfood > bowl | ei | - |
-| Y4 | - | yarn > luna | kyllä | {"luna":{"pose":"play"},"yarn":{"parent":null,"x":72,"y":86}} |
-| Y5 | - | apron > ella | kyllä | {"ella":{"outfit":"apron"},"apron":{"def":"casual","parent":null}} |
-| Y6 | - | luna > ella | kyllä | {"luna":{"parent":"ella","link":"carry"}} |
-| Y6 | cup > ella | luna > ella | ei | - |
+| Y1 | täydennä vitriini; pot > cup | cup > ella | kyllä | {"cup":{"def":"cup","dirty":true,"parent":null}} |
+| Y2 | - | catfood > mango | kyllä | {"catfood":{"def":"bowl","dirty":true,"parent":null}} |
+| Y3 | täydennä vitriini; @bowl | catfood > bowl | kyllä | {"catfood":null,"bowl":{"def":"bowl","fill":"catfood","x":10,"y":70}} |
+| Y3 | täydennä vitriini; dirty bowl | catfood > bowl | ei | - |
+| Y4 | - | yarn > mango | kyllä | {"mango":{"pose":"play"},"yarn":{"parent":null,"x":72,"y":86}} |
+| Y5 | @apron | apron > ella | kyllä | {"ella":{"outfit":"apron"},"apron":{"def":"casual","parent":null}} |
+| Y6 | - | mango > ella | kyllä | {"mango":{"parent":"ella","link":"carry"}} |
+| Y6 | täydennä vitriini; cup > ella | mango > ella | ei | - |
 | Y6 | @milk | milk > ella | ei | - |
 | Y7 | @mop | mop > spill | kyllä | {"spill":null,"mop":{"parent":null}} |
-| Y7 | - | cup > spill | ei | - |
+| Y7 | täydennä vitriini | cup > spill | ei | - |
 | Y8 | @brush | brush > ella | kyllä | {"ella":{"pose":"teeth"},"brush":{"parent":null}} |
 | Y8 | @towel | towel > ella | kyllä | {"ella":{"pose":"wash"},"towel":{"parent":null}} |

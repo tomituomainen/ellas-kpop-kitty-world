@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { catalog, rooms, spawns } from '../src/content.js';
 import type { Def } from '../src/content.js';
-import { assessDrop, canMove, cook, decode, drop, find, invite, newGame } from '../src/state.js';
+import { assessDrop, canMove, cook, decode, drop, find, invite, newGame, restock } from '../src/state.js';
 import type { Entity, Game } from '../src/state.js';
 
 function entity(game: Game, id: string) {
@@ -32,6 +32,8 @@ function prepare(game: Game, steps: string) {
   for (const step of steps.split('; ')) {
     if (step === 'aava saapuu') {
       assert.equal(invite(game, 'aava').changed, true);
+    } else if (step === 'täydennä vitriini') {
+      assert.equal(restock(game).changed, true);
     } else if (step.startsWith('@')) {
       const item = entity(game, step.slice(1));
       Object.assign(item, { room: game.room, x: 10, y: 70 });

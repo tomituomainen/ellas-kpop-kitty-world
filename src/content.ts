@@ -17,7 +17,6 @@ export const walkRooms: Record<Room, RoomWalk> = {
       blockedHint: 'Pöytä on tiellä. Kokeile sen sivulta.',
     }, arrival: 34,
     actions: [
-      { target: 'counter', level: 'back', label: 'Avaa vitriini' },
       { target: 'door', level: 'back', label: 'Käy WC:ssä', x: 12 },
       { target: 'chair', level: 'front', label: 'Istumaan' },
       { target: 'chair2', level: 'front', label: 'Istumaan' },
@@ -91,7 +90,7 @@ export const catalog = {
   muffin: { name: 'Muffinssi', kind: 'food', art: 'muffin', color: '#f4a1bf', dish: 'plate' },
   cake: { name: 'Kakkupala', kind: 'food', art: 'cake', color: '#fcbecb', dish: 'plate' },
   juice: { name: 'Mehu', kind: 'food', art: 'glass', color: '#ffbe82', dish: 'glass' },
-  catfood: { name: 'Kissanruoka', kind: 'catfood', art: 'bowl', color: '#fdb2ce', dish: 'bowl' },
+  catfood: { name: 'Kissanruoka', kind: 'catfood', art: 'kibble', color: '#e9b38d', dish: 'bowl' },
   yarn: { name: 'Lankakerä', kind: 'toy', art: 'yarn', color: '#bd9eec' },
   mouse: { name: 'Leluhiiri', kind: 'toy', art: 'mouse', color: '#b8dcea' },
   apron: { name: 'Esiliina', kind: 'outfit', art: 'shirt', color: '#80d9be' },
@@ -141,11 +140,9 @@ export const cafeExit: Spawn = ['exit', 'exit', 'cafe', 8, 68, 11];
 export const spawns: Spawn[] = [
   ['door','door','cafe',10,35,15], cafeExit, ['tree','tree','cafe',26,44,21], ['counter','counter','cafe',70,38,33],
   ['table','table','cafe',51,62,20], ['chair','chair','cafe',39,65,13], ['chair2','chair','cafe',63,65,13],
-  ['petbed','petbed','cafe',85,67,16], ['ella','ella','cafe',34,floorWalk.y,13], ['luna','luna','cafe',57,82,12],
+  ['petbed','petbed','cafe',85,67,16], ['ella','ella','cafe',34,floorWalk.y,13], ['luna','luna','home',68,75,12],
   ['mango','mango','cafe',81,83,12], ['noki','noki','cafe',22,61,11],
-  ['catfood','catfood','cafe',15,85], ['yarn','yarn','cafe',72,86], ['coffee','coffee','cafe',60,41],
-  ['muffin','muffin','cafe',75,41], ['cake','cake','cafe',84,41], ['cup','cup','cafe',94,54], ['apron','apron','cafe',8,65],
-  ['spill','spill','cafe',45,86], ['plate','plate','cafe',52,66],
+  ['yarn','yarn','cafe',72,86], ['apron','apron','home',11,63], ['spill','spill','cafe',45,86],
   ['fridge','fridge','kitchen',13,39,19], ['oven','oven','kitchen',37,45,21], ['blender','blender','kitchen',56,47,16],
   ['brewer','brewer','kitchen',72,45,16], ['sink','sink','kitchen',88,45,17], ['bin','bin','kitchen',90,75,13],
   ['milk','milk','kitchen',10,70], ['berry','berry','kitchen',23,72], ['dough','dough','kitchen',35,72],
@@ -167,9 +164,9 @@ export const cafeFloor = { left: 6, right: 94, top: 290 / 5.6, bottom: 94 };
 export const cafeSlots = {
   table: [[17, 47], [39, 43], [61, 43], [83, 47]],
   tree: [[22, 56], [75, 63], [61, 32]],
-  counter: [[20, 35], [39, 35], [58, 35], [77, 35], [20, 58], [39, 58], [58, 58], [77, 58]],
+  counter: [30, 52, 74].flatMap(y => [16, 33, 50, 67, 84].map(x => [x,y] as const)),
 } as const;
-export const cafeDisplay = ['cake', 'muffin', 'catfood', 'pot', 'cup', 'plate', 'bowl', 'coffee'] as const;
+export const cafeDisplay = ['cake', 'muffin', 'catfood', 'pot', 'cup', 'plate', 'bowl'] as const;
 export const cafeWcReturn = { x: 12, y: 72 };
 export const recipes: { device: Def; ingredients: Def[]; output: Def }[] = [
   { device: 'blender', ingredients: ['milk', 'berry'], output: 'smoothie' },

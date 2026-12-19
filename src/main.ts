@@ -2,7 +2,7 @@ import './style.css';
 import { art, birthdayCake, character, roomArt } from './art';
 import { Sounds } from './audio';
 import { cafeSlots, definition, phases, recipes, rooms, walkRooms } from './content';
-import type { Room } from './content';
+import type { Def, Room } from './content';
 import { assessDrop, canChangeWalkLevel, canMove, changeWalkLevel, children, drop, enterRoom, find, invite, itemKind, nearbyAction, newGame, nextDay, phase, readSave, restock, serving, stageSeatX, storageItems, takeStored, tap, transfer, useNearbyAction, walk, walkLevel, writeSave } from './state';
 import type { Effect, Entity, Result } from './state';
 
@@ -21,7 +21,9 @@ let offlineReady = false;
 let offlineFailed = false;
 let renderedRoom: Room | undefined;
 const sound = new Sounds();
-const initialMessage = loaded.notice || 'Kävele Ellalla nuolilla tai silitä Lunaa napauttamalla.';
+const initialMessage = loaded.notice || (game.room === 'cafe'
+  ? 'Herkut hyllyltä. Täydennä vitriini, kun tarvitset astioita.'
+  : 'Kävele Ellalla nuolilla tai silitä kissaa napauttamalla.');
 const shell = (markup: string) => {
   const box = document.createElement('template');
   box.innerHTML = markup;
@@ -34,14 +36,14 @@ function control(label: string, action: string, icon?: string, extra = '') {
 app.replaceChildren(shell(
   '<header class="topbar"><div class="brand"><div class="brand-icon">'+art('paw','#ecb7e9')+'</div><h1>Ella&#39;s K-Pop<br class="brand-break"> Kitty World</h1></div><div class="top-actions" id="top-actions"></div></header>'+
   '<nav class="rooms" aria-label="Huoneet" id="rooms"></nav>'+
-  '<section class="layout"><div class="room-card"><header class="room-head" id="room-head"></header><div class="board" id="board" aria-label="Leikkihuone" role="group" tabindex="-1" aria-keyshortcuts="Enter Space"><div class="scenery" id="scenery"></div><div class="tint"></div><div id="sprites"></div><div class="effects" id="effects"></div><div id="placements"></div><div id="drop-preview" aria-hidden="true" hidden></div><div id="room-feedback" aria-hidden="true" hidden></div></div>'+
+  '<section class="layout"><div class="room-card"><header id="room-head"><div class="room-head" id="room-summary"></div><div id="cafe-feedback"></div></header><div class="board" id="board" aria-label="Leikkihuone" role="group" tabindex="-1" aria-keyshortcuts="Enter Space"><div class="scenery" id="scenery"></div><div class="tint"></div><div id="sprites"></div><div class="effects" id="effects"></div><div id="placements"></div><div id="drop-preview" aria-hidden="true" hidden></div><div id="room-feedback" aria-hidden="true" hidden></div></div>'+
   '<div class="walk-controls" id="walk-controls" role="group" aria-label="Ohjaa Ellaa"><span>Ohjaa Ellaa</span><button type="button" data-walk="ArrowLeft" aria-label="Kävele vasemmalle">←</button><button type="button" data-walk="ArrowUp" aria-label="Siirry taaemmas">↑</button><button type="button" data-walk="ArrowDown" aria-label="Palaa etualalle">↓</button><button type="button" data-walk="ArrowRight" aria-label="Kävele oikealle">→</button></div>'+
   '<div class="message"><span class="message-icon">'+art('star','#ffdd8e')+'</span><span id="feedback" aria-live="polite"></span></div></div>'+
   '<aside class="tools" aria-label="Huoneen toiminnot"><div class="tools-inner" id="tools"></div></aside></section>'+
   '<dialog id="dialog" aria-labelledby="dialog-title"></dialog>'));
 const top = document.querySelector<HTMLElement>('#top-actions')!;
 const nav = document.querySelector<HTMLElement>('#rooms')!;
-const head = document.querySelector<HTMLElement>('#room-head')!;
+const head = document.querySelector<HTMLElement>('#room-summary')!;
 const board = document.querySelector<HTMLElement>('#board')!;
 const scenery = document.querySelector<HTMLElement>('#scenery')!;
 const sprites = document.querySelector<HTMLElement>('#sprites')!;
@@ -51,6 +53,8 @@ const preview = document.querySelector<HTMLElement>('#drop-preview')!;
 const placements = document.querySelector<HTMLElement>('#placements')!;
 const tools = document.querySelector<HTMLElement>('#tools')!;
 const feedback = document.querySelector<HTMLElement>('#feedback')!;
+const cafeFeedback = document.querySelector<HTMLElement>('#cafe-feedback')!;
+const footerFeedback = feedback.parentElement!;
 const dialog = document.querySelector<HTMLDialogElement>('#dialog')!;
 const walkControls = document.querySelector<HTMLElement>('#walk-controls')!;
 const ella = () => find(game, 'ella')!;
@@ -80,9 +84,14 @@ function draw(after?: Result) {
   nav.replaceChildren(shell(rooms.map(entry =>
     '<button type="button" class="room-tab '+(room.id === entry.id ? 'current' : '')+'" data-action="room:'+entry.id+'" '+(room.id === entry.id ? 'aria-current="true"' : '')+'>'+
     '<span class="tab-icon tab-'+entry.id+'">'+art(entry.icon)+'</span><span>'+entry.name+'</span></button>').join('')));
-  head.replaceChildren(shell('<div><h2>'+room.title+'</h2><p>'+room.detail+'</p></div>'+
+  head.replaceChildren(shell('<div><h2>'+room.title+'</h2>'+(game.room === 'cafe' ? '' : '<p>'+room.detail+'</p>')+'</div>'+
     '<div class="room-chip">'+art(room.icon)+'<span>'+(game.room === 'cafe' ? game.cafeOpen ? 'Auki' : 'Suljettu' : phases[game.phase][1])+'</span></div>'));
   if (renderedRoom !== game.room) {
+    const cafe = game.room === 'cafe';
+    const status = cafe ? cafeFeedback : footerFeedback;
+    status.append(feedback);
+    cafeFeedback.hidden = !cafe;
+    footerFeedback.hidden = cafe;
     roomFeedback.hidden = true;
     scenery.replaceChildren(shell(roomArt(game.room)));
     renderedRoom = game.room;
@@ -157,9 +166,9 @@ function cafeSize(item: Entity): number {
   const width = board.clientWidth * (item.size ?? 8) / 100;
   const cap = item.id === 'counter' ? .86 : canMove(item) ? .34 : .54;
   const size = Math.max(34, Math.min(width, board.clientHeight * cap));
-  if (item.link === 'topping') return cafeSize(find(game, item.parent!)!) * .68;
-  if (item.link === 'display') return cafeSize(find(game, 'counter')!) * .10;
-  if (item.link === 'surface') return cafeSize(find(game, 'table')!) * .22;
+  if (item.link === 'topping') return Math.max(12,cafeSize(find(game, item.parent!)!) * .68);
+  if (item.link === 'display') return Math.max(20,cafeSize(find(game, 'counter')!) * .105);
+  if (item.link === 'surface') return Math.max(20,cafeSize(find(game, 'table')!) * .22);
   if (item.parent === 'tree') return cafeSize(find(game, 'tree')!) * .33;
   return item.link === 'carry' ? size * .72 : size;
 }
@@ -185,7 +194,8 @@ function itemName(item: Entity) {
   const name = definition(item.def).name;
   if (item.dirty) return 'Likainen ' + name;
   if (item.fill) return item.fill === 'coffee' ? 'Muki täynnä kahvia' : 'Täysi ruokakuppi';
-  return serving(game, item) !== item.def ? 'Kakkulautanen' : name;
+  const meal = serving(game, item);
+  return meal !== item.def ? name + ' · ' + definition(meal).name : name;
 }
 
 function sprite(item: Entity) {
@@ -230,7 +240,7 @@ function placeSprite(button: HTMLElement, item: Entity, x: number, y: number) {
   button.style.setProperty('--y', y+'%');
   const layer = item.id === 'ella' && !item.parent ? 117
     : canMove(item) ? 120+Math.round(y)+(item.link === 'carry' ? 100 : 0) : Math.round(y);
-  button.style.zIndex = String(item.link === 'topping' ? 350 : layer);
+  button.style.zIndex = String(item.link === 'topping' ? 350 : item.link === 'display' ? 250 : layer);
   if (item.room === 'cafe') {
     button.style.setProperty('--size', cafeSize(item)+'px');
     const anchor = canMove(item) ? cafeAnchor(item) : undefined;
@@ -272,15 +282,28 @@ function showRoomFeedback(result: Result) {
     }
   }
   if (result.effect === 'sign') head.querySelector('.room-chip')?.classList.add('chip-flip');
-  const bubble = document.createElement('span');
-  bubble.className = 'feedback-bubble';
-  bubble.textContent = result.text;
-  roomFeedback.append(bubble);
   roomFeedback.hidden = false;
   feedbackTimer = window.setTimeout(() => { roomFeedback.hidden = true; reaction = ''; }, 1750);
 }
+const dishHints: Partial<Record<Def, string>> = {
+  pot: 'Kaada kannusta tyhjään mukiin.',
+  cup: 'Täytä muki kahvikannusta.',
+  catfood: 'Kaada ruoka tyhjään ruokakuppiin.',
+  bowl: 'Täytä kuppi kissanruokapussista.',
+  cake: 'Nosta kakkupala lautaselle.',
+  muffin: 'Nosta muffinssi lautaselle.',
+  plate: 'Nosta kakku tai muffinssi lautaselle.',
+};
 function placementHint(targets: Map<string, string>, source: string, dragging = false) {
-  if (game.room === 'cafe' && !dragging) return targets.size ? 'Napauta lattiaa tai ✓-merkkiä.' : 'Napauta lattiaa.';
+  if (game.room === 'cafe' && !dragging) {
+    const item = find(game, source)!;
+    if (item.dirty) return 'Likaisen astian voi pestä keittiössä.';
+    const meal = serving(game, item);
+    if (item.fill === 'coffee') return 'Tarjoa kahvi Ellalle tai vieraalle.';
+    if (item.fill === 'catfood') return 'Tarjoa täysi ruokakuppi kissalle.';
+    if (meal !== item.def) return 'Tarjoa lautanen tai nosta herkku pois.';
+    return dishHints[item.def] ?? (targets.size ? 'Napauta lattiaa tai ✓-merkkiä.' : 'Napauta lattiaa.');
+  }
   if (!targets.size) return dragging ? 'Päästä irti vapaassa kohdassa.' :
     'Vedä vapaaseen kohtaan tai siirrä huoneeseen.';
   if (dragging) return 'Vedä korostettuun kohtaan.';
@@ -350,6 +373,10 @@ function choose(item: Entity) {
     return;
   }
   if (item.id === 'ella') return;
+  if (item.id === 'counter') {
+    inform('Valitse herkku tai astia suoraan hyllyltä.');
+    return;
+  }
   if (nearbyAction(game)?.target === item.id) {
     activateNearby(item.id);
     return;

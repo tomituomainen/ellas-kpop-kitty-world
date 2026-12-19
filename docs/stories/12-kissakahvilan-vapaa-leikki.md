@@ -2,6 +2,10 @@
 
 **Tila:** Toteutettu paikalliseen peliin hyväksymiskriteerien mukaisessa laajuudessa. Käytössä ovat nykyinen Kakkupala, vapaampi sijoittelu, tarjoilu ja kissaleikki sekä vitriini, WC ja uloskäynti. [Kahvilan säännöt](../room-rules/cafe.md) kuvaavat käytössä olevan toiminnan. [Edistyminen](../progress.md) sisältää varmennukset ja Android-laitteen hyväksynnän tilanteen.
 
+## Testipalautteen muutokset
+
+Vitriinin näkyviltä hyllyiltä saa kaikki siellä olevat esineet. Täydennys tuo astiat leikkiin, ja kahvi valmistuu kaatamalla kannusta mukiin. Kakku ja muffinssi sopivat lautaselle, ja kissanruokapussista voi kaataa tyhjään ruokakuppiin. Uudessa pelissä Mango ja Noki ovat kahvilassa ja Luna Ellan kotona. Esiliina on Ellan kotona. Kissa voi käydä WC:ssä, ja kahvilan palaute näkyy otsikon yhteydessä.
+
 ## Tavoite
 
 Pelaaja voi laskea mukin pöydälle, nostaa kissan matolle ja järjestellä kahvilaa vapaasti. Hahmot ja esineet asettuvat näkyvälle lattialle tai niitä kannattelevalle kalusteelle. Leikin tulos näkyy siinä, mihin pelaaja juuri koski.

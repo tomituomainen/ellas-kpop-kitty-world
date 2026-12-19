@@ -1,5 +1,19 @@
 # Edistyminen
 
+## 19.12.2026 · Kissakahvilan testipalautteen korjaukset
+
+Kävijä ottaa kaikki vitriinin tuotteet näkyviltä hyllyiltä. **Täydennä vitriini** tuo astiat leikkiin. Kahvi kaadetaan mukiin kannusta, kakkupala ja muffinssi sopivat lautaselle, ja kissanruokapussi erottuu ruokakupista. Uusi kahvila alkaa Mangolla ja Nokilla. Luna ja esiliina ovat Ellan kotona.
+
+Suuri palauteteksti näkyy kissakahvilan otsikon yhteydessä. Myös kissa voi käydä WC:ssä. Vanhojen tallenteiden piilotetut vitriiniesineet siirtyvät näkyville hyllyille ja valmiit kahvit täysiksi mukeiksi.
+
+`npm.cmd run lint`, `npm.cmd test` (100 testiä) ja `npm.cmd run build` läpäisivät. Androidin vaakanäkymässä läpäisi neljä testiä. Aseta `$env:KITTY_CAFE_LANDSCAPE='1'` ja aja `npm.cmd run test:e2e -- --project=android-emulaatio --grep 'Vapaa leikki kahvilassa|Androidin vaakasuunta' --output=test-results/story-12-palaute-vaaka`. Fyysisen Android-laitteen kokeilu on avoin.
+
+Korjausten kuvat [työpöydällä](../test-results/story-12-palaute-kuvat/tyopoyta.png), [Androidin pystynäkymässä](../test-results/story-12-palaute-kuvat/android-pysty.png) ja [Androidin vaakanäkymässä](../test-results/story-12-palaute-kuvat/android-vaaka.png).
+
+`npm.cmd run test:e2e -- --workers=2 --output=test-results/story-12-palaute-koonti` tuotti 26 läpäisyä ja kaksi selainprofiilin mukaista ohitusta. Tuotantoversion offline-uudelleenlataus läpäisi työpöydällä ja Android-emulaatiossa.
+
+`node scripts/package.mjs` loi päivitetyn [ZIP-paketin](../release/ellas-kpop-kitty-world.zip). Sen yhdeksän tiedostoa täsmäävät tuotantokoosteeseen. SHA-256 `f0e469ec2b0e700faaa9e0acfc2252089205b9298a144ca8247b1670e1c75fcd`.
+
 ## 19.12.2026 · Kissakahvilan vapaa leikki
 
 [Story 12](stories/12-kissakahvilan-vapaa-leikki.md) tuo kissakahvilaan näkyvään lattiaan ja kalusteisiin perustuvan sijoittelun hiirellä, kosketuksella ja napauttamalla. Neljä pöytäpaikkaa ja kolme kiipeilypuun paikkaa säilyvät tallenteessa. Kakku kulkee lautasella, kannu täyttää mukin ja kissanruoka täyttää ruokakupin. Annoksen jälkeen astian voi pestä. Vitriinin tarjoilupaikoilla ja omilla säilytyspaikoilla voi leikkiä rinnakkain. Ella ja vieraat voivat käydä WC:ssä, ja vieraan voi ohjata kotiin mukana kannettavan tavaran kanssa.

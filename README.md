@@ -22,7 +22,7 @@ Kävele Ellalla nuolinäppäimillä tai pelialueen alla olevilla nuolipainikkeil
 
 Vedä esine hahmolle, huonekalulle tai vapaaseen kohtaan. Voit myös napauttaa ensin esinettä ja sitten kohdetta. Korostus ja ✓ näyttävät sopivat pudotuskohteet heti valinnan tai vedon alussa. Napauta kissaa silittääksesi. Kun esine tai toinen hahmo on valittu, **Siirrä huoneeseen** avaa huonevalikon. Kello vaihtaa päivän vaihetta. Peli tallentaa toiminnan selaimeen.
 
-Kissakahvilassa voit laskea esineen tai kissan lattialle ja nostaa mukin pöydälle. Kaada kahvia vetämällä kannu puhtaalle mukille. Voit nostaa kakkupalan lautaselle, leikittää kissaa kerällä ja täydentää vitriinin herkkuja. Ellan WC-merkki löytyy taaemmalta tasolta vasemman oven kohdalta.
+Kissakahvilassa voit laskea esineen tai kissan lattialle ja nostaa mukin pöydälle. Valitse **Täydennä vitriini** saadaksesi astiat hyllyille. Vedä kannu mukille, kakku tai muffinssi lautaselle ja kissanruokapussi ruokakuppiin. Vedä kissa WC-ovelle tai käytä ✓-merkkiä. Ellan WC-merkki löytyy taaemmalta tasolta vasemman oven kohdalta.
 
 ## Määrittely ja jatkaminen
 
