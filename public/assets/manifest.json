@@ -59,7 +59,10 @@
     ],
     "states": [
       "perus",
-      "likainen"
+      "likainen",
+      "täysi muki ja ruokakuppi",
+      "kakkulautanen",
+      "WC ja uloskäynti"
     ],
     "style": "kalusteet ja esineet",
     "prompt": "Pastelliväriset nukkekodin elintarvikkeet, astiat ja kalusteet, pehmeät violetit ääriviivat.",
@@ -102,7 +105,9 @@
     ],
     "states": [
       "konfetti",
-      "pehmeät lavavalot"
+      "pehmeät lavavalot",
+      "kahvilan sijoitus ja hylkäys",
+      "kaataminen, syöminen, keräleikki, vitriinivierailu ja WC"
     ],
     "style": "juhla",
     "prompt": "Hitaasti liikkuvaa pastellikonfettia ja pehmeät pinkit tai siniset lavavalot.",

@@ -1,5 +1,21 @@
 # Edistyminen
 
+## 19.12.2026 · Kissakahvilan vapaa leikki
+
+[Story 12](stories/12-kissakahvilan-vapaa-leikki.md) tuo kissakahvilaan näkyvään lattiaan ja kalusteisiin perustuvan sijoittelun hiirellä, kosketuksella ja napauttamalla. Neljä pöytäpaikkaa ja kolme kiipeilypuun paikkaa säilyvät tallenteessa. Kakku kulkee lautasella, kannu täyttää mukin ja kissanruoka täyttää ruokakupin. Annoksen jälkeen astian voi pestä. Vitriinin tarjoilupaikoilla ja omilla säilytyspaikoilla voi leikkiä rinnakkain. Ella ja vieraat voivat käydä WC:ssä, ja vieraan voi ohjata kotiin mukana kannettavan tavaran kanssa.
+
+Vanhat tallenteet säilyttävät tutut annokset ja kalustesidokset. Seinälle jääneet irralliset esineet ja hahmot siirtyvät lattialle. [Kahvilan säännöt ja testitapaukset](room-rules/cafe.md)
+
+Lint, 98 tila-, sääntö- ja materiaalitestiä sekä TypeScriptin tarkistus ja tuotantokooste läpäisivät. Ajokomennot olivat `npm.cmd run lint`, `npm.cmd test` ja `npm.cmd run build`.
+
+Koko pelin selainajossa läpäisi 26 testiä ja kaksi ohitettiin selainprofiilin mukaan. Ajokomento oli `npm.cmd run test:e2e -- --workers=2 --output=test-results/story-12-koonti`. Ensimmäisissä ajoissa korjattiin vierekkäisten ✓-merkkien osumat, vaakanäkymän liian pitkä palaute ja läpinäkyvän painikealueen osuma vedon alussa.
+
+Androidin vaakanäkymässä 851 × 393 läpäisi neljä testiä. Aseta PowerShellissä `$env:KITTY_CAFE_LANDSCAPE='1'` ja aja `npm.cmd run test:e2e -- --project=android-emulaatio --grep 'Vapaa leikki kahvilassa|Androidin vaakasuunta' --output=test-results/story-12-vaaka`. Testeissä käytettiin tuotantoversion offline-uudelleenlatausta sekä vähennettyä liikettä.
+
+Kuvakoosteet löytyvät [työpöydältä](../test-results/story-12-visuaalinen/tyopoyta.png), [Androidin pystynäkymästä](../test-results/story-12-visuaalinen/android-pysty.png) ja [Androidin vaakanäkymästä](../test-results/story-12-visuaalinen/android-vaaka.png). Varsinaisen Android-laitteen kosketuksen tuntuma ja toimintojen löydettävyys ilman ohjetta ovat avoinna. Kohdelaitetta ja Androidin USB-työkalua ei ollut käytettävissä.
+
+`node scripts/package.mjs` loi [paikallisen ZIP-paketin](../release/ellas-kpop-kitty-world.zip). Sen yhdeksän tiedostoa täsmäävät tuotantokoosteeseen. SHA-256 `b2f005e78fb38f41b3bf166dd284f3df6cbe173dd3fd13feacf485ea5c700a83`.
+
 ## 9.12.2026 · Pienemmät reittinuolet
 
 Etualan reittiviivojen pituus puolitettiin. Nuolenpään leveys ja korkeus pienennettiin 70 prosenttiin aiemmasta. Kärjet pysyvät samoissa kohdissa. `npm.cmd run build` ja kolme kohdennettua Playwright-testiä läpäisivät. Yksi testi ohitettiin selainprofiilin mukaan. [Ruutukaappaukset työpöydältä ja Android-emulaatiosta](../test-results/story-11-pienet-nuolet/reittinuolet.png)

@@ -1,10 +1,10 @@
 import './style.css';
 import { art, birthdayCake, character, roomArt } from './art';
 import { Sounds } from './audio';
-import { definition, phases, recipes, rooms, walkRooms } from './content';
+import { cafeSlots, definition, phases, recipes, rooms, walkRooms } from './content';
 import type { Room } from './content';
-import { assessDrop, canChangeWalkLevel, canMove, changeWalkLevel, children, drop, enterRoom, find, invite, itemKind, nearbyAction, newGame, nextDay, phase, readSave, restock, stageSeatX, tap, transfer, useNearbyAction, walk, walkLevel, writeSave } from './state';
-import type { Entity, Result } from './state';
+import { assessDrop, canChangeWalkLevel, canMove, changeWalkLevel, children, drop, enterRoom, find, invite, itemKind, nearbyAction, newGame, nextDay, phase, readSave, restock, serving, stageSeatX, storageItems, takeStored, tap, transfer, useNearbyAction, walk, walkLevel, writeSave } from './state';
+import type { Effect, Entity, Result } from './state';
 
 const app = document.querySelector<HTMLElement>('#app')!;
 const loaded = readSave({
@@ -15,6 +15,7 @@ let lastSaved = JSON.stringify(game);
 let resetPending = false;
 let selected = '';
 let reaction = '';
+let reactionEffect: Effect | undefined;
 let quiet = false;
 let offlineReady = false;
 let offlineFailed = false;
@@ -33,7 +34,7 @@ function control(label: string, action: string, icon?: string, extra = '') {
 app.replaceChildren(shell(
   '<header class="topbar"><div class="brand"><div class="brand-icon">'+art('paw','#ecb7e9')+'</div><h1>Ella&#39;s K-Pop<br class="brand-break"> Kitty World</h1></div><div class="top-actions" id="top-actions"></div></header>'+
   '<nav class="rooms" aria-label="Huoneet" id="rooms"></nav>'+
-  '<section class="layout"><div class="room-card"><header class="room-head" id="room-head"></header><div class="board" id="board" aria-label="Leikkihuone" role="group" tabindex="-1" aria-keyshortcuts="Enter Space"><div class="scenery" id="scenery"></div><div class="tint"></div><div id="sprites"></div><div class="effects" id="effects"></div><div id="placements"></div></div>'+
+  '<section class="layout"><div class="room-card"><header class="room-head" id="room-head"></header><div class="board" id="board" aria-label="Leikkihuone" role="group" tabindex="-1" aria-keyshortcuts="Enter Space"><div class="scenery" id="scenery"></div><div class="tint"></div><div id="sprites"></div><div class="effects" id="effects"></div><div id="placements"></div><div id="drop-preview" aria-hidden="true" hidden></div><div id="room-feedback" aria-hidden="true" hidden></div></div>'+
   '<div class="walk-controls" id="walk-controls" role="group" aria-label="Ohjaa Ellaa"><span>Ohjaa Ellaa</span><button type="button" data-walk="ArrowLeft" aria-label="Kävele vasemmalle">←</button><button type="button" data-walk="ArrowUp" aria-label="Siirry taaemmas">↑</button><button type="button" data-walk="ArrowDown" aria-label="Palaa etualalle">↓</button><button type="button" data-walk="ArrowRight" aria-label="Kävele oikealle">→</button></div>'+
   '<div class="message"><span class="message-icon">'+art('star','#ffdd8e')+'</span><span id="feedback" aria-live="polite"></span></div></div>'+
   '<aside class="tools" aria-label="Huoneen toiminnot"><div class="tools-inner" id="tools"></div></aside></section>'+
@@ -45,6 +46,8 @@ const board = document.querySelector<HTMLElement>('#board')!;
 const scenery = document.querySelector<HTMLElement>('#scenery')!;
 const sprites = document.querySelector<HTMLElement>('#sprites')!;
 const effects = document.querySelector<HTMLElement>('#effects')!;
+const roomFeedback = document.querySelector<HTMLElement>('#room-feedback')!;
+const preview = document.querySelector<HTMLElement>('#drop-preview')!;
 const placements = document.querySelector<HTMLElement>('#placements')!;
 const tools = document.querySelector<HTMLElement>('#tools')!;
 const feedback = document.querySelector<HTMLElement>('#feedback')!;
@@ -54,7 +57,7 @@ const ella = () => find(game, 'ella')!;
 let actionMarker = '';
 
 function inform(message: string) {
-  feedback.textContent = message;
+  if (feedback.textContent !== message) feedback.textContent = message;
 }
 function persist(reset = false) {
   resetPending ||= reset;
@@ -80,16 +83,24 @@ function draw(after?: Result) {
   head.replaceChildren(shell('<div><h2>'+room.title+'</h2><p>'+room.detail+'</p></div>'+
     '<div class="room-chip">'+art(room.icon)+'<span>'+(game.room === 'cafe' ? game.cafeOpen ? 'Auki' : 'Suljettu' : phases[game.phase][1])+'</span></div>'));
   if (renderedRoom !== game.room) {
+    roomFeedback.hidden = true;
     scenery.replaceChildren(shell(roomArt(game.room)));
     renderedRoom = game.room;
   }
   board.classList.toggle('night', night);
+  board.classList.toggle('cafe-board', game.room === 'cafe');
   board.classList.toggle('concert', activeConcert);
   board.classList.toggle('blue', game.lights === 'blue');
   effects.classList.toggle('sparkling', activeConcert && game.effect);
 
   sprites.replaceChildren(...game.entities.filter(item =>
     item.room === game.room && item.link !== 'store').map(sprite));
+  if (game.room === 'cafe') {
+    for (const node of sprites.querySelectorAll<HTMLElement>('[data-item]')) {
+      const item = find(game, node.dataset.item!)!;
+      if (item.parent) placeSprite(node, item, ...position(item));
+    }
+  }
   const selectedItem = find(game, selected);
   const localSelection = selectedItem && selectedItem.room === game.room && selectedItem.link !== 'store';
   const actions: Record<Room, string> = {
@@ -107,14 +118,15 @@ function draw(after?: Result) {
   tools.replaceChildren(shell('<h3>'+art('heart','#efb6d5')+'Huoneessa</h3><div class="actions">'+actions[game.room]+'</div>'+
     '<div class="selection"><h3>'+art('paw','#d6b7ef')+(localSelection ? 'Valittu esine' : 'Vapaa leikki')+'</h3>'+
     (localSelection
-      ? '<p class="selected-name"></p>'+control('Siirrä huoneeseen','move','door')+control('Peru valinta','deselect')
+      ? '<p class="selected-name"></p>'+control('Siirrä huoneeseen','move','door')+
+        (game.room === 'cafe' && itemKind(selectedItem) === 'person' ? control('Ulos','leave-cafe','exit') : '')+control('Peru valinta','deselect')
       : '<p>Vedä esineitä tai valitse toinen hahmo siirrettäväksi.</p>'+control('Tuo hahmo tänne','bring','door'))+
     '</div>'));
-  if (localSelection) tools.querySelector('.selected-name')!.textContent = definition(selectedItem.def).name;
+  if (localSelection) tools.querySelector('.selected-name')!.textContent = itemName(selectedItem);
   const targets = showPlacements(localSelection ? selected : '');
   updateDepthControls();
   if (after || localSelection) {
-    const hint = localSelection ? placementHint(targets, selected) : '';
+    const hint = localSelection && !(game.room === 'cafe' && after?.effect) ? placementHint(targets, selected) : '';
     inform([after?.text, hint].filter(Boolean).join(' '));
   }
   sound.update(game.concert && !quiet, game.muted, game.volume);
@@ -125,6 +137,13 @@ function position(item: Entity): [number, number] {
   if (!parent) return [item.x,item.y];
   const [x,y] = position(parent);
   const index = children(game, parent.id, item.link).indexOf(item);
+  if (item.link === 'topping') {
+    const height = cafeSize(parent);
+    return [x, y - 100 * height * .30 / board.clientHeight];
+  }
+  if (parent.id === 'tree' || parent.id === 'table' || (parent.id === 'counter' && item.link === 'display')) {
+    return fixturePoint(parent, cafeSlots[parent.id][item.slot ?? index]);
+  }
   if (item.link === 'carry') return [Math.min(x+5,95), hasFootAnchor(parent) ? y-11 : Math.min(y+4,89)];
   if (item.link === 'input') return [x-4+index*8, y+5];
   if (item.link === 'surface') return [x-6+index*4, y-2];
@@ -134,7 +153,40 @@ function position(item: Entity): [number, number] {
   return [x,y-3];
 }
 
+function cafeSize(item: Entity): number {
+  const width = board.clientWidth * (item.size ?? 8) / 100;
+  const cap = item.id === 'counter' ? .86 : canMove(item) ? .34 : .54;
+  const size = Math.max(34, Math.min(width, board.clientHeight * cap));
+  if (item.link === 'topping') return cafeSize(find(game, item.parent!)!) * .68;
+  if (item.link === 'display') return cafeSize(find(game, 'counter')!) * .10;
+  if (item.link === 'surface') return cafeSize(find(game, 'table')!) * .22;
+  if (item.parent === 'tree') return cafeSize(find(game, 'tree')!) * .33;
+  return item.link === 'carry' ? size * .72 : size;
+}
+
+function fixturePoint(item: Entity, [svgX, svgY]: readonly [number, number]): [number, number] {
+  const svg = sprites.querySelector<SVGSVGElement>('[data-item="'+item.id+'"] .figure svg');
+  const matrix = svg?.getScreenCTM();
+  if (matrix) {
+    const point = new DOMPoint(svgX, svgY).matrixTransform(matrix);
+    return stageCoords(point.x, point.y);
+  }
+  return [item.x,item.y];
+}
+
 const hasFootAnchor = (item: Entity) => item.id === 'ella' && (!item.parent || item.parent === 'platform');
+function cafeAnchor(item: Entity) {
+  if (item.link === 'carry' || (item.link === 'seat' && item.parent !== 'tree')) return;
+  const base: Record<string, number> = { cup: .83, bowl: .79, plate: .77, yarn: .81, pot: .83 };
+  return ['person', 'cat'].includes(itemKind(item)) ? .94 : base[definition(item.def).art] ?? .86;
+}
+
+function itemName(item: Entity) {
+  const name = definition(item.def).name;
+  if (item.dirty) return 'Likainen ' + name;
+  if (item.fill) return item.fill === 'coffee' ? 'Muki täynnä kahvia' : 'Täysi ruokakuppi';
+  return serving(game, item) !== item.def ? 'Kakkulautanen' : name;
+}
 
 function sprite(item: Entity) {
   const d = definition(item.def);
@@ -151,13 +203,17 @@ function sprite(item: Entity) {
     (item.link === 'seat' && item.pose === 'sit' && game.room === 'stage' && item.parent === 'platform' ? ' performing' : '')+
     (item.pose === 'sleep' ? ' sleeping' : '');
   button.dataset.item = item.id;
-  const name = (item.dirty ? 'Likainen ' : '') + d.name;
+  if (item.link) button.dataset.link = item.link;
+  if (item.id === reaction && reactionEffect) button.dataset.effect = reactionEffect;
+  const name = itemName(item);
   button.setAttribute('aria-label', name);
   button.title = name;
   button.style.setProperty('--size', (item.link === 'carry' || item.link === 'input' || item.link === 'surface' ? size * .72 : size)+'%');
   placeSprite(button, item, x, y);
   if (canMove(item)) button.setAttribute('aria-pressed', String(isElla || item.id === selected));
-  const visual = isCharacter ? character(item.def,item.outfit,item.pose) : art(d.art,item.dirty ? '#c8a9c5' : d.color);
+  const meal = serving(game, item);
+  const visual = isCharacter ? character(item.def,item.outfit,item.pose)
+    : art(d.art,item.dirty ? '#c8a9c5' : d.color, meal === 'coffee' || meal === 'catfood');
   const comment = item.pose === 'sleep' ? 'Zz' : item.pose === 'wash' ? '○' : item.pose === 'teeth' ? '✦'
     : kind === 'person' && ['aava','sumi'].includes(item.def) && item.link !== 'carry' ? '♡' : '';
   button.replaceChildren(shell('<span class="figure">'+visual+'</span>'+
@@ -174,7 +230,12 @@ function placeSprite(button: HTMLElement, item: Entity, x: number, y: number) {
   button.style.setProperty('--y', y+'%');
   const layer = item.id === 'ella' && !item.parent ? 117
     : canMove(item) ? 120+Math.round(y)+(item.link === 'carry' ? 100 : 0) : Math.round(y);
-  button.style.zIndex = String(layer);
+  button.style.zIndex = String(item.link === 'topping' ? 350 : layer);
+  if (item.room === 'cafe') {
+    button.style.setProperty('--size', cafeSize(item)+'px');
+    const anchor = canMove(item) ? cafeAnchor(item) : undefined;
+    if (anchor) button.style.setProperty('--anchor', (-anchor * 100)+'%');
+  }
 }
 
 function positionEllaMarker(marker: HTMLElement, node: HTMLElement) {
@@ -187,12 +248,41 @@ function positionEllaMarker(marker: HTMLElement, node: HTMLElement) {
 function apply(result: Result, selection = '') {
   selected = selection;
   reaction = result.reaction ?? '';
+  reactionEffect = result.effect;
   draw(result);
+  if (game.room === 'cafe' && (!selection || result.effect)) showRoomFeedback(result);
   if (result.changed) persist();
-  if (result.reaction) sound.chime('happy', game.muted);
+  if (result.reaction && result.effect !== 'return' && result.effect !== 'pet') sound.chime('happy', game.muted);
+}
+let feedbackTimer = 0;
+function showRoomFeedback(result: Result) {
+  window.clearTimeout(feedbackTimer);
+  roomFeedback.className = 'effect-' + (result.effect ?? (result.changed ? 'land' : 'return'));
+  roomFeedback.replaceChildren();
+  if (result.prop) {
+    const prop = definition(result.prop);
+    const figure = prop.kind === 'person' || prop.kind === 'cat'
+      ? character(result.prop, find(game, result.prop)?.outfit) : art(prop.art, prop.color, true);
+    roomFeedback.append(shell('<span class="feedback-prop">'+figure+'</span>'));
+    const anchor = result.reaction && find(game, result.reaction);
+    if (anchor) {
+      const [x,y] = result.effect === 'case' ? [70,38] : position(anchor);
+      roomFeedback.style.setProperty('--fx', x+'%');
+      roomFeedback.style.setProperty('--fy', y+'%');
+    }
+  }
+  if (result.effect === 'sign') head.querySelector('.room-chip')?.classList.add('chip-flip');
+  const bubble = document.createElement('span');
+  bubble.className = 'feedback-bubble';
+  bubble.textContent = result.text;
+  roomFeedback.append(bubble);
+  roomFeedback.hidden = false;
+  feedbackTimer = window.setTimeout(() => { roomFeedback.hidden = true; reaction = ''; }, 1750);
 }
 function placementHint(targets: Map<string, string>, source: string, dragging = false) {
-  if (!targets.size) return dragging ? 'Päästä irti vapaassa kohdassa.' : 'Vedä vapaaseen kohtaan tai siirrä huoneeseen.';
+  if (game.room === 'cafe' && !dragging) return targets.size ? 'Napauta lattiaa tai ✓-merkkiä.' : 'Napauta lattiaa.';
+  if (!targets.size) return dragging ? 'Päästä irti vapaassa kohdassa.' :
+    'Vedä vapaaseen kohtaan tai siirrä huoneeseen.';
   if (dragging) return 'Vedä korostettuun kohtaan.';
   const def = find(game, source)?.def;
   const recipe = recipes.find(entry => def && entry.ingredients.includes(def) && targets.has(entry.device));
@@ -207,6 +297,7 @@ function showPlacements(source: string) {
   actionMarker = nearby?.target ?? '';
   const targets = new Map<string, string>();
   const markers: HTMLButtonElement[] = [];
+  const markerPoints: [number, number][] = [];
   for (const sprite of sprites.querySelectorAll<HTMLButtonElement>('[data-item]')) {
     const id = sprite.dataset.item!;
     const result = source ? assessDrop(game, source, id)
@@ -226,8 +317,24 @@ function showPlacements(source: string) {
     marker.title = result.hint;
     marker.style.setProperty('--x', (nearby?.markerX ?? x)+'%');
     const height = sprite.offsetHeight;
-    marker.style.setProperty('--marker-y', (sprite.offsetTop - height * .08 - 25)+'px');
+    const anchor = game.room === 'cafe' && canMove(item) ? cafeAnchor(item) ?? .58 : undefined;
+    const markerY = anchor ? sprite.offsetTop - height * anchor - 12 : sprite.offsetTop - height * .08 - 25;
+    marker.style.setProperty('--marker-y', markerY+'px');
     if (id === 'ella') positionEllaMarker(marker, sprite);
+    if (game.room === 'cafe' && source) {
+      const baseX = x * board.clientWidth / 100;
+      const baseY = Number.parseFloat(marker.style.getPropertyValue('--marker-y'));
+      const offsets = [[0,0],[0,-44],[44,0],[-44,0],[0,44],[44,-44],[-44,-44],[44,44],[-44,44],[0,-88]];
+      const points = offsets.map(([dx,dy]): [number, number] => [
+        Math.max(22,Math.min(board.clientWidth-22,baseX+dx)),
+        Math.max(22,Math.min(board.clientHeight-22,baseY+dy)),
+      ]);
+      const [mx,my] = points.find(([px,py]) => markerPoints.every(([ox,oy]) =>
+        Math.hypot(px-ox,py-oy) >= 44)) ?? points[0];
+      markerPoints.push([mx,my]);
+      marker.style.setProperty('--x', mx+'px');
+      marker.style.setProperty('--marker-y', my+'px');
+    }
     marker.replaceChildren(shell('<span aria-hidden="true">✓</span>'));
     markers.push(marker);
   }
@@ -239,7 +346,7 @@ function choose(item: Entity) {
   const previous = find(game, selected);
   const kind = itemKind(item);
   if (previous && previous.id !== item.id && canMove(previous)) {
-    apply(drop(game, previous.id, item.x, item.y, item.id));
+    applyPlacement(previous.id, [item.x, item.y], item.id);
     return;
   }
   if (item.id === 'ella') return;
@@ -261,17 +368,10 @@ function choose(item: Entity) {
     birthday();
     return;
   }
-  if (kind === 'door' && find(game,'aava')?.room === 'cafe') {
-    const guest = find(game,'aava')!;
-    transfer(game,guest.id,'home');
-    game.room = 'cafe';
-    draw({text:'Aava lähti kotiin. Voit kutsua hänet uudestaan.',changed:true});
-    persist();
-    return;
-  }
   const result = tap(game,item);
   if (kind === 'cat') {
     result.reaction = item.id;
+    result.effect = 'pet';
     apply(result, item.id === selected ? '' : item.id);
     sound.chime('purr',game.muted);
     return;
@@ -287,17 +387,91 @@ function choose(item: Entity) {
 
 type Drag = { id: string; pointer: number; x: number; y: number; startX: number; startY: number; moved: boolean; ghost?: HTMLElement; target?: string; candidates: Map<string,string> };
 let drag: Drag | undefined;
+let tapPoint: [number, number] | undefined;
+let handledTouch = false;
 const stageCoords = (clientX: number, clientY: number) => {
   const rect = board.getBoundingClientRect();
-  return [(clientX - rect.left) * 100 / rect.width,(clientY - rect.top) * 100 / rect.height];
+  return [(clientX - rect.left - board.clientLeft) * 100 / board.clientWidth,
+    (clientY - rect.top - board.clientTop) * 100 / board.clientHeight] as [number, number];
 };
+const insideBoard = ([x,y]: [number,number]) => x >= 0 && x <= 100 && y >= 0 && y <= 100;
+function screenPoint([x,y]: [number,number]) {
+  const rect = board.getBoundingClientRect();
+  return [rect.left + board.clientLeft + x * board.clientWidth / 100,
+    rect.top + board.clientTop + y * board.clientHeight / 100] as const;
+}
+
+function visibleAt(node: HTMLElement, x: number, y: number, surfaceOnly: boolean) {
+  const selector = surfaceOnly ? '[data-surface]' : '.figure svg :is(path,rect,ellipse,circle,polygon)';
+  return Array.from(node.querySelectorAll<SVGGeometryElement>(selector)).some(shape => {
+    const matrix = shape.getScreenCTM();
+    return matrix && (shape.getAttribute('fill') ?? 'black') !== 'none' &&
+      shape.isPointInFill(new DOMPoint(x, y).matrixTransform(matrix.inverse()));
+  });
+}
+
+function cafePointerItem(x: number, y: number) {
+  for (const element of document.elementsFromPoint(x, y)) {
+    const node = element.closest<HTMLElement>('[data-item]');
+    if (node && visibleAt(node, x, y, false)) return node;
+  }
+}
+
+function cafeTarget(x: number, y: number, source: string, foot: [number, number]) {
+  const hits = (screenX: number, screenY: number) => document.elementsFromPoint(screenX, screenY)
+    .map(node => node.closest<HTMLElement>('[data-item], [data-placement]'))
+    .filter((node): node is HTMLElement => !!node && node.dataset.item !== source);
+  const pointerHits = hits(x, y);
+  const marker = pointerHits.find(node => {
+    if (!node.dataset.placement) return false;
+    const mark = node.firstElementChild!.getBoundingClientRect();
+    return x >= mark.left && x <= mark.right && y >= mark.top && y <= mark.bottom;
+  });
+  if (marker) return marker.dataset.placement;
+  const visible = (nodes: HTMLElement[], px: number, py: number) => nodes
+    .filter(node => node.dataset.item && visibleAt(node, px, py, node.dataset.item === 'table'))
+    .map(node => node.dataset.item!);
+  const explicit = visible(pointerHits, x, y);
+  const [footX,footY] = screenPoint(foot);
+  const supporting = visible(hits(footX, footY), footX, footY);
+  for (const id of explicit) {
+    if (assessDrop(game, source, id).allowed) return id;
+  }
+  // Pehmustetut painikealueet ja nimilaput eivät varaa lattiaa.
+  return explicit.find(id => !canMove(find(game, id)!)) ??
+    supporting.find(id => assessDrop(game, source, id).allowed) ??
+    supporting.find(id => !canMove(find(game, id)!)) ?? explicit[0];
+}
+
+function preferredSlots(target: string | undefined, point: [number, number]) {
+  if (target !== 'table' && target !== 'tree') return;
+  const fixture = find(game, target)!;
+  return cafeSlots[target].map((slot, index) => {
+    const [x,y] = fixturePoint(fixture, slot);
+    return { index, distance: Math.hypot((point[0]-x)*board.clientWidth, (point[1]-y)*board.clientHeight) };
+  }).sort((a,b) => a.distance - b.distance).map(slot => slot.index);
+}
+
+function applyPlacement(source: string, point: [number, number], target?: string, slots?: number[]) {
+  const result = drop(game, source, ...point, target, slots);
+  if (game.room === 'cafe' && !result.changed) {
+    result.effect = 'return';
+    result.reaction = source;
+  }
+  apply(result);
+}
 board.addEventListener('pointerdown', event => {
-  const node = (event.target as HTMLElement).closest<HTMLElement>('[data-item]');
+  tapPoint = undefined;
+  handledTouch = false;
+  const clicked = (event.target as HTMLElement).closest<HTMLElement>('[data-item]');
+  const node = clicked && game.room === 'cafe' ? cafePointerItem(event.clientX,event.clientY) ?? clicked : clicked;
   if (!node || !event.isPrimary || event.button !== 0 || drag) return;
   const item = find(game, node.dataset.item!)!;
   if (!canMove(item) || item.id === 'ella') return;
   stopWalking();
-  const [startX,startY] = position(item);
+  const [startX,anchorY] = position(item);
+  const startY = game.room === 'cafe' && cafeAnchor(item) === undefined
+    ? anchorY + cafeSize(item) * .28 * 100 / board.clientHeight : anchorY;
   const [x,y] = stageCoords(event.clientX,event.clientY);
   drag = { id:item.id,pointer:event.pointerId,x,y,startX,startY,moved:false,candidates:new Map() };
 });
@@ -315,22 +489,41 @@ board.addEventListener('pointermove', event => {
     ghost.setAttribute('aria-hidden','true');
     ghost.tabIndex = -1;
     ghost.classList.add('ghost');
+    if (game.room === 'cafe' && cafeAnchor(find(game, drag.id)!) === undefined) {
+      ghost.style.setProperty('--anchor', '-86%');
+    }
     old.classList.add('held');
     sprites.append(ghost);
     drag.ghost = ghost;
     drag.candidates = showPlacements(drag.id);
+    if (game.room === 'cafe') feedback.setAttribute('aria-live', 'off');
     inform(placementHint(drag.candidates, drag.id, true));
   }
   drag.ghost!.style.setProperty('--x',(drag.startX+x-drag.x)+'%');
   drag.ghost!.style.setProperty('--y',(drag.startY+y-drag.y)+'%');
-  const target = hit(event.clientX,event.clientY,drag);
+  const point: [number, number] = [drag.startX+x-drag.x, drag.startY+y-drag.y];
+  const target = game.room === 'cafe' ? cafeTarget(event.clientX, event.clientY, drag.id, point)
+    : hit(event.clientX,event.clientY,drag);
+  if (game.room === 'cafe') {
+    const evaluation = assessDrop(game, drag.id, target, ...point, preferredSlots(target, [x,y]));
+    const allowed = insideBoard([x,y]) && evaluation.allowed;
+    const [markX,markY] = evaluation.allowed && evaluation.slot !== undefined && (target === 'table' || target === 'tree')
+      ? fixturePoint(find(game, target)!, cafeSlots[target][evaluation.slot]) : point;
+    preview.hidden = false;
+    preview.style.left = Math.max(2, Math.min(98, markX))+'%';
+    preview.style.top = Math.max(2, Math.min(98, markY))+'%';
+    preview.classList.toggle('blocked', !allowed);
+    preview.textContent = allowed ? '✓' : '×';
+    inform(!insideBoard([x,y]) ? 'Tavara jäi paikalleen.' :
+      evaluation.allowed ? 'Päästä irti · ' + evaluation.hint : evaluation.reason);
+  }
   if (target !== drag.target) {
     drag.target = target;
     const hint = target && drag.candidates.get(target);
     for (const marker of placements.querySelectorAll<HTMLButtonElement>('button')) {
       marker.classList.toggle('placement-hover', marker.dataset.placement === target);
     }
-    inform(hint ? 'Päästä irti · ' + hint : placementHint(drag.candidates, drag.id, true));
+    if (game.room !== 'cafe') inform(hint ? 'Päästä irti · ' + hint : placementHint(drag.candidates, drag.id, true));
   }
 });
 function hit(x: number,y: number, held: Drag) {
@@ -347,20 +540,41 @@ function endDrag(event: PointerEvent, cancel: boolean) {
   if (!held.moved) return;
   if (board.hasPointerCapture(event.pointerId)) board.releasePointerCapture(event.pointerId);
   held.ghost?.remove();
+  preview.hidden = true;
+  feedback.setAttribute('aria-live', 'polite');
   if (cancel) {
-    apply({text:'Siirto peruttu. Tavara jäi paikalleen.',changed:false});
+    apply({text:'Siirto peruttu. Tavara jäi paikalleen.',changed:false,reaction:held.id,effect:'return'});
     return;
   }
   const [x,y] = stageCoords(event.clientX,event.clientY);
-  const target = hit(event.clientX,event.clientY,held);
-  if (x < 0 || x > 100 || y < 0 || y > 100) {
-    apply({text:'Tavara jäi paikalleen.',changed:false});
+  const point: [number, number] = [held.startX+x-held.x,held.startY+y-held.y];
+  if (!insideBoard([x,y])) {
+    apply({text:'Tavara jäi paikalleen.',changed:false,reaction:held.id,effect:'return'});
     return;
   }
+  const target = game.room === 'cafe' ? cafeTarget(event.clientX,event.clientY,held.id,point) : hit(event.clientX,event.clientY,held);
   sound.unlock();
-  apply(drop(game,held.id,held.startX+x-held.x,held.startY+y-held.y,target));
+  applyPlacement(held.id, point, target, game.room === 'cafe' ? preferredSlots(target, [x,y]) : undefined);
 }
-board.addEventListener('pointerup', event => endDrag(event,false));
+board.addEventListener('pointerup', event => {
+  const moved = drag?.moved;
+  endDrag(event,false);
+  if (moved) return;
+  const [x,y] = tapPoint = [event.clientX,event.clientY];
+  if (event.pointerType !== 'touch' || !event.isPrimary || game.room !== 'cafe') return;
+  const node = (event.target as HTMLElement).closest<HTMLElement>('[data-nearby], [data-placement], [data-item]');
+  sound.unlock();
+  if (node?.dataset.nearby) activateNearby(node.dataset.nearby);
+  else if (node?.dataset.placement) choose(find(game,node.dataset.placement)!);
+  else if (selected && placeFromTap(event.target as HTMLElement,x,y)) {
+    handledTouch = true;
+    return;
+  } else if (node?.dataset.item) {
+    const visible = cafePointerItem(x,y) ?? node;
+    choose(find(game,visible.dataset.item!)!);
+  } else return;
+  handledTouch = true;
+});
 board.addEventListener('pointercancel', event => endDrag(event,true));
 board.addEventListener('lostpointercapture', event => {
   if (event.target === board) endDrag(event,true);
@@ -370,7 +584,9 @@ window.addEventListener('pointerup', event => {
 });
 window.addEventListener('pointercancel', event => endDrag(event,true));
 window.addEventListener('resize', () => {
-  if (!drag?.moved) showPlacements(selected);
+  if (drag?.moved) return;
+  if (game.room === 'cafe') draw();
+  else showPlacements(selected);
 });
 
 function activateNearby(id: string) {
@@ -508,10 +724,10 @@ dialog.addEventListener('close', () => {
   if (dialogFocus?.isConnected) dialogFocus.focus();
 });
 function openStorage(item: Entity) {
-  const stored = children(game,item.id,'store');
+  const stored = storageItems(game,item.id);
   openDialog(definition(item.def).name, stored.length
     ? '<div class="dialog-actions">'+stored.map((child,index) =>
-      control(definition(child.def).name,'take:'+index+':'+item.id,definition(child.def).art)).join('')+'</div>'
+      control(itemName(child),'take:'+index+':'+item.id,definition(child.def).art)).join('')+'</div>'
     : '<p>Tyhjä. Vedä tavara kalusteeseen, niin se pysyy tallessa.</p>');
 }
 function birthday() {
@@ -580,20 +796,21 @@ function action(key: string) {
     }
     case 'take': {
       const parent = find(game,location);
-      const item = parent && children(game,parent.id,'store')[Number(value)];
+      const item = parent && storageItems(game,parent.id)[Number(value)];
       if (parent && item) {
         dialog.close();
-        apply(drop(game,item.id,Math.min(parent.x+8,92),Math.min(parent.y+13,86)),item.id);
+        apply(takeStored(game,parent,item),item.id);
       }
       break;
     }
     case 'cafe': {
       game.cafeOpen = !game.cafeOpen;
       const guest = game.cafeOpen && !find(game,'aava') ? invite(game,'aava') : undefined;
-      apply({text:game.cafeOpen ? 'Kahvila on auki! '+(guest?.text ?? '') : 'Kahvila suljettiin. Leikki jatkuu.',changed:true,reaction:guest?.reaction});
+      apply({text:game.cafeOpen ? 'Kahvila on auki! '+(guest?.text ?? '') : 'Kahvila suljettiin. Leikki jatkuu.',changed:true,reaction:guest?.reaction,effect:'sign'});
       break;
     }
     case 'guest': apply(invite(game,'aava')); break;
+    case 'leave-cafe': applyPlacement(selected, [0,0], 'exit'); break;
     case 'fan': apply(invite(game,'sumi')); break;
     case 'artist': apply(invite(game,'nova')); break;
     case 'restock': apply(restock(game)); break;
@@ -678,8 +895,34 @@ app.addEventListener('click',event => {
     (current ?? (button.dataset.nearby ? sprites.querySelector<HTMLElement>('.player') : undefined))?.focus();
   }
 });
+function placeFromTap(node: HTMLElement, x: number, y: number) {
+  const clicked = node.closest<HTMLElement>('[data-nearby], [data-placement], [data-item]');
+  if (clicked && (clicked.dataset.nearby || clicked.dataset.placement ||
+      (clicked.dataset.item === selected && visibleAt(clicked, x, y, false)))) return false;
+  const point = stageCoords(x, y);
+  const target = cafeTarget(x, y, selected, point);
+  const attempted = assessDrop(game, selected, target, ...point);
+  if (!target && !attempted.allowed) apply({text:'Valinta peruttu. Kokeile lattiaa.',changed:false});
+  else applyPlacement(selected, point, target, preferredSlots(target, point));
+  return true;
+}
 board.addEventListener('click', event => {
-  if (event.target === board && selected) apply({text:'Valinta peruttu.',changed:false});
+  const [x,y] = tapPoint ?? [event.clientX, event.clientY];
+  tapPoint = undefined;
+  if (handledTouch && event.detail) {
+    handledTouch = false;
+    event.stopPropagation();
+  } else if (selected && game.room === 'cafe' && event.detail) {
+    if (placeFromTap(event.target as HTMLElement, x, y)) event.stopPropagation();
+  } else if (game.room === 'cafe' && event.detail) {
+    const clicked = (event.target as HTMLElement).closest<HTMLElement>('[data-item]');
+    const visible = clicked && cafePointerItem(x, y);
+    if (visible && visible !== clicked) {
+      sound.unlock();
+      choose(find(game, visible.dataset.item!)!);
+      event.stopPropagation();
+    }
+  } else if (event.target === board && selected) apply({text:'Valinta peruttu.',changed:false});
 });
 dialog.addEventListener('input',event => {
   const input = event.target as HTMLInputElement;

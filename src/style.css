@@ -134,6 +134,58 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 .walk-controls button:active { background: #dbc1ed; }
 .sprite.held { opacity: .25; pointer-events: none; }
 .sprite.ghost { opacity: .93; z-index: 600 !important; pointer-events: none; cursor: grabbing; }
+.cafe-board .sprite { transform: translate(-50%,var(--anchor,-58%)); height: var(--size); }
+.cafe-board .art-counter { height: calc(var(--size) / 1.45); }
+.cafe-board .sprite[data-link="topping"] { clip-path: inset(0 10% 15% 10%); }
+.cafe-board .sprite:is(.sprite-food,.sprite-catfood,.sprite-dish,.sprite-dirty,.art-pot) { min-width: 20px; min-height: 20px; }
+.cafe-board .sprite:not(.player) .name { top: 87%; }
+.cafe-board .sprite .name { font-size: clamp(.62rem,1.1vw,.82rem); }
+#drop-preview {
+  position: absolute; z-index: 650; transform: translate(-50%,-50%); pointer-events: none;
+  border: 2px solid #fff; background: #e8f7cb; color: #295836; border-radius: 100%; text-align: center;
+  width: 23px; height: 23px; font-size: 15px; font-weight: 900; box-shadow: 0 0 0 1px currentColor;
+}
+#drop-preview.blocked { background: #ffe4ed; color: #822752; }
+#room-feedback { position: absolute; inset: 0; z-index: 550; pointer-events: none; }
+.feedback-bubble {
+  position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 88%;
+  padding: 5px 12px; border: 1px solid #d5b7df; border-radius: 14px; background: #fff9f3;
+  color: #502e68; font-size: clamp(.77rem,1.5vw,.95rem); font-weight: 800; text-align: center;
+  box-shadow: 0 2px 6px #502e6830;
+}
+.feedback-prop {
+  position: absolute; left: var(--fx); top: var(--fy); width: clamp(24px,6%,55px); aspect-ratio: 1;
+  transform: translate(-50%,-90%); opacity: 0; animation: cafe-prop .65s ease-out;
+}
+.effect-pour .feedback-prop::after, .effect-feed .feedback-prop::after {
+  content: ''; position: absolute; top: 52%; left: 90%; width: 4px; height: 48%;
+  border-radius: 50%; background: #a36347;
+}
+.effect-feed .feedback-prop::after { background: repeating-linear-gradient(#a36347 0 4px,transparent 4px 8px); }
+.effect-pour .feedback-prop, .effect-feed .feedback-prop { animation-name: cafe-pour; }
+.effect-yarn .feedback-prop { animation-name: cafe-roll; }
+.effect-wc .feedback-prop, .effect-case .feedback-prop { animation-name: cafe-peek; }
+.effect-wave .feedback-prop { animation-name: cafe-wave; }
+.sprite[data-effect="return"] .figure { animation: cafe-return .35s ease-out; }
+.sprite[data-effect="sleep"] .figure { animation: cafe-sleep .48s ease-out; }
+.sprite[data-effect="wc"] .figure { animation: none; }
+.sprite[data-effect="wc"] .wc-panel { transform-origin: 32px 50px; animation: cafe-door .65s ease-in-out; }
+.effect-case .feedback-prop::after { content: '· ✧ ·'; position: absolute; top: 60%; left: 80%; color: #854568; }
+.chip-flip { animation: bounce .52s ease-out; }
+@keyframes cafe-prop { 15%, 65% { opacity: 1; transform: translate(-70%,-112%) rotate(18deg); } }
+@keyframes cafe-pour { 15%, 75% { opacity: 1; transform: translate(-95%,-125%) rotate(25deg); } }
+@keyframes cafe-roll {
+  15% { opacity: 1; transform: translate(-120%,-28%) rotate(-85deg); }
+  72% { opacity: 1; transform: translate(-15%,-28%) rotate(80deg); }
+}
+@keyframes cafe-peek { 30%, 57% { opacity: 1; transform: translate(-50%,-65%) scale(.7); } }
+@keyframes cafe-wave { 30%, 60% { opacity: 1; transform: translate(-30%,-105%) rotate(-12deg); } }
+@keyframes cafe-return {
+  30% { transform: translateX(-5%); }
+  60% { transform: translateX(4%); }
+}
+@keyframes cafe-sleep { from { transform: rotate(0) scale(1.09); } to { transform: rotate(-15deg) scale(.93); } }
+@keyframes cafe-door { 32%, 62% { transform: scaleX(.24); } }
 .name, .bubble, .reaction-heart { position: absolute; pointer-events: none; white-space: nowrap; }
 .name {
   top: 94%; left: 50%; transform: translateX(-50%); background: #fff8f8e8; color: #4b315e;
@@ -244,4 +296,5 @@ dialog select { min-height: 44px; max-width: 100%; margin: 6px 0 11px; border: 1
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .feedback-prop { opacity: 1; }
 }

@@ -18,6 +18,7 @@ export const walkRooms: Record<Room, RoomWalk> = {
     }, arrival: 34,
     actions: [
       { target: 'counter', level: 'back', label: 'Avaa vitriini' },
+      { target: 'door', level: 'back', label: 'Käy WC:ssä', x: 12 },
       { target: 'chair', level: 'front', label: 'Istumaan' },
       { target: 'chair2', level: 'front', label: 'Istumaan' },
     ],
@@ -62,7 +63,7 @@ export const phases = [
 export type Kind = 'person' | 'cat' | 'food' | 'ingredient' | 'catfood' | 'toy' | 'outfit' |
   'dish' | 'dirty' | 'tool' | 'mess' | 'trash' | 'seat' | 'petbed' | 'tree' |
   'table' | 'storage' | 'device' | 'sink' | 'bin' | 'stage' | 'bed' | 'bath' |
-  'gift' | 'secret' | 'door' | 'window';
+  'gift' | 'secret' | 'door' | 'exit' | 'window';
 type Definition = { name: string; kind: Kind; art: string; color: string; dish?: string; pattern?: string };
 export const catalog = {
   ella: { name: 'Ella', kind: 'person', art: 'person', color: '#563155', pattern: 'ella' },
@@ -99,6 +100,7 @@ export const catalog = {
   party: { name: 'Juhla-asu', kind: 'outfit', art: 'shirt', color: '#fc8cbc' },
   casual: { name: 'Arkiasu', kind: 'outfit', art: 'shirt', color: '#f3a3b8' },
   cup: { name: 'Muki', kind: 'dish', art: 'cup', color: '#ffd7ed' },
+  pot: { name: 'Kahvikannu', kind: 'tool', art: 'pot', color: '#dfb9ec' },
   glass: { name: 'Lasi', kind: 'dish', art: 'glass', color: '#d6f1ff' },
   plate: { name: 'Lautanen', kind: 'dish', art: 'plate', color: '#fff6e8' },
   bowl: { name: 'Ruokakuppi', kind: 'dish', art: 'bowl', color: '#ffd6e5' },
@@ -129,13 +131,15 @@ export const catalog = {
   towel: { name: 'Pyyhe', kind: 'tool', art: 'cloth', color: '#f1a9cc' },
   gift: { name: 'Syntymäpäivälahja', kind: 'gift', art: 'gift', color: '#f497c0' },
   secret: { name: 'Yövalo', kind: 'secret', art: 'moon', color: '#ffe29d' },
-  door: { name: 'Ovi', kind: 'door', art: 'door', color: '#cba3df' },
+  door: { name: 'WC', kind: 'door', art: 'door', color: '#cba3df' },
+  exit: { name: 'Ulos', kind: 'exit', art: 'exit', color: '#d3b6ea' },
 } satisfies Record<string, Definition>;
 export type Def = keyof typeof catalog;
 export const definition = (id: Def): Definition => catalog[id];
 export type Spawn = [id: string, def: Def, room: Room, x: number, y: number, size?: number];
+export const cafeExit: Spawn = ['exit', 'exit', 'cafe', 8, 68, 11];
 export const spawns: Spawn[] = [
-  ['door','door','cafe',10,35,15], ['tree','tree','cafe',26,44,21], ['counter','counter','cafe',70,38,33],
+  ['door','door','cafe',10,35,15], cafeExit, ['tree','tree','cafe',26,44,21], ['counter','counter','cafe',70,38,33],
   ['table','table','cafe',51,62,20], ['chair','chair','cafe',39,65,13], ['chair2','chair','cafe',63,65,13],
   ['petbed','petbed','cafe',85,67,16], ['ella','ella','cafe',34,floorWalk.y,13], ['luna','luna','cafe',57,82,12],
   ['mango','mango','cafe',81,83,12], ['noki','noki','cafe',22,61,11],
@@ -158,13 +162,21 @@ export const spawns: Spawn[] = [
   ['pippuri','pippuri','home',41,76,11], ['helmi','helmi','home',83,83,11], ['mouse','mouse','home',8,88],
   ['crumbs','crumbs','home',51,86], ['juice','juice','home',35,62],
 ];
+export const cafeFloor = { left: 6, right: 94, top: 290 / 5.6, bottom: 94 };
+// Kannattelupisteet kalustekuvan SVG-koordinaateissa.
+export const cafeSlots = {
+  table: [[17, 47], [39, 43], [61, 43], [83, 47]],
+  tree: [[22, 56], [75, 63], [61, 32]],
+  counter: [[20, 35], [39, 35], [58, 35], [77, 35], [20, 58], [39, 58], [58, 58], [77, 58]],
+} as const;
+export const cafeDisplay = ['cake', 'muffin', 'catfood', 'pot', 'cup', 'plate', 'bowl', 'coffee'] as const;
+export const cafeWcReturn = { x: 12, y: 72 };
 export const recipes: { device: Def; ingredients: Def[]; output: Def }[] = [
   { device: 'blender', ingredients: ['milk', 'berry'], output: 'smoothie' },
   { device: 'oven', ingredients: ['dough'], output: 'cookies' },
   { device: 'brewer', ingredients: ['milk', 'cocoa'], output: 'chocolate' },
 ];
 export const supplies: Partial<Record<Room, Def[]>> = {
-  cafe: ['catfood', 'coffee', 'muffin', 'cake', 'cup', 'plate'],
   kitchen: ['milk', 'berry', 'dough', 'cocoa'],
   stage: ['water'],
 };

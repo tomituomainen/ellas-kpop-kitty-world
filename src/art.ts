@@ -13,11 +13,15 @@ const path = (d: string, fill = 'none') => '<path d="'+d+'" fill="'+fill+'"/>';
 const badge = (x: number,y: number,sz: number,fill: string,shape = star) =>
   '<g transform="translate('+x+' '+y+') scale('+sz+')">'+(shape === star ? '<polygon points="'+star+'" fill="'+fill+'"/>' : path(shape,fill))+'</g>';
 
-export function art(key: string, c = '#dbb1ec') {
+export function art(key: string, c = '#dbb1ec', filled = false) {
   switch(key) {
-    case 'cup': return wrap(path('M67 36h12c18 0 15 27-4 28h-9','#fff1ed')+path('M23 27h50l-5 43q-1 13-16 13H43q-15 0-16-13Z',c)+ellipse(48,27,25,7,'#fff0e4')+badge(37,44,.23,'#fff0a8',heart));
+    case 'cup': return wrap(path('M67 36h12c18 0 15 27-4 28h-9','#fff1ed')+path('M23 27h50l-5 43q-1 13-16 13H43q-15 0-16-13Z',c)+ellipse(48,27,25,7,filled?'#8f5043':'#fff0e4')+badge(37,44,.23,'#fff0a8',heart));
+    case 'pot': return wrap(path('M71 37q24-9 22 17-2 17-20 14l-2-9q10 3 12-9 1-9-10-5Z','#fff1ed')+
+      path('M17 39h13l6-12h29l8 13 6 24q0 17-16 19H38q-17-1-17-16l3-15Z',c)+
+      ellipse(50,29,17,5,'#fff0e4')+ellipse(49,22,6,5,'#efafcc')+badge(38,42,.25,'#fff0a8',heart));
     case 'glass': return wrap(path('M53 37l10-25 16-3')+path('M25 29h50l-8 54q-1 6-7 6H40q-6 0-7-6Z','#fff2fa')+path('M29 49q22 8 42-1l-6 34H35Z',c)+ellipse(44,61,3,4,'#fffbea','stroke="none"'));
-    case 'bowl': return wrap(ellipse(50,74,38,10,'#ecd3e7','stroke="none"')+path('M13 44q1 32 19 34h36q18-2 19-34Z',c)+ellipse(50,45,37,12,'#fff2e3')+ellipse(49,46,24,7,'#af786e','stroke="none"')+badge(38,51,.24,'#fff1c8',heart));
+    case 'bowl': return wrap(ellipse(50,74,38,10,'#ecd3e7','stroke="none"')+path('M13 44q1 32 19 34h36q18-2 19-34Z',c)+ellipse(50,45,37,12,'#fff2e3')+
+      (filled ? ellipse(49,46,24,7,'#af786e','stroke="none"')+path('M36 44h1m11 5h1m10-5h1') : '')+badge(38,51,.24,'#fff1c8',heart));
     case 'plate': return wrap(ellipse(50,56,41,21,c)+ellipse(50,53,28,12,'#efdaed'));
     case 'berry': return wrap(path('M20 39q6-19 30-10 24-9 30 10 8 19-24 47-6 6-12 0Q12 58 20 39Z',c)+path('M49 32 30 16l18 1 7-9 8 19 14-9-5 14Z','#a9dd9a')+path('M33 51l2 4m15-12v5m15 3-2 4m-13 8v5'));
     case 'carton': return wrap(path('M29 37V24l10-12h25l12 15v55l-16 9-31-9Z',c)+path('M29 37 60 44l16-17M60 44v47M60 44V29l4-17')+badge(32,48,.25,'#fff5ed'));
@@ -33,9 +37,13 @@ export function art(key: string, c = '#dbb1ec') {
     case 'spill': return wrap(path('M10 61q1-7 20-9 4-12 20-7 8-1 16 7 23-5 22 8 2 10-19 11-27 4-49 0-9-2-10-10Z',c)+ellipse(81,43,5,3,c));
     case 'chair': return wrap(rect(26,54,7,30,'#d095ab',3)+rect(67,54,7,30,'#d095ab',3)+rect(26,19,48,41,c,11)+rect(20,56,60,13,'#f5d2df',6)+badge(40,27,.2,'#fff0db',heart));
     case 'petbed': return wrap(ellipse(50,66,45,23,c)+ellipse(50,59,32,12,'#fce4f1')+path('M13 68q37 17 74 0')+badge(42,65,.16,'#fff4d8',heart));
-    case 'tree': return wrap(rect(13,83,74,10,c)+rect(45,34,11,52,'#d9b795',4)+rect(22,60,11,25,'#d9b795',4)+rect(10,55,43,10,c)+rect(40,31,43,10,c)+path('M53 31V14l9 5 8-5 9 5 7-5v17Z','#f9d1df')+path('M45 45h11m-11 7h11m-11 20h11'));
-    case 'table': return wrap(rect(26,55,9,36,'#bd8aa9',3)+rect(65,55,9,36,'#bd8aa9',3)+ellipse(50,49,46,17,c)+ellipse(50,44,46,14,'#fff0e9')+badge(43,34,.14,'#f6b6cb',heart));
-    case 'counter': return wrap(rect(4,51,92,37,c,8)+rect(8,20,84,38,'#f7eafa',9)+path('M11 45h78M65 23v30M35 23v30')+rect(2,51,96,10,'#fff1dc',5)+path('M13 70h74M13 77h74')+badge(41,63,.18,'#fff5dc',heart),'0 -5 100 110');
+    case 'tree': return wrap(rect(13,83,74,10,c)+rect(45,34,11,52,'#d9b795',4)+rect(22,60,11,25,'#d9b795',4)+
+      rect(70,62,10,23,'#d9b795',4)+rect(7,55,39,9,c)+rect(57,62,35,9,c)+rect(40,31,43,10,c)+
+      path('M53 31V14l9 5 8-5 9 5 7-5v17Z','#f9d1df')+path('M45 45h11m-11 7h11m-11 20h11'));
+    case 'table': return wrap(rect(26,55,9,36,'#bd8aa9',3)+rect(65,55,9,36,'#bd8aa9',3)+ellipse(50,49,46,17,c)+
+      '<ellipse data-surface cx="50" cy="44" rx="46" ry="14" fill="#fff0e9"/>'+badge(43,34,.14,'#f6b6cb',heart));
+    case 'counter': return wrap(rect(4,61,92,27,c,8)+rect(8,12,84,52,'#f7eafa',9)+path('M10 35h80M10 58h80')+
+      rect(2,60,96,9,'#fff1dc',5)+path('M13 77h74')+badge(41,68,.18,'#fff5dc',heart),'0 -5 100 110');
     case 'fridge': return wrap(rect(20,83,9,9,ink,3)+rect(71,83,9,9,ink,3)+rect(17,9,66,77,c,11)+path('M18 37h64M29 22v8m0 17v12')+badge(57,48,.16,'#fff3cb')+badge(57,24,.13,'#fff1ed',heart));
     case 'rack': return wrap(path('M20 85V16h60v69M11 86h18m42 0h18')+path('M43 40q-4-10 5-10 9 1 4 8l-1 5 21 12H30l21-12')+path('M43 48q7 6 14 0l15 7-6 13-7-1v15H41V67l-7 1-6-13Z',c));
     case 'oven': return wrap(rect(15,86,8,7,'#a881a6',3)+rect(76,86,8,7,'#a881a6',3)+rect(11,19,78,69,c,9)+rect(20,44,60,33,'#674f81',6)+path('M28 52h44','#fff2e1')+ellipse(24,32,4,4,'#fff2e1')+ellipse(39,32,4,4,'#fff2e1')+ellipse(73,32,4,4,'#ffb4a1')+badge(43,55,.15,'#fbe28f'));
@@ -49,7 +57,11 @@ export function art(key: string, c = '#dbb1ec') {
     case 'brush': return wrap(path('M22 75 64 29l8 7-42 47q-5 5-10 0Z',c)+rect(61,14,22,19,'#a8e3cc',3)+path('M68 14v10m8-10v10'));
     case 'gift': return wrap(rect(17,39,66,46,c)+rect(12,29,76,17,'#fac7df',5)+path('M44 29h12v56H44Z','#fff0ad')+path('M50 29Q22 28 27 16q5-10 23 13 19-23 23-13 5 12-23 13Z','#fff0ad')+badge(57,49,.20,'#fff2a1'));
     case 'moon': return wrap(path('M65 12a38 38 0 1 0 22 55C60 75 38 41 65 12Z',c)+ellipse(33,59,3,4,ink,'stroke="none"')+path('M42 65q3 5 7 1')+badge(68,27,.23,'#fff2b0'));
-    case 'door': return wrap(path('M22 88V36a28 28 0 0 1 56 0v52Z',c)+path('M32 79V37a18 18 0 0 1 36 0v42Z','#fbe4f3')+path('M32 58h36M50 19v39')+ellipse(61,68,4,4,'#efad72'));
+    case 'door': return wrap(path('M22 88V36a28 28 0 0 1 56 0v52Z',c)+path('M32 79V37a18 18 0 0 1 36 0v42Z','#80518b')+
+      '<g class="wc-panel">'+path('M32 79V37a18 18 0 0 1 36 0v42Z','#fbe4f3')+ellipse(61,68,4,4,'#efad72')+
+      '<text x="50" y="52" text-anchor="middle" fill="#62446f" stroke="none" font-family="system-ui" font-weight="900" font-size="16">WC</text></g>');
+    case 'exit': return wrap(rect(8,27,84,47,c,13)+path('M29 40 18 50l11 10')+
+      '<text x="58" y="56" text-anchor="middle" fill="#62446f" stroke="none" font-family="system-ui" font-weight="900" font-size="17">ULOS</text>');
     case 'paw': return wrap(ellipse(50,62,23,18,c)+ellipse(24,40,9,12,c)+ellipse(42,31,8,12,c)+ellipse(59,31,8,12,c)+ellipse(77,42,8,11,c));
     case 'star': return wrap(badge(1,1,.98,c));
     case 'heart': return wrap(path(heart,c));

@@ -33,7 +33,11 @@ function prepare(game: Game, steps: string) {
     if (step === 'aava saapuu') {
       assert.equal(invite(game, 'aava').changed, true);
     } else if (step.startsWith('@')) {
-      Object.assign(entity(game, step.slice(1)), { room: game.room, x: 10, y: 70 });
+      const item = entity(game, step.slice(1));
+      Object.assign(item, { room: game.room, x: 10, y: 70 });
+      delete item.parent;
+      delete item.link;
+      delete item.slot;
     } else if (step.startsWith('+')) {
       const def = step.slice(1) as Def;
       assert.ok(Object.hasOwn(catalog, def) && !find(game, def), step);

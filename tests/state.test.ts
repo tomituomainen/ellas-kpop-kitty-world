@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { art, birthdayCake, character, roomArt } from '../src/art.js';
 import { catalog, definition, floorWalk, recipes, rooms, spawns, walkRooms } from '../src/content.js';
-import { BACKUP, SAVE, changeWalkLevel, children, cook, decode, drop, enterRoom, find, invite, nearbyAction, newGame, nextDay, phase, readSave, restock, tap, transfer, useNearbyAction, walk, walkLevel, writeSave } from '../src/state.js';
+import { assessDrop, BACKUP, SAVE, changeWalkLevel, children, cook, decode, drop, enterRoom, find, invite, nearbyAction, newGame, nextDay, phase, readSave, restock, storageItems, takeStored, tap, transfer, useNearbyAction, walk, walkLevel, writeSave } from '../src/state.js';
 import type { Game } from '../src/state.js';
 import { testRoomRules } from './room-rules.js';
 
@@ -303,4 +303,77 @@ test('Tallenne palauttaa kävelytason ja sovittaa vanhan sijainnin kävelyalueel
   game.room = 'home';
   assert.ok(drag(game,'ella','bed').changed);
   assert.deepEqual(at(load(),'ella'),ella);
+});
+
+test('Kahvilan lattian arviointi ja pudotus käyttävät samaa rajaa', () => {
+  const game = newGame();
+  for (const [x,y] of [[45,30],[-1,80],[52,101]]) {
+    const before = structuredClone(game);
+    const assessment = assessDrop(game,'luna',undefined,x,y);
+    assert.equal(assessment.allowed,false);
+    assert.equal(drop(game,'luna',x,y).changed,false);
+    assert.deepEqual(game,before);
+  }
+  assert.ok(assessDrop(game,'luna',undefined,46,74).allowed);
+  assert.ok(drop(game,'luna',46,74).changed);
+  assert.equal(at(game,'luna').y,74);
+});
+
+test('Kahvilan vanha tallenne palauttaa seinäesineet ja säilyttää kalustepaikat', () => {
+  const game = newGame();
+  game.entities = game.entities.filter(item => !['exit','pot','bowl'].includes(item.id));
+  Object.assign(at(game,'luna'),{x:21,y:16});
+  Object.assign(at(game,'coffee'),{x:60,y:41});
+  for (const key of ['parent','link','slot'] as const) delete at(game,'coffee')[key];
+  assert.ok(drag(game,'mango','tree').changed);
+  delete at(game,'mango').slot;
+  assert.ok(drag(game,'cup','table').changed);
+  delete at(game,'cup').slot;
+  const restored = readSave({getItem: () => JSON.stringify(game)}).game;
+  assert.equal(at(restored,'luna').x,21);
+  assert.ok(at(restored,'luna').y >= 51);
+  assert.equal(at(restored,'exit').def,'exit');
+  assert.equal(at(restored,'mango').slot,0);
+  assert.equal(at(restored,'cup').slot,0);
+  assert.ok(drag(restored,'coffee','ella').changed);
+  assert.equal(at(restored,'coffee').def,'cup');
+  assert.ok(restock(restored).changed);
+  assert.ok(storageItems(restored,'counter').some(item => item.def === 'pot'));
+});
+
+test('Vitriinin säilytystila ja tarjoilupaikat ovat erilliset', () => {
+  const game = newGame();
+  for (const id of ['cup','plate','yarn','apron','coffee','cake']) assert.ok(drag(game,id,'counter').changed);
+  assert.ok(restock(game).changed);
+  assert.equal(restock(game).changed,false);
+  assert.equal(children(game,'counter','store').length,6);
+  assert.equal(children(game,'counter','display').length,8);
+  const displayed = children(game,'counter','display').find(item => item.def === 'plate')!;
+  assert.ok(takeStored(game,at(game,'counter'),displayed).changed);
+  assert.equal(displayed.parent,undefined);
+  assert.ok(drag(game,'luna','counter').changed);
+  assert.equal(at(game,'yarn').parent,'counter');
+  assert.ok(restock(game).changed);
+  assert.equal(children(game,'counter','display').length,8);
+});
+
+test('Kakku, astiat ja kolme kiipeilypaikkaa selviävät huonevaihdosta ja tallennuksesta', () => {
+  const game = newGame();
+  assert.ok(drag(game,'cake','plate').changed);
+  assert.ok(transfer(game,'plate','kitchen').changed);
+  assert.equal(at(game,'cake').room,'kitchen');
+  assert.ok(drop(game,'cake',54,75).changed);
+  assert.equal(at(game,'cake').parent,undefined);
+  assert.equal(at(game,'plate').dirty,undefined);
+  enterRoom(game,'cafe');
+  for (const [cat,slot] of [['luna',2],['mango',0],['noki',1]] as const) {
+    assert.ok(drop(game,cat,26,44,'tree',[slot]).changed);
+    assert.equal(at(game,cat).slot,slot);
+  }
+  assert.ok(drop(game,'mango',24,77).changed);
+  const restored = readSave({getItem: () => JSON.stringify(game)}).game;
+  assert.equal(at(restored,'luna').slot,2);
+  assert.equal(at(restored,'noki').slot,1);
+  assert.ok(drag(restored,'mango','tree').changed);
+  assert.equal(at(restored,'mango').slot,0);
 });
