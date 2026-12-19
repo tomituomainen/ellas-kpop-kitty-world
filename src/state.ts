@@ -21,6 +21,15 @@ export const itemKind = (item: Entity) => item.dirty ? 'dirty' : definition(item
 export const serving = (game: Game, item: Entity) => item.fill ??
   children(game, item.id, 'topping')[0]?.def ?? item.def;
 export const canMove = (item: Entity) => movable.has(itemKind(item));
+export function fillingPair(first: Entity, second: Entity) {
+  const [supply,vessel] = first.def === 'pot' || first.def === 'catfood' ? [first,second] : [second,first];
+  if (supply.def === 'pot' && (vessel.def === 'cup' || vessel.def === 'coffee')) {
+    return { supply, vessel, fill: 'coffee' as const };
+  }
+  if (supply.def === 'catfood' && (vessel.def === 'bowl' || vessel.def === 'catfood')) {
+    return { supply, vessel, fill: 'catfood' as const };
+  }
+}
 export const find = (game: Game, id: string) => game.entities.find(item => item.id === id);
 export const children = (game: Game, id: string, link?: Link) =>
   game.entities.filter(item => item.parent === id && (!link || item.link === link));
@@ -303,16 +312,16 @@ function planDrop(game: Game, id: string, x: number, y: number, targetId?: strin
       return okay(label + ' lautasella!', target.id, 'land');
     });
   }
-  if ((cafe && item.def === 'pot' && (target.def === 'cup' || target.def === 'coffee')) ||
-      (item.def === 'catfood' && (target.def === 'bowl' || target.def === 'catfood'))) {
-    if (target.dirty) return reject('Pese kuppi ennen täyttämistä.');
-    if (target.fill || target.def === 'coffee' || target.def === 'catfood') return reject('Kuppi on jo täynnä.');
-    const coffee = item.def === 'pot';
-    const fill = coffee ? 'coffee' : 'catfood';
+  const pair = fillingPair(item, target);
+  if (pair) {
+    const { supply, vessel, fill } = pair;
+    if (vessel.dirty) return reject('Pese kuppi ennen täyttämistä.');
+    if (vessel.fill || vessel.def === 'coffee' || vessel.def === 'catfood') return reject('Kuppi on jo täynnä.');
+    const coffee = fill === 'coffee';
     return allow(coffee ? 'Kaada kahvia' : 'Täytä ruokakuppi', () => {
-      target.fill = fill;
-      if (!coffee) remove(game, item);
-      return okay(coffee ? 'Muki täynnä!' : 'Ruoka on valmista!', target.id, coffee ? 'pour' : 'feed', item.def);
+      vessel.fill = fill;
+      if (!coffee) remove(game, supply);
+      return okay(coffee ? 'Muki täynnä!' : 'Ruoka on valmista!', vessel.id, coffee ? 'pour' : 'feed', supply.def);
     });
   }
   const meal = serving(game, item);

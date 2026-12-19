@@ -251,6 +251,69 @@ test('Vapaa leikki kahvilassa · tarjoilu ja kissat', async ({page},info) => {
   expect(new Set(await Promise.all(['luna','mango','noki'].map(async cat => (await savedItem(page,cat)).slot))).size).toBe(3);
 });
 
+for (const [source, vessel, fill] of [['pot','cup','coffee'], ['catfood','bowl','catfood']] as const) {
+  test('Astioiden täyttö eri paikoissa · ' + (fill === 'coffee' ? 'kahvi' : 'kissanruoka'), async ({page},info) => {
+    const touch = info.project.name === 'android-emulaatio';
+    await cafeOrientation(page,touch);
+    await click(page,'restock');
+    const initial = await save(page);
+    for (const [place, reverse, dragSource] of [
+      ['hylly',false,true], ['pöytä',false,false], ['lattia',true,true], ['syli',false,true],
+      ['liikkuva syli',false,false], ['keittiö',true,false],
+    ] as const) {
+      await test.step(place, async () => {
+        await page.evaluate(({initial, place, source, vessel}) => {
+          const scene = structuredClone(initial);
+          const from = scene.entities.find((entity: {id:string}) => entity.id === source);
+          const dish = scene.entities.find((entity: {id:string}) => entity.id === vessel);
+          const ella = scene.entities.find((entity: {id:string}) => entity.id === 'ella');
+          if (place !== 'hylly') {
+            for (const entity of [from,dish]) {
+              delete entity.parent;
+              delete entity.link;
+              delete entity.slot;
+            }
+            Object.assign(from,{x:26,y:82});
+            Object.assign(dish,{x:48,y:84});
+          }
+          if (place === 'pöytä') Object.assign(dish,{parent:'table',link:'surface',slot:1,x:51,y:62});
+          if (place.endsWith('syli')) Object.assign(dish,{parent:'ella',link:'carry',x:ella.x,y:ella.y});
+          if (place === 'keittiö') {
+            scene.room = ella.room = from.room = dish.room = 'kitchen';
+            ella.x = 16;
+          }
+          localStorage.setItem('ellankittyworld-v1',JSON.stringify(scene));
+        }, {initial,place,source,vessel});
+        await page.reload();
+        const from = reverse ? vessel : source;
+        const to = reverse ? source : vessel;
+        const dishBefore = await savedItem(page,vessel);
+        const boardTop = (await page.locator('#board').boundingBox())!.y;
+        if (!dragSource) {
+          const start = (await item(page,from).boundingBox())!;
+          await pointTap(page,[start.x+start.width/2,start.y+start.height/2],touch);
+          await expect(marker(page,to)).toBeVisible();
+          expect((await page.locator('#board').boundingBox())!.y).toBeCloseTo(boardTop,0);
+          if (place === 'liikkuva syli') {
+            const markX = (await marker(page,to).boundingBox())!.x;
+            await walkTo(page,44,touch);
+            expect((await marker(page,to).boundingBox())!.x).toBeGreaterThan(markX);
+          }
+        }
+        const target = (await item(page,to).boundingBox())!;
+        // Osutaan reunan tuntumaan näkyvän SVG-siluetin ulkopuolella.
+        const point: [number,number] = [target.x + target.width / 2, target.y + (place === 'pöytä' ? -2 : 2)];
+        if (dragSource) await gesture(page,from,point,touch);
+        else await pointTap(page,point,touch);
+        await expect(message(page)).toHaveText(fill === 'coffee' ? 'Muki täynnä!' : 'Ruoka on valmista!');
+        expect(await savedItem(page,vessel)).toEqual({...dishBefore,fill});
+        expect(!!(await savedItem(page,source))).toBe(fill === 'coffee');
+        if (place === 'pöytä') await screenshot(page,info.outputPath('taytto-poydalla.png'));
+      });
+    }
+  });
+}
+
 test('Vapaa leikki kahvilassa · vitriini, WC, vieras ja offline', async ({page,context},info) => {
   const touch = info.project.name === 'android-emulaatio';
   await cafeOrientation(page,touch);

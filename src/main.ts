@@ -3,7 +3,7 @@ import { art, birthdayCake, character, roomArt } from './art';
 import { Sounds } from './audio';
 import { cafeSlots, definition, phases, recipes, rooms, walkRooms } from './content';
 import type { Def, Room } from './content';
-import { assessDrop, canChangeWalkLevel, canMove, changeWalkLevel, children, drop, enterRoom, find, invite, itemKind, nearbyAction, newGame, nextDay, phase, readSave, restock, serving, stageSeatX, storageItems, takeStored, tap, transfer, useNearbyAction, walk, walkLevel, writeSave } from './state';
+import { assessDrop, canChangeWalkLevel, canMove, changeWalkLevel, children, drop, enterRoom, fillingPair, find, invite, itemKind, nearbyAction, newGame, nextDay, phase, readSave, restock, serving, stageSeatX, storageItems, takeStored, tap, transfer, useNearbyAction, walk, walkLevel, writeSave } from './state';
 import type { Effect, Entity, Result } from './state';
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -321,7 +321,13 @@ function showPlacements(source: string) {
   const targets = new Map<string, string>();
   const markers: HTMLButtonElement[] = [];
   const markerPoints: [number, number][] = [];
-  for (const sprite of sprites.querySelectorAll<HTMLButtonElement>('[data-item]')) {
+  const buttons = Array.from(sprites.querySelectorAll<HTMLButtonElement>('[data-item]'));
+  const held = source ? find(game,source) : undefined;
+  const fillAreas = held ? buttons
+    .filter(button => button.dataset.item !== source && fillingPair(held,find(game,button.dataset.item!)!))
+    .map(button => ({id:button.dataset.item, rect:button.getBoundingClientRect()})) : [];
+  const [boardX,boardY] = screenPoint([0,0]);
+  for (const sprite of buttons) {
     const id = sprite.dataset.item!;
     const result = source ? assessDrop(game, source, id)
       : nearby?.target === id ? { allowed: true, hint: nearby.label } : undefined;
@@ -344,7 +350,7 @@ function showPlacements(source: string) {
     const markerY = anchor ? sprite.offsetTop - height * anchor - 12 : sprite.offsetTop - height * .08 - 25;
     marker.style.setProperty('--marker-y', markerY+'px');
     if (id === 'ella') positionEllaMarker(marker, sprite);
-    if (game.room === 'cafe' && source) {
+    if (source && (game.room === 'cafe' || fillAreas.length)) {
       const baseX = x * board.clientWidth / 100;
       const baseY = Number.parseFloat(marker.style.getPropertyValue('--marker-y'));
       const offsets = [[0,0],[0,-44],[44,0],[-44,0],[0,44],[44,-44],[-44,-44],[44,44],[-44,44],[0,-88]];
@@ -352,8 +358,12 @@ function showPlacements(source: string) {
         Math.max(22,Math.min(board.clientWidth-22,baseX+dx)),
         Math.max(22,Math.min(board.clientHeight-22,baseY+dy)),
       ]);
-      const [mx,my] = points.find(([px,py]) => markerPoints.every(([ox,oy]) =>
-        Math.hypot(px-ox,py-oy) >= 44)) ?? points[0];
+      // Astian päällä ei saa näkyä jonkin toisen toiminnon merkkiä.
+      const clearPoints = points.filter(([px,py]) => fillAreas.every(({id:areaId,rect}) =>
+        areaId === id || px+boardX+18 <= rect.left || px+boardX-18 >= rect.right ||
+        py+boardY+18 <= rect.top || py+boardY-18 >= rect.bottom));
+      const [mx,my] = clearPoints.find(([px,py]) => markerPoints.every(([ox,oy]) =>
+        Math.hypot(px-ox,py-oy) >= 44)) ?? clearPoints[0] ?? points[0];
       markerPoints.push([mx,my]);
       marker.style.setProperty('--x', mx+'px');
       marker.style.setProperty('--marker-y', my+'px');
@@ -438,34 +448,66 @@ function visibleAt(node: HTMLElement, x: number, y: number, surfaceOnly: boolean
 }
 
 function cafePointerItem(x: number, y: number) {
-  for (const element of document.elementsFromPoint(x, y)) {
-    const node = element.closest<HTMLElement>('[data-item]');
-    if (node && visibleAt(node, x, y, false)) return node;
+  const nodes = placementNodes(x,y).filter(node => node.dataset.item);
+  const visible = nodes.find(node => visibleAt(node,x,y,false));
+  if (visible && canMove(find(game,visible.dataset.item!)!)) return visible;
+  const top = nodes[0];
+  return top && canMove(find(game,top.dataset.item!)!) ? top : visible;
+}
+
+function placementNodes(x: number, y: number, source?: string) {
+  return document.elementsFromPoint(x,y)
+    .map(node => node.closest<HTMLElement>('[data-item], [data-placement]'))
+    .filter((node): node is HTMLElement => !!node && (!node.dataset.item || node.dataset.item !== source));
+}
+
+function markerAtPoint(node: HTMLElement, x: number, y: number) {
+  if (!node.dataset.placement) return false;
+  const mark = node.firstElementChild!.getBoundingClientRect();
+  return x >= mark.left && x <= mark.right && y >= mark.top && y <= mark.bottom;
+}
+
+function fillTarget(nodes: HTMLElement[], source: string, x: number, y: number) {
+  const held = find(game,source)!;
+  if (!['pot','catfood','cup','bowl','coffee'].includes(held.def)) return;
+  const isMatch = (node: HTMLElement) => node.dataset.item && node.dataset.item !== source &&
+    fillingPair(held,find(game,node.dataset.item)!);
+  const matching = nodes.filter(isMatch);
+  // Pienet ja osin peittyneet astiat voi täyttää myös niiden kosketusalueelta.
+  const direct = matching.find(node => visibleAt(node,x,y,false)) ?? matching[0];
+  if (direct) return direct.dataset.item;
+  if (!insideBoard(stageCoords(x,y))) return;
+  let closest: string | undefined;
+  let distance = 6;
+  for (const node of sprites.querySelectorAll<HTMLElement>('[data-item]')) {
+    if (!isMatch(node)) continue;
+    const rect = node.getBoundingClientRect();
+    const gap = Math.hypot(Math.max(rect.left-x, 0, x-rect.right), Math.max(rect.top-y, 0, y-rect.bottom));
+    if (gap < distance) {
+      closest = node.dataset.item;
+      distance = gap;
+    }
   }
+  return closest;
 }
 
 function cafeTarget(x: number, y: number, source: string, foot: [number, number]) {
-  const hits = (screenX: number, screenY: number) => document.elementsFromPoint(screenX, screenY)
-    .map(node => node.closest<HTMLElement>('[data-item], [data-placement]'))
-    .filter((node): node is HTMLElement => !!node && node.dataset.item !== source);
-  const pointerHits = hits(x, y);
-  const marker = pointerHits.find(node => {
-    if (!node.dataset.placement) return false;
-    const mark = node.firstElementChild!.getBoundingClientRect();
-    return x >= mark.left && x <= mark.right && y >= mark.top && y <= mark.bottom;
-  });
-  if (marker) return marker.dataset.placement;
+  const pointerHits = placementNodes(x,y,source);
+  const marker = pointerHits.find(node => markerAtPoint(node,x,y));
+  const fill = fillTarget(pointerHits,source,x,y);
+  if (marker || fill) return marker?.dataset.placement ?? fill;
   const visible = (nodes: HTMLElement[], px: number, py: number) => nodes
     .filter(node => node.dataset.item && visibleAt(node, px, py, node.dataset.item === 'table'))
     .map(node => node.dataset.item!);
   const explicit = visible(pointerHits, x, y);
+  const direct = explicit.find(id => assessDrop(game,source,id).allowed);
+  if (direct && canMove(find(game,direct)!)) return direct;
   const [footX,footY] = screenPoint(foot);
-  const supporting = visible(hits(footX, footY), footX, footY);
-  for (const id of explicit) {
-    if (assessDrop(game, source, id).allowed) return id;
-  }
+  const footHits = placementNodes(footX,footY,source);
+  const supporting = visible(footHits,footX,footY);
   // Pehmustetut painikealueet ja nimilaput eivät varaa lattiaa.
-  return explicit.find(id => !canMove(find(game, id)!)) ??
+  return fillTarget(footHits,source,footX,footY) ?? direct ??
+    explicit.find(id => !canMove(find(game, id)!)) ??
     supporting.find(id => assessDrop(game, source, id).allowed) ??
     supporting.find(id => !canMove(find(game, id)!)) ?? explicit[0];
 }
@@ -554,9 +596,12 @@ board.addEventListener('pointermove', event => {
   }
 });
 function hit(x: number,y: number, held: Drag) {
-  const candidates = document.elementsFromPoint(x,y)
-    .map(node => node.closest<HTMLElement>('[data-placement], [data-item]'))
-    .map(node => node?.dataset.placement ?? node?.dataset.item)
+  const nodes = placementNodes(x,y,held.id);
+  const marker = nodes.find(node => markerAtPoint(node,x,y));
+  const fill = fillTarget(nodes,held.id,x,y);
+  if (marker || fill) return marker?.dataset.placement ?? fill;
+  const candidates = nodes
+    .map(node => node.dataset.placement ?? node.dataset.item)
     .filter((id): id is string => !!id && id !== held.id);
   return candidates.find(id => held.candidates.has(id)) ?? candidates[0];
 }
@@ -592,11 +637,11 @@ board.addEventListener('pointerup', event => {
   const node = (event.target as HTMLElement).closest<HTMLElement>('[data-nearby], [data-placement], [data-item]');
   sound.unlock();
   if (node?.dataset.nearby) activateNearby(node.dataset.nearby);
-  else if (node?.dataset.placement) choose(find(game,node.dataset.placement)!);
   else if (selected && placeFromTap(event.target as HTMLElement,x,y)) {
     handledTouch = true;
     return;
-  } else if (node?.dataset.item) {
+  } else if (node?.dataset.placement) choose(find(game,node.dataset.placement)!);
+  else if (node?.dataset.item) {
     const visible = cafePointerItem(x,y) ?? node;
     choose(find(game,visible.dataset.item!)!);
   } else return;
@@ -644,7 +689,8 @@ function updateWalk(move: () => boolean, animateLevel = false) {
   } else if (attached || pose !== ella().pose) {
     draw();
   } else {
-    for (const item of [ella(), ...children(game, 'ella', 'carry')]) {
+    const carried = children(game, 'ella', 'carry');
+    for (const item of [ella(), ...carried]) {
       const node = sprites.querySelector<HTMLElement>('[data-item="'+item.id+'"]')!;
       node.classList.toggle('step-depth', animateLevel);
       placeSprite(node, item, ...position(item));
@@ -652,6 +698,8 @@ function updateWalk(move: () => boolean, animateLevel = false) {
       if (marker) positionEllaMarker(marker, node);
     }
     updateDepthControls();
+    const held = selected ? find(game,selected) : undefined;
+    if (held && carried.some(item => fillingPair(held,item))) showPlacements(selected);
     if (!selected && (nearbyAction(game)?.target ?? '') !== actionMarker) showPlacements('');
   }
   return true;
@@ -924,9 +972,16 @@ app.addEventListener('click',event => {
 });
 function placeFromTap(node: HTMLElement, x: number, y: number) {
   const clicked = node.closest<HTMLElement>('[data-nearby], [data-placement], [data-item]');
-  if (clicked && (clicked.dataset.nearby || clicked.dataset.placement ||
-      (clicked.dataset.item === selected && visibleAt(clicked, x, y, false)))) return false;
+  if (clicked && (clicked.dataset.nearby || markerAtPoint(clicked,x,y) ||
+      (clicked.dataset.item === selected && visibleAt(clicked,x,y,false)))) return false;
   const point = stageCoords(x, y);
+  const fill = fillTarget(placementNodes(x,y,selected),selected,x,y);
+  if (fill) {
+    sound.unlock();
+    applyPlacement(selected,point,fill);
+    return true;
+  }
+  if (game.room !== 'cafe' || clicked?.dataset.placement) return false;
   const target = cafeTarget(x, y, selected, point);
   const attempted = assessDrop(game, selected, target, ...point);
   if (!target && !attempted.allowed) apply({text:'Valinta peruttu. Kokeile lattiaa.',changed:false});
@@ -939,8 +994,9 @@ board.addEventListener('click', event => {
   if (handledTouch && event.detail) {
     handledTouch = false;
     event.stopPropagation();
-  } else if (selected && game.room === 'cafe' && event.detail) {
+  } else if (selected && event.detail) {
     if (placeFromTap(event.target as HTMLElement, x, y)) event.stopPropagation();
+    else if (event.target === board) apply({text:'Valinta peruttu.',changed:false});
   } else if (game.room === 'cafe' && event.detail) {
     const clicked = (event.target as HTMLElement).closest<HTMLElement>('[data-item]');
     const visible = clicked && cafePointerItem(x, y);

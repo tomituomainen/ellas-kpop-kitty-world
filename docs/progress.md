@@ -1,5 +1,19 @@
 # Edistyminen
 
+## 19.12.2026 · Astioiden täytön kohdistus
+
+Ongelma toistui hiirellä ja kosketuksella ennen korjausta. Astian reunan lähelle osunut veto saatettiin tulkita pudotukseksi vitriiniin. Pöydän kohdalla näkyvä sijoitusmerkki saattoi peittää astian kosketusalueen.
+
+Korjaus tunnistaa täytettävän astian myös kosketusalueen reunalta ja siirtää muiden toimintojen merkit pois alueelta. Kannun ja mukin tai ruokapussin ja ruokakupin voi yhdistää kummassa järjestyksessä tahansa. Astia täyttyy paikallaan samassa huoneessa, myös kalusteella ja sylissä. Täysi tai likainen astia antaa palautteen ja säilyttää tilansa.
+
+`npm.cmd run lint`, `npm.cmd test` (106 testiä) ja `npm.cmd run build` läpäisivät. Kuusi Androidin vaakanäkymän testiä läpäisivät. Aseta `$env:KITTY_CAFE_LANDSCAPE='1'` ja aja `npm.cmd run test:e2e -- --project=android-emulaatio --grep 'Astioiden täyttö|Vapaa leikki kahvilassa|Androidin vaakasuunta' --output=test-results/story-12-astiat-vaaka`. Täyttötestit kattavat vitriinin hyllyn, pöydän, lattian, sylissä olevan astian, kantajan liikkumisen ja keittiön. Fyysisen Android-laitteen kokeilu on avoin.
+
+[Kuvat täytöstä pöydällä työpöydällä sekä Androidin pysty- ja vaakanäkymässä](../test-results/story-12-astiat-kuvat/taytto-poydalla.png)
+
+`npm.cmd run test:e2e -- --workers=2 --output=test-results/story-12-astiat-koonti` tuotti 30 läpäisyä ja kaksi selainprofiilin mukaista ohitusta. Tuotantoversion offline-uudelleenlataus läpäisi työpöydällä ja Android-emulaatiossa.
+
+`node scripts/package.mjs` loi päivitetyn [ZIP-paketin](../release/ellas-kpop-kitty-world.zip). Sen yhdeksän tiedostoa täsmäävät tuotantokoosteeseen. SHA-256 `eb5744d1fae03ace5ad44efaf0685729c474f22c63f1e4913a145d372b8cb229`.
+
 ## 19.12.2026 · Kissakahvilan testipalautteen korjaukset
 
 Kävijä ottaa kaikki vitriinin tuotteet näkyviltä hyllyiltä. **Täydennä vitriini** tuo astiat leikkiin. Kahvi kaadetaan mukiin kannusta, kakkupala ja muffinssi sopivat lautaselle, ja kissanruokapussi erottuu ruokakupista. Uusi kahvila alkaa Mangolla ja Nokilla. Luna ja esiliina ovat Ellan kotona.

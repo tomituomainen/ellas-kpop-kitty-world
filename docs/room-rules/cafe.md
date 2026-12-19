@@ -16,8 +16,8 @@ Irtoesineen, vieraan tai kissan voi laskea näkyvälle lattialle, myös maton re
 | C6 | WC `door` | Ella, vieras tai kissa | Ellan lähitoiminto, vieraan tai kissan ✓ tai veto ovelle. | Hahmo palaa hetkessä oven viereen, ja paluupaikka tallentuu. |
 | C7 | Ulos `exit` | Vieras | Valitse vieras ja **Ulos**, käytä ✓-merkkiä tai vedä vieras merkille. | Vieras siirtyy kotiin kannettavineen. Ella jää kahvilaan. |
 | C8 | Lautanen tai maistaja | Kakkupala, muffinssi tai jälkiruokalautanen | Yksi herkku puhtaalle lautaselle. Kakku käy kissalle ja ihmiselle. Muffinssi käy ihmiselle. | Herkku ja lautanen kulkevat yhdessä tai herkun voi irrottaa. Annos kuluu kerran ja jäljelle jää likainen lautanen. |
-| C9 | Muki tai juoja | Kahvikannu tai täysi muki | Kannu täyttää tyhjän ja puhtaan mukin. Ihminen juo täydestä mukista. | Kannu säilyy, muki täyttyy paikallaan ja jää tarjoilun jälkeen likaiseksi pöydälle tai juojan vierelle. |
-| C10 | Kissan ruokakuppi | Kissa | Täysi kuppi on lattialla. | Kissa asettuu kupin viereen ja sama kuppi jää tyhjänä ja likaisena. Täyden kupin voi myös tarjota kissalle. |
+| C9 | Muki tai juoja | Kahvikannu tai täysi muki | Täytä tyhjä ja puhdas muki [yhteisen täyttösäännön](README.md) mukaan. | Ihminen juo täydestä mukista. Muki jää tarjoilun jälkeen likaiseksi pöydälle tai juojan vierelle. |
+| C10 | Kissan ruokakuppi | Kissa | Täytä kuppi [yhteisen täyttösäännön](README.md) mukaan. Kissa voi syödä lattialla olevasta täydestä kupista. | Kissa asettuu kupin viereen ja sama kuppi jää tyhjänä ja likaisena. Täyden kupin voi myös tarjota kissalle. |
 
 **Täydennä vitriini** tuo kakkupalan, muffinssin, kissanruokapussin, kahvikannun, mukin, lautasen ja ruokakupin vapaille tarjoilupaikoille. Astiat saa ensimmäisen kerran täydennyksellä. Yläosan palaute kertoo, mitä leikkitoiminnossa tapahtui. Vitriinissä käyvä kissa syö hyllyjen herkut ja jättää pöydällä ja lattialla olevat herkut rauhaan.
 
