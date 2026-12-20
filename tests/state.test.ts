@@ -158,9 +158,10 @@ test('Vanha keittiötallenne palauttaa väärän aineksen lattialle ja säilytt�
   assert.equal(at(game,'milk').parent,undefined);
   assert.ok(at(game,'milk').y > 52);
   assert.equal(at(game,'glass').parent,'fridge');
-  for (const id of ['cloth','mop']) {
+  for (const [id,x] of [['cloth',85],['mop',94.5]] as const) {
     assert.equal(at(game,id).parent,undefined);
-    assert.ok(at(game,id).y > 52);
+    assert.equal(at(game,id).x,x);
+    assert.equal(at(game,id).y,19.5);
   }
   assert.equal(at(game,'legacy-kaakao').def,'chocolate');
   assert.equal(at(game,'kitchen-mouse').def,'mouse');

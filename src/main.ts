@@ -3,7 +3,7 @@ import { art, birthdayCake, character, roomArt } from './art';
 import { Sounds } from './audio';
 import { cafeSlots, definition, kitchenCrumbs, kitchenShelfSlots, kitchenSpill, phases, recipes, rooms, walkRooms } from './content';
 import type { Def, Room } from './content';
-import { assessDrop, canChangeWalkLevel, canMove, changeWalkLevel, children, cook, drop, enterRoom, fillingPair, find, invite, itemKind, nearbyAction, newGame, nextDay, phase, readSave, recipeState, recipeSupply, restock, serving, stageSeatX, storageItems, takeKitchenInput, takeStored, tap, transfer, useNearbyAction, walk, walkLevel, writeSave } from './state';
+import { assessDrop, canChangeWalkLevel, canMove, changeWalkLevel, children, cook, drop, enterRoom, fillingPair, find, invite, isOnKitchenToolShelf, itemKind, nearbyAction, newGame, nextDay, phase, readSave, recipeState, recipeSupply, restock, serving, stageSeatX, storageItems, takeKitchenInput, takeStored, tap, transfer, useNearbyAction, walk, walkLevel, writeSave } from './state';
 import type { Effect, Entity, Result } from './state';
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -231,6 +231,7 @@ function position(item: Entity): [number, number] {
 
 function cafeSize(item: Entity): number {
   const width = board.clientWidth * (item.size ?? 8) / 100;
+  if (isOnKitchenToolShelf(item)) return Math.max(34,Math.min(width,board.clientHeight*.23,50));
   const compactDevice = item.room === 'kitchen' && board.clientHeight < 210 &&
     board.clientWidth > board.clientHeight * 2 && ['device','sink'].includes(itemKind(item));
   const cap = item.id === 'counter' ? .86 : canMove(item) ? .34 : compactDevice ? .37 : .54;

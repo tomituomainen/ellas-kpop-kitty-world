@@ -559,9 +559,19 @@ test('Keittiön testipalaute · käsienpesu, siivous ja kissan herkku', async ({
   await cafeOrientation(page,touch);
   await room(page,'kitchen');
   const wash = item(page,'sink').getByText('Pese kädet',{exact:true});
+  const toolPlaces = [['mop',94.5],['cloth',85]] as const;
+  for (const [id,x] of toolPlaces) {
+    expect(await savedItem(page,id)).toMatchObject({x,y:19.5});
+    await expect(item(page,id)).toBeVisible();
+  }
+  await expect(item(page,'wrapper')).toHaveClass(/art-paper-ball/);
+  const paper = await savedItem(page,'wrapper');
+  await useMark(page,'wrapper','bin',touch);
+  await expect(item(page,'wrapper')).toHaveCount(0);
   await (touch ? wash.tap() : wash.click());
   await expect(message(page)).toHaveText('Ellan kädet ovat puhtaat!');
   expect(await savedItem(page,'ella')).toMatchObject({pose:'wash'});
+  expect(await savedItem(page,'wrapper')).toEqual(paper);
 
   await (touch ? item(page,'mop').tap() : tap(page,'mop'));
   await expect(marker(page,'fridge')).toHaveCount(0);
@@ -573,10 +583,17 @@ test('Keittiön testipalaute · käsienpesu, siivous ja kissan herkku', async ({
   await page.reload();
   await expect(item(page,'kitchen-crumbs')).toHaveCount(0);
   await expect(item(page,'kitchen-spill')).toHaveCount(0);
+  for (const [id,x] of toolPlaces) {
+    expect(await savedItem(page,id)).toMatchObject({x,y:19.5});
+    await expect(item(page,id)).toBeVisible();
+  }
   await useMark(page,'glass','sink',touch);
   await expect(item(page,'kitchen-spill')).toBeVisible();
   await (touch ? wash.tap() : wash.click());
   await expect(message(page)).toHaveText('Ellan kädet ovat puhtaat!');
+  await expect(item(page,'wrapper')).toHaveCount(1);
+  expect(await savedItem(page,'wrapper')).toEqual(paper);
+  await screenshot(page,info.outputPath('siivousvalineet-ja-paperimytty.png'));
 
   await useMark(page,'dough','oven',touch);
   await useMark(page,'kitchen-plate','oven',touch);

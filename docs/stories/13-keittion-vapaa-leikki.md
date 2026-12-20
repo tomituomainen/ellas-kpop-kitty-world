@@ -6,6 +6,8 @@
 
 Kun laite on valmis, valmistuksen voi käynnistää suoraan laitteesta tai sen toimintotekstistä. Sivupainike on edelleen käytettävissä. Altaalla on **Pese kädet**. Moppi kuivaa vesilätäkön ja siivousliina pyyhkii keksimurut työtasolta. Siivousvälineet eivät käy jääkaappiin. Tähtikeksit voi tarjota myös kissalle. Smoothie ja kaakao tarjoillaan ihmisille.
 
+Moppi ja liina ovat aluksi kaappitasolla altaan yläpuolella. Väline palaa sinne keittiössä siivoamisen jälkeen. Paperiroska on ryppyinen mytty, ja käsienpesu palauttaa roskiin heitetyn mytyn lattialle.
+
 ## Tavoite
 
 Kun pelaaja tulee keittiöön, hän voi napauttaa **Tee herkkuja** ja valita, mitä haluaa tehdä. Jos hän aloittaa leikin suoraan tavarasta, keittiö näyttää, mihin tavara sopii. Pelaaja saa ensimmäisen annoksen valmiiksi ja voi tarjota sen Ellalle tai viedä kahvilaan ilman ulkopuolista ohjetta. Välillä voi järjestellä tavaroita, kaataa vettä tai leikkiä Lumin kanssa. Pelaaja päättää tahdin ja voi vaihtaa tekemistä kesken kaiken.

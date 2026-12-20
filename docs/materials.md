@@ -8,7 +8,7 @@ Kuvallinen ilme kertoo neljästä huoneesta värein ja muodoilla. Kahvila käytt
 | 1 | Ella, ystävät ja yhdeksän kissaa | `src/art.ts`, yhteiset 100 × 100 -pohjat ja asuvärit. Hahmon keskikohta on (50, 58). |
 | 2 | Laitteet, esineet, kalusteet ja juhlakakku | `src/art.ts`, erilliset vektorikerrokset ja yhdeksän kynttilää. |
 | 2 | Kissakahvilan kahvikannu, WC, Ulos-kyltti ja täytetyt astiat | `src/art.ts`, peliä varten piirretyt SVG-kuvat. `src/content.ts` määrittelee kalusteiden kannattelupisteet. |
-| 2 | Keittiön avohylly, jääkaapin sisus, täytetyt astiat ja keksimurut | `src/art.ts`, omat SVG-piirrokset. Työtaso käyttää pöydän kuvaa mintun sävyssä. `src/content.ts` määrittelee hyllyn paikat. |
+| 2 | Keittiön hyllyt, jääkaapin sisus, täytetyt astiat, keksimurut ja paperimytty | `src/art.ts`, omat SVG-piirrokset. Työtaso käyttää pöydän kuvaa mintun sävyssä. `src/content.ts` määrittelee hyllyjen paikat. |
 | 2 | Valot, konfetti ja reaktiot | `src/style.css`, hidas liike ja vähennetyn liikkeen asetus. |
 | 2 | Kuunvalon pop ja äänitehosteet | `src/audio.ts`, paikallinen Web Audio -synteesi. |
 | 3 | Sovelluskuvakkeet | `public/assets/icon.svg`, PNG-versiot 192 ja 512 pikseliä. Uusinta tarvittaessa `python scripts/icons.py` Pillow-asennuksella. |

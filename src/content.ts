@@ -108,7 +108,7 @@ export const catalog = {
   cloth: { name: 'Siivousliina', kind: 'tool', art: 'cloth', color: '#8dd8cb' },
   spill: { name: 'Tahra', kind: 'mess', art: 'spill', color: '#b477a7' },
   crumbs: { name: 'Muruset', kind: 'mess', art: 'spill', color: '#db8e78' },
-  wrapper: { name: 'Paperiroska', kind: 'trash', art: 'cloth', color: '#fff3eb' },
+  wrapper: { name: 'Paperiroska', kind: 'trash', art: 'paper-ball', color: '#fff3eb' },
   chair: { name: 'Tuoli', kind: 'seat', art: 'chair', color: '#c997d5' },
   bench: { name: 'Yleisöpenkki', kind: 'seat', art: 'chair', color: '#ba9efa' },
   petbed: { name: 'Kissanpeti', kind: 'petbed', art: 'petbed', color: '#e9a1ce' },
@@ -147,6 +147,8 @@ export const kitchenFixtures: Spawn[] = [
 ];
 export const kitchenSpill: Spawn = ['kitchen-spill','spill','kitchen',79,70,10];
 export const kitchenCrumbs: Spawn = ['kitchen-crumbs','crumbs','kitchen',51,75,7];
+export const kitchenPaper: Spawn = ['wrapper','wrapper','kitchen',54,87];
+export const kitchenToolShelf = { mop: [94.5,19.5], cloth: [85,19.5] } as const;
 export const spawns: Spawn[] = [
   ['door','door','cafe',10,35,15], cafeExit, ['tree','tree','cafe',26,44,21], ['counter','counter','cafe',70,38,33],
   ['table','table','cafe',51,62,20], ['chair','chair','cafe',39,65,13], ['chair2','chair','cafe',63,65,13],
@@ -156,8 +158,9 @@ export const spawns: Spawn[] = [
   ['fridge','fridge','kitchen',13,39,19], ['oven','oven','kitchen',37,45,21], ['blender','blender','kitchen',56,47,16],
   ['brewer','brewer','kitchen',72,45,16], ['sink','sink','kitchen',88,45,17], ['bin','bin','kitchen',90,75,13],
   ['milk','milk','kitchen',10,70], ['berry','berry','kitchen',23,72], ['dough','dough','kitchen',35,72],
-  ['cocoa','cocoa','kitchen',49,72], ['mop','mop','kitchen',74,81], ['cloth','cloth','kitchen',64,79],
-  ['wrapper','wrapper','kitchen',54,87], ['lumi','lumi','kitchen',19,87,11], ['glass','glass','kitchen',59,64],
+  ['cocoa','cocoa','kitchen',49,72],
+  ['mop','mop','kitchen',...kitchenToolShelf.mop], ['cloth','cloth','kitchen',...kitchenToolShelf.cloth],
+  kitchenPaper, ['lumi','lumi','kitchen',19,87,11], ['glass','glass','kitchen',59,64],
   ...kitchenFixtures,
   kitchenSpill, kitchenCrumbs,
   ['platform','platform','stage',50,44,52], ['rack','rack','stage',87,46,19],

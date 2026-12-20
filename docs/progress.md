@@ -1,5 +1,17 @@
 # Edistyminen
 
+## 20.12.2026 · Keittiön kaappitaso ja paperimytty
+
+Moppi ja siivousliina ovat uuden pelin alussa altaan yläpuolisella kaappitasolla ja palaavat sinne keittiössä siivoamisen jälkeen. Vanhoissa tallenteissa jääkaappiin jääneet tai alkuperäisillä lattiapaikoilla olevat välineet siirtyvät kaappitasolle. Paperiroskalla on oma myttykuva. Jos paperimytty on heitetty roskiin, **Pese kädet** tuo sen takaisin lattialle. [Keittiön säännöt](room-rules/kitchen.md)
+
+`npm.cmd run lint`, `npm.cmd test` (124 testiä) ja `npm.cmd run build` läpäisivät. Androidin vaakanäkymän kolmessa testissä tarkistettiin muun muassa välineiden poimiminen kaappitasolta, takaisinpaluu ja paperimytyn palautuminen. Aseta `$env:KITTY_CAFE_LANDSCAPE='1'` ja aja `npm.cmd run test:e2e -- --project=android-emulaatio --grep 'Keittiön testipalaute|Keittiön vapaa leikki' --output=test-results/story-13-kaappitaso-vaaka`.
+
+`npm.cmd run test:e2e -- --workers=2 --output=test-results/story-13-kaappitaso` tuotti 36 läpäisyä ja kaksi selainprofiilin mukaista ohitusta. Kaappitaso ja paperimytty tarkistettiin kuvista [työpöydällä](../test-results/story-13-kaappitaso-kuvat/tyopoyta.png), [Androidin pystynäkymässä](../test-results/story-13-kaappitaso-kuvat/android-pysty.png) ja [Androidin vaakanäkymässä](../test-results/story-13-kaappitaso-kuvat/android-vaaka.png).
+
+`node scripts/package.mjs` loi päivitetyn [paikallisen ZIP-paketin](../release/ellas-kpop-kitty-world.zip). Sen yhdeksän tiedostoa täsmäävät tuotantokoosteeseen. SHA-256 `de8ebe8ac1309a5fcf60a5bd3bf32300ca1205236ad453ef09aaaa5f2e7836d2`.
+
+Fyysisen Android-laitteen kokeilu on avoin.
+
 ## 20.12.2026 · Keittiön testipalautteen muutokset
 
 Valmistuksen voi käynnistää valmiista laitteesta, toimintotekstistä tai sivuvalikon painikkeesta. Pesualtaalla on **Pese kädet**. Moppi kuivaa vesilätäkön ja siivousliina pyyhkii keksimurut. Vanhaan tallenteeseen jääkaappiin jääneet siivousvälineet palaavat lattialle. Tähtikeksit voi tarjota kissalle samalta lautaselta. [Keittiön säännöt](room-rules/kitchen.md)
