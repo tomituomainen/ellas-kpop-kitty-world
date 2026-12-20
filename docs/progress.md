@@ -1,5 +1,17 @@
 # Edistyminen
 
+## 20.12.2026 · Keikan ohjaimet
+
+Keikkasalissa pääpainike ohjaa Ellan lavalle, aloittaa keikan ja lopettaa sen. Valon voi valita ennen keikkaa. Konfettipainike tulee näkyviin keikan aikana. Palaute näkyy ohjainten yläpuolella. Ystävät ja kissat voi edelleen viedä lavalle vetämällä tai ✓-merkistä. [Story 14](stories/14-keikkasalin-vapaa-leikki.md) · [Keikkasalin säännöt](room-rules/stage.md)
+
+`npm.cmd run lint`, `npm.cmd test` (126 testiä) ja `npm.cmd run build` läpäisivät. `npm.cmd run test:e2e -- --workers=2 --output=test-results/story-14-varmennus` tuotti 38 läpäisyä ja kaksi selainprofiilin mukaista ohitusta. Erillinen vaakakoon testi tarkisti kosketusohjaimet, vähennetyn liikkeen ja tuotantoversion offline-uudelleenlatauksen. Aseta `$env:KITTY_CAFE_LANDSCAPE='1'` ja aja `npm.cmd run test:e2e -- --project=android-emulaatio --grep 'Keikan ohjaimet' --output=test-results/story-14-vaaka`.
+
+Keikka tarkistettiin kuvista [työpöydällä](../test-results/story-14-varmennus/game.e2e.ts-Keikan-ohjaime-5c711--ja-offline-uudelleenlataus-työpöytä/keikka-kaynnissa.png), [Androidin pystynäkymässä](../test-results/story-14-varmennus/game.e2e.ts-Keikan-ohjaime-5c711--ja-offline-uudelleenlataus-android-emulaatio/keikka-kaynnissa.png) ja [Androidin vaakanäkymässä](../test-results/story-14-vaaka/game.e2e.ts-Keikan-ohjaime-5c711--ja-offline-uudelleenlataus-android-emulaatio/keikka-kaynnissa.png). Vaakanäkymässä ohjaimet ja palaute ovat näkyvissä, ja osa lattialla olevien hahmojen nimilapuista jää pelialueen reunan taakse.
+
+`node scripts/package.mjs` loi päivitetyn [paikallisen ZIP-paketin](../release/ellas-kpop-kitty-world.zip). Sen yhdeksän tiedostoa täsmäävät tuotantokoosteeseen. SHA-256 `a401da11e4566338377aefa4e141aa7ac970732bb2aefb23bc8f6e4e998448b9`.
+
+Fyysisen Android-laitteen kokeilu on avoin.
+
 ## 20.12.2026 · Keittiön kaappitaso ja paperimytty
 
 Moppi ja siivousliina ovat uuden pelin alussa altaan yläpuolisella kaappitasolla ja palaavat sinne keittiössä siivoamisen jälkeen. Vanhoissa tallenteissa jääkaappiin jääneet tai alkuperäisillä lattiapaikoilla olevat välineet siirtyvät kaappitasolle. Paperiroskalla on oma myttykuva. Jos paperimytty on heitetty roskiin, **Pese kädet** tuo sen takaisin lattialle. [Keittiön säännöt](room-rules/kitchen.md)

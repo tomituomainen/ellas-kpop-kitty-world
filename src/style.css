@@ -82,8 +82,22 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 .scenery, .room-art, .tint, .effects, #sprites { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .tint { z-index: 105; opacity: 0; transition: opacity .55s; background: linear-gradient(150deg,#423189a0,#a454b24a); mix-blend-mode: multiply; }
 .night .tint { opacity: .43; }
-.concert .tint { opacity: .85; background: conic-gradient(from 7deg at 14% 0%,transparent 100deg,#ff79d191 100deg 134deg,transparent 134deg),conic-gradient(from 0deg at 86% 0%,transparent 203deg,#ffb6f1a0 203deg 236deg,transparent 236deg), #704bb064; mix-blend-mode: normal; }
-.concert.blue .tint { background: conic-gradient(from 7deg at 14% 0%,transparent 100deg,#8feaffaa 100deg 134deg,transparent 134deg),conic-gradient(from 0deg at 86% 0%,transparent 203deg,#73a9ffaa 203deg 236deg,transparent 236deg), #23468b7a; }
+.stage-board .tint {
+  --beam-left: #ff79d191; --beam-right: #ffb6f1a0; --wash: #704bb064;
+  opacity: .36; mix-blend-mode: normal;
+  transition: opacity .55s, background .15s;
+  background: conic-gradient(from 7deg at 14% 0%,transparent 100deg,var(--beam-left) 100deg 134deg,transparent 134deg),
+    conic-gradient(from 0deg at 86% 0%,transparent 203deg,var(--beam-right) 203deg 236deg,transparent 236deg), var(--wash);
+}
+.stage-board.blue .tint { --beam-left: #8feaffaa; --beam-right: #73a9ffaa; --wash: #23468b7a; }
+.stage-board.night .tint { opacity: .5; }
+.stage-board.concert .tint { opacity: .85; }
+.stage-controls { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+.stage-controls[hidden] { display: none; }
+.stage-controls .control { padding: 6px 9px; gap: 5px; font-size: .85rem; }
+.stage-controls .control svg { width: 18px; height: 18px; }
+.stage-controls .control.pink { background: #fee7f4; }
+.stage-controls .control.blue { background: #e0f3ff; }
 .effects { z-index: 400; opacity: 0; transition: opacity .3s; }
 .sparkling { opacity: 1; background: radial-gradient(circle at 22% 30%,#ffe6c1 0 3px,transparent 4px),radial-gradient(circle at 74% 27%,#fdf2be 0 4px,transparent 5px),radial-gradient(circle at 49% 18%,#ffb9eb 0 4px,transparent 5px),radial-gradient(circle at 55% 41%,#ffe6a4 0 3px,transparent 4px),radial-gradient(circle at 34% 50%,#ffc9ee 0 3px,transparent 4px),radial-gradient(circle at 81% 45%,#adfce7 0 4px,transparent 5px); animation: sparkle 2.8s ease-in-out infinite alternate; }
 .sprite {
@@ -313,6 +327,8 @@ dialog select { min-height: 44px; max-width: 100%; margin: 6px 0 11px; border: 1
   .tab-icon { width: 24px; height: 24px; }
   .tab-icon svg { width: 20px; height: 20px; }
   .name { font-size: .66rem; padding: 1px 3px; }
+  .stage-controls .control { flex: 1; justify-content: center; text-align: center; padding-inline: 5px; }
+  .stage-controls .control svg { display: none; }
 }
 @media (min-width: 760px) {
   #room-head:has(#cafe-feedback:not([hidden])) {
@@ -331,6 +347,7 @@ dialog select { min-height: 44px; max-width: 100%; margin: 6px 0 11px; border: 1
   .layout { grid-template-columns: minmax(0,1fr) min(29vw,220px); gap: 6px; }
   .room-card { padding: 5px; }
   .board { height: max(132px,calc(100dvh - 240px)); aspect-ratio: auto; }
+  .stage-board { height: max(132px,calc(100dvh - 268px)); }
   .sprite { max-width: 22dvh; }
   .sprite-stage, .art-counter { max-width: 58dvh; }
   .kitchen-board .art-pantry { height: 39px; margin-top: -6px; }

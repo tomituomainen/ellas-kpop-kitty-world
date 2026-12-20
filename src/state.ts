@@ -549,7 +549,9 @@ function planDrop(game: Game, id: string, x: number, y: number, targetId?: strin
   if (seat) {
     const tree = cafe && target.id === 'tree';
     const seatSlot = tree ? slotFor(game, 'tree', item, 'seat', slots) : undefined;
-    if (tree ? seatSlot === undefined : children(game, target.id, 'seat').filter(child => child !== item).length >= (dest === 'stage' ? 5 : 1)) return reject('Paikka on jo varattu.');
+    if (tree ? seatSlot === undefined : children(game, target.id, 'seat').filter(child => child !== item).length >= (dest === 'stage' ? 5 : 1)) {
+      return reject(dest === 'stage' ? 'Lava on täynnä. Siirrä ensin yksi hahmo pois lavalta.' : 'Paikka on jo varattu.');
+    }
     const sleeping = dest === 'bed' || dest === 'petbed';
     const hint = sleeping ? 'Nukkumaan' : dest === 'stage' ? 'Esiintymään' : dest === 'tree' ? 'Kiipeämään' : 'Istumaan';
     return allow(hint + ' · ' + name, () => {
@@ -564,7 +566,7 @@ function planDrop(game: Game, id: string, x: number, y: number, targetId?: strin
         game.slept = true;
         return okay('Hyvää yötä, Ella! Aamun voi aloittaa kellosta.', item.id);
       }
-      return okay(dest === 'stage' ? name + ' on valmiina esitykseen!' : name + ' sai oman paikan.', item.id);
+      return okay(dest === 'stage' ? definition(item.def).name + ' on valmiina esitykseen!' : name + ' sai oman paikan.', item.id);
     }, seatSlot);
   }
   if (dest === 'storage' && !characters.has(source)) {
@@ -706,6 +708,27 @@ export function tap(game: Game, item: Entity): Result {
   }
   if (item.pose === 'sleep') return no('Psst… täällä nukutaan.');
   return no(definition(item.def).name);
+}
+
+export const hasPerformer = (game: Game) =>
+  children(game,'platform','seat').some(item => item.room === 'stage' && itemKind(item) === 'person');
+
+export function toggleConcert(game: Game): Result {
+  if (!game.concert && !hasPerformer(game)) return no('Siirrä Ella tai ystävä lavalle.');
+  game.concert = !game.concert;
+  if (!game.concert) game.effect = false;
+  return okay(game.concert ? 'Kuunvalon pop alkaa!' : 'Kiitos keikasta!');
+}
+
+export function toggleStageLights(game: Game): Result {
+  game.lights = game.lights === 'pink' ? 'blue' : 'pink';
+  return okay(game.lights === 'blue' ? 'Siniset lavavalot!' : 'Pinkit lavavalot!');
+}
+
+export function toggleConfetti(game: Game): Result {
+  if (!game.concert) return no('Konfettia voi käyttää keikan aikana.');
+  game.effect = !game.effect;
+  return okay(game.effect ? 'Konfettia!' : 'Konfetti sammui.');
 }
 
 export function nextDay(game: Game): Result {

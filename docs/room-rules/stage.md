@@ -1,8 +1,10 @@
 # Keikkasali
 
-Pue lava-asu ihmiselle ja tarjoile vettä yleisölle [yhteisillä säännöillä](README.md). Mikrofoni on lelu ja kelpaa kissalle tai kannettavaksi. Keikan aloittamiseen tarvitaan lavalla vähintään yksi ihminen. Valoja voi vaihtaa huoneen ohjaimista ja konfettia käyttää keikan aikana.
+Pue lava-asu ihmiselle ja tarjoile vettä yleisölle [yhteisillä säännöillä](README.md). Mikrofoni on lelu ja kelpaa kissalle tai kannettavaksi.
 
-Siirry Ellalla ylös lavan kohdalta ja valitse **Esiintymään**. Lavan reunat rajaavat kävelyä ylätasolla. Esiintyjäpaikka vapautuu, kun Ella lähtee kävelemään. Keikan ohjaimet ovat huoneen toimintopaneelissa.
+Valitse pelialueen yläpuolelta **Ella lavalle**, siirrä ystävä lavalle tai kävele Ellalla ylös lavan kohdalta ja valitse **Esiintymään**. Lavan reunat rajaavat kävelyä ylätasolla. Esiintyjäpaikka vapautuu, kun Ella lähtee kävelemään.
+
+Pääpainike muuttuu muotoon **Aloita keikka**, kun lavalla on vähintään yksi ihminen. Valopainike vaihtaa pinkin ja sinisen välillä myös ennen keikkaa. Keikan aikana voi kytkeä konfetin päälle ja pois. **Lopeta keikka** pysäyttää musiikin, tanssin ja konfetin. Pelaaja voi vaihtaa esiintyjiä keikan aikana. Tallenne säilyttää esiintyjät, valon, konfetin ja keikan tilan. Palaute näkyy ohjainten yläpuolella.
 
 | Sääntö | Kohde | Siirrettävä | Ehto ja kapasiteetti | Tulos tai hylkäys |
 | --- | --- | --- | --- | --- |
@@ -16,6 +18,7 @@ Siirry Ellalla ylös lavan kohdalta ja valitse **Esiintymään**. Lavan reunat r
 | --- | --- | --- | --- | --- |
 | S1 | - | disco > platform | kyllä | {"disco":{"parent":"platform","link":"seat","pose":"sit"}} |
 | S1 | - | sumi > platform | kyllä | {"sumi":{"parent":"platform","link":"seat","pose":"sit"}} |
+| S1 | @ella | ella > platform | kyllä | {"ella":{"parent":"platform","link":"seat","pose":"sit"}} |
 | S1 | @luna; @mochi; @noki; disco > platform; sumi > platform; tahti > platform; luna > platform; mochi > platform | noki > platform | ei | - |
 | S1 | - | water > platform | ei | - |
 | S2 | - | sumi > bench | kyllä | {"sumi":{"parent":"bench","pose":"sit"}} |

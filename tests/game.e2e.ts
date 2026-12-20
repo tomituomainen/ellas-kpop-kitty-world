@@ -606,6 +606,48 @@ test('Keittiön testipalaute · käsienpesu, siivous ja kissan herkku', async ({
   await screenshot(page,info.outputPath('lumin-tahtikeksi.png'));
 });
 
+test('Keikan ohjaimet · Ella lavalle, valot ja offline-uudelleenlataus', async ({page},info) => {
+  const touch = info.project.name === 'android-emulaatio';
+  await cafeOrientation(page,touch);
+  if (process.env.KITTY_CAFE_LANDSCAPE === '1') await page.emulateMedia({reducedMotion:'reduce'});
+  const press = async (action: string) => {
+    const button = control(page,action);
+    if (touch) await button.tap();
+    else await button.press('Enter');
+  };
+  await ready(page);
+  await room(page,'stage');
+  await expect(page.getByRole('group',{name:'Keikan ohjaimet'})).toBeInViewport();
+  await expect(control(page,'effect')).toHaveCount(0);
+  await screenshot(page,info.outputPath('keikan-valmistelu.png'));
+  const tint = page.locator('#board .tint');
+  const pink = await tint.evaluate(el => getComputedStyle(el).backgroundImage);
+  await press('lights');
+  await expect(message(page)).toHaveText('Siniset lavavalot!');
+  expect(await tint.evaluate(el => getComputedStyle(el).backgroundImage)).not.toBe(pink);
+  await press('stage-ella');
+  await expect(message(page)).toHaveText('Ella on valmiina esitykseen!');
+  expect(await savedItem(page,'ella')).toMatchObject({parent:'platform',link:'seat'});
+  await expect(control(page,'concert')).toHaveAccessibleName('Aloita keikka');
+  if (!touch) await expect(control(page,'concert')).toBeFocused();
+  await press('concert');
+  await press('effect');
+  await expect(page.locator('#effects')).toHaveClass(/sparkling/);
+  await expect(message(page)).toBeInViewport();
+  await screenshot(page,info.outputPath('keikka-kaynnissa.png'));
+
+  await page.context().setOffline(true);
+  await page.reload();
+  await expect(page.locator('#board')).toHaveClass(/concert/);
+  await expect(control(page,'lights')).toHaveAccessibleName('Siniset valot');
+  await expect(control(page,'effect')).toHaveAccessibleName('Konfetti pois');
+  await press('concert');
+  await expect(page.locator('#board')).not.toHaveClass(/concert/);
+  await expect(control(page,'effect')).toHaveCount(0);
+  await press('concert');
+  await expect(control(page,'effect')).toHaveAccessibleName('Konfetti');
+});
+
 test('Keikka ja kuultavan musiikin elinkaari', async ({page},info) => {
   await page.addInitScript(() => {
     const original = OscillatorNode.prototype.start;

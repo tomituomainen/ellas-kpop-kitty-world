@@ -12,6 +12,10 @@ P0 etenee siivuittain. Jokaisessa vaiheessa pelitila pysyy riippumattomana käyt
 
 [Story 13 · Ohjattu kokkailu ja vapaa leikki keittiössä](stories/13-keittion-vapaa-leikki.md) kattaa ohjatut reseptit, astiat ja tarjoilun sekä työtason, hyllyn, jääkaapin, veden ja kissaleikin. [Keittiön säännöt](room-rules/kitchen.md) kuvaavat käytössä olevat yhdistelmät.
 
+## Keikkasalin jatkotyö
+
+[Story 14 · Järjestä oma keikka](stories/14-keikkasalin-vapaa-leikki.md) alkaa lavan vierestä ohjattavasta keikasta. Seuraavat vaiheet käsittelevät salin sijoittelua, asuja, yleisön tarjoilua ja mikrofonileikkiä.
+
 ## Sijoittelun jatkotyö
 
 1. [Yhteinen sijoitteluarviointi ja kohdevihjeet](stories/06-sijoittelun-pohja.md).

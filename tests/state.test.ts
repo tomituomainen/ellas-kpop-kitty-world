@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { art, birthdayCake, character, roomArt } from '../src/art.js';
 import { catalog, definition, floorWalk, recipes, rooms, spawns, walkRooms } from '../src/content.js';
-import { assessDrop, BACKUP, SAVE, changeWalkLevel, children, cook, decode, drop, enterRoom, find, invite, nearbyAction, newGame, nextDay, phase, readSave, recipeSupply, restock, storageItems, takeStored, tap, transfer, useNearbyAction, walk, walkLevel, writeSave } from '../src/state.js';
+import { assessDrop, BACKUP, SAVE, changeWalkLevel, children, cook, decode, drop, enterRoom, find, invite, nearbyAction, newGame, nextDay, phase, readSave, recipeSupply, restock, storageItems, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useNearbyAction, walk, walkLevel, writeSave } from '../src/state.js';
 import type { Game } from '../src/state.js';
 import { testRoomRules } from './room-rules.js';
 
@@ -355,6 +355,33 @@ test('Lavalle kävely ei varaa esiintyjäpaikkaa eikä ohita kapasiteettia', () 
   assert.ok(walk(game,2));
   assert.equal(at(game,'ella').parent,undefined);
   assert.equal(walkLevel(at(game,'ella')),'back');
+});
+
+test('Keikka tarvitsee ihmisesiintyjän ja tallentaa valon sekä konfetin', () => {
+  const game = newGame();
+  enterRoom(game,'stage');
+  for (const id of ['disco','tahti','luna','mango','noki']) {
+    if (at(game,id).room !== game.room) transfer(game,id,'stage');
+    assert.ok(drag(game,id,'platform').changed);
+  }
+  const before = structuredClone(game);
+  assert.equal(toggleConcert(game).changed,false);
+  assert.equal(toggleConfetti(game).changed,false);
+  assert.match(drag(game,'ella','platform').text,/Lava on täynnä/);
+  assert.deepEqual(game,before);
+
+  assert.ok(drop(game,'disco',50,78).changed);
+  assert.ok(drag(game,'ella','platform').changed);
+  assert.ok(toggleStageLights(game).changed);
+  assert.ok(toggleConcert(game).changed);
+  assert.ok(toggleConfetti(game).changed);
+  const saved = decode(JSON.stringify(game))!;
+  assert.deepEqual([saved.concert,saved.lights,saved.effect],[true,'blue',true]);
+  assert.equal(at(saved,'ella').parent,'platform');
+  assert.ok(toggleConcert(saved).changed);
+  assert.deepEqual([saved.concert,saved.lights,saved.effect],[false,'blue',false]);
+  assert.ok(toggleConcert(saved).changed);
+  assert.equal(saved.effect,false);
 });
 
 test('Tallenne palauttaa kävelytason ja sovittaa vanhan sijainnin kävelyalueelle', () => {

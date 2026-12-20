@@ -3,7 +3,7 @@ import { art, birthdayCake, character, roomArt } from './art';
 import { Sounds } from './audio';
 import { cafeSlots, definition, kitchenCrumbs, kitchenShelfSlots, kitchenSpill, phases, recipes, rooms, walkRooms } from './content';
 import type { Def, Room } from './content';
-import { assessDrop, canChangeWalkLevel, canMove, changeWalkLevel, children, cook, drop, enterRoom, fillingPair, find, invite, isOnKitchenToolShelf, itemKind, nearbyAction, newGame, nextDay, phase, readSave, recipeState, recipeSupply, restock, serving, stageSeatX, storageItems, takeKitchenInput, takeStored, tap, transfer, useNearbyAction, walk, walkLevel, writeSave } from './state';
+import { assessDrop, canChangeWalkLevel, canMove, changeWalkLevel, children, cook, drop, enterRoom, fillingPair, find, hasPerformer, invite, isOnKitchenToolShelf, itemKind, nearbyAction, newGame, nextDay, phase, readSave, recipeState, recipeSupply, restock, serving, stageSeatX, storageItems, takeKitchenInput, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useNearbyAction, walk, walkLevel, writeSave } from './state';
 import type { Effect, Entity, Result } from './state';
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -23,11 +23,15 @@ let renderedRoom: Room | undefined;
 let recipeDevice = '';
 let fridgeOpen = false;
 const floorRoom = () => game.room === 'cafe' || game.room === 'kitchen';
+const roomStatus = () => floorRoom() || game.room === 'stage';
 const sound = new Sounds();
 const kitchenWelcome = 'Valitse Tee herkkuja tai napauta aines tai laite.';
+const stageWelcome = () => game.concert ? 'Keikka on käynnissä!' : hasPerformer(game)
+  ? 'Lava on valmis!' : 'Vie Ella tai ystävä lavalle.';
 const initialMessage = loaded.notice || (game.room === 'cafe'
   ? 'Herkut hyllyltä. Täydennä vitriini, kun tarvitset astioita.'
-  : game.room === 'kitchen' ? kitchenWelcome : 'Kävele Ellalla nuolilla tai silitä kissaa napauttamalla.');
+  : game.room === 'kitchen' ? kitchenWelcome : game.room === 'stage' ? stageWelcome()
+    : 'Kävele Ellalla nuolilla tai silitä kissaa napauttamalla.');
 const shell = (markup: string) => {
   const box = document.createElement('template');
   box.innerHTML = markup;
@@ -40,7 +44,7 @@ function control(label: string, action: string, icon?: string, extra = '') {
 app.replaceChildren(shell(
   '<header class="topbar"><div class="brand"><div class="brand-icon">'+art('paw','#ecb7e9')+'</div><h1>Ella&#39;s K-Pop<br class="brand-break"> Kitty World</h1></div><div class="top-actions" id="top-actions"></div></header>'+
   '<nav class="rooms" aria-label="Huoneet" id="rooms"></nav>'+
-  '<section class="layout"><div class="room-card"><header id="room-head"><div class="room-head" id="room-summary"></div><div id="cafe-feedback"></div></header><div class="board" id="board" aria-label="Leikkihuone" role="group" tabindex="-1" aria-keyshortcuts="Enter Space"><div class="scenery" id="scenery"></div><div class="tint"></div><div id="sprites"></div><div class="effects" id="effects"></div><div id="placements"></div><div id="drop-preview" aria-hidden="true" hidden></div><div id="room-feedback" aria-hidden="true" hidden></div></div>'+
+  '<section class="layout"><div class="room-card"><header id="room-head"><div class="room-head" id="room-summary"></div><div id="cafe-feedback"></div></header><div class="stage-controls" id="stage-controls" role="group" aria-label="Keikan ohjaimet" hidden></div><div class="board" id="board" aria-label="Leikkihuone" role="group" tabindex="-1" aria-keyshortcuts="Enter Space"><div class="scenery" id="scenery"></div><div class="tint"></div><div id="sprites"></div><div class="effects" id="effects"></div><div id="placements"></div><div id="drop-preview" aria-hidden="true" hidden></div><div id="room-feedback" aria-hidden="true" hidden></div></div>'+
   '<div class="walk-controls" id="walk-controls" role="group" aria-label="Ohjaa Ellaa"><span>Ohjaa Ellaa</span><button type="button" data-walk="ArrowLeft" aria-label="Kävele vasemmalle">←</button><button type="button" data-walk="ArrowUp" aria-label="Siirry taaemmas">↑</button><button type="button" data-walk="ArrowDown" aria-label="Palaa etualalle">↓</button><button type="button" data-walk="ArrowRight" aria-label="Kävele oikealle">→</button></div>'+
   '<div class="message"><span class="message-icon">'+art('star','#ffdd8e')+'</span><span id="feedback" aria-live="polite"></span></div></div>'+
   '<aside class="tools" aria-label="Huoneen toiminnot"><div class="tools-inner" id="tools"></div></aside></section>'+
@@ -49,6 +53,7 @@ const top = document.querySelector<HTMLElement>('#top-actions')!;
 const nav = document.querySelector<HTMLElement>('#rooms')!;
 const head = document.querySelector<HTMLElement>('#room-summary')!;
 const board = document.querySelector<HTMLElement>('#board')!;
+const stageControls = document.querySelector<HTMLElement>('#stage-controls')!;
 const scenery = document.querySelector<HTMLElement>('#scenery')!;
 const sprites = document.querySelector<HTMLElement>('#sprites')!;
 const effects = document.querySelector<HTMLElement>('#effects')!;
@@ -88,15 +93,15 @@ function draw(after?: Result) {
   nav.replaceChildren(shell(rooms.map(entry =>
     '<button type="button" class="room-tab '+(room.id === entry.id ? 'current' : '')+'" data-action="room:'+entry.id+'" '+(room.id === entry.id ? 'aria-current="true"' : '')+'>'+
     '<span class="tab-icon tab-'+entry.id+'">'+art(entry.icon)+'</span><span>'+entry.name+'</span></button>').join('')));
-  head.replaceChildren(shell('<div><h2>'+room.title+'</h2>'+(!floorRoom() ? '<p>'+room.detail+'</p>' : '')+'</div>'+
+  head.replaceChildren(shell('<div><h2>'+room.title+'</h2>'+(!roomStatus() ? '<p>'+room.detail+'</p>' : '')+'</div>'+
     '<div class="room-chip">'+art(room.icon)+'<span>'+(game.room === 'cafe' ? game.cafeOpen ? 'Auki' : 'Suljettu' : phases[game.phase][1])+'</span></div>'));
   if (renderedRoom !== game.room) {
     recipeDevice = '';
     fridgeOpen = false;
-    const status = floorRoom() ? cafeFeedback : footerFeedback;
+    const status = roomStatus() ? cafeFeedback : footerFeedback;
     status.append(feedback);
-    cafeFeedback.hidden = !floorRoom();
-    footerFeedback.hidden = floorRoom();
+    cafeFeedback.hidden = !roomStatus();
+    footerFeedback.hidden = roomStatus();
     roomFeedback.hidden = true;
     scenery.replaceChildren(shell(roomArt(game.room)));
     renderedRoom = game.room;
@@ -104,10 +109,12 @@ function draw(after?: Result) {
   board.classList.toggle('night', night);
   board.classList.toggle('cafe-board', floorRoom());
   board.classList.toggle('kitchen-board', game.room === 'kitchen');
+  board.classList.toggle('stage-board', game.room === 'stage');
   board.classList.toggle('fridge-open', fridgeOpen);
   board.classList.toggle('concert', activeConcert);
   board.classList.toggle('blue', game.lights === 'blue');
   effects.classList.toggle('sparkling', activeConcert && game.effect);
+  drawStageControls();
 
   sprites.replaceChildren(...game.entities.filter(item =>
     item.room === game.room && (item.link !== 'store' || (fridgeOpen && item.parent === 'fridge'))).map(sprite));
@@ -125,9 +132,7 @@ function draw(after?: Result) {
       control('Kutsu vieras','guest','heart')+control('Täydennä vitriini','restock','cake'),
     kitchen: control('Tee herkkuja','recipes','cookie','primary')+
       control('Täydennä tarvikkeet','restock','berry')+control('Hae takaisin','recover','fridge'),
-    stage: control(game.concert ? 'Lopeta keikka' : 'Aloita keikka','concert','mic','primary')+
-      control('Kutsu Nova','artist','star')+control('Kutsu fani','fan','heart')+
-      control('Vaihda valoja','lights','sun')+control(game.effect ? 'Konfetti pois' : 'Konfetti','effect','gift')+
+    stage: control('Kutsu Nova','artist','star')+control('Kutsu fani','fan','heart')+
       control('Täydennä vedet','restock','glass'),
     home: control('Kutsu ystävä','guest','heart','primary')+
       control('Aloita aamu','morning','sun')+control('Hae takaisin','recover','fridge'),
@@ -148,6 +153,26 @@ function draw(after?: Result) {
     inform([after?.text, hint].filter(Boolean).join(' '));
   }
   sound.update(game.concert && !quiet, game.muted, game.volume);
+}
+
+let stageControlsMarkup = '';
+function drawStageControls() {
+  stageControls.hidden = game.room !== 'stage';
+  if (stageControls.hidden) return;
+  const primary = game.concert ? control('Lopeta keikka','concert','mic','primary')
+    : hasPerformer(game) ? control('Aloita keikka','concert','mic','primary') : control('Ella lavalle','stage-ella','star','primary');
+  const markup = primary + control(game.lights === 'blue' ? 'Siniset valot' : 'Pinkit valot','lights','sun',game.lights) +
+    (game.concert ? control(game.effect ? 'Konfetti pois' : 'Konfetti','effect','gift') : '');
+  if (markup === stageControlsMarkup) return;
+  const focused = document.activeElement;
+  const focusedAction = focused instanceof HTMLButtonElement && stageControls.contains(focused) ? focused.dataset.action : undefined;
+  stageControls.replaceChildren(shell(markup));
+  stageControlsMarkup = markup;
+  if (focusedAction) {
+    const next = stageControls.querySelector<HTMLButtonElement>('[data-action="'+focusedAction+'"]')
+      ?? stageControls.querySelector<HTMLButtonElement>('.primary');
+    next?.focus({preventScroll:true});
+  }
 }
 
 function recipePanel() {
@@ -651,7 +676,7 @@ function applyPlacement(source: string, point: [number, number], target?: string
     recipeDevice = target;
     fridgeOpen = false;
   }
-  if (floorRoom() && !result.changed) {
+  if (roomStatus() && !result.changed) {
     result.effect = 'return';
     result.reaction = source;
   }
@@ -814,7 +839,7 @@ function updateWalk(move: () => boolean, animateLevel = false) {
   if (room !== game.room) {
     selected = '';
     reaction = '';
-    draw({ text: rooms.find(entry => entry.id === game.room)!.name+'.', changed: true });
+    draw({ text: game.room === 'stage' ? stageWelcome() : rooms.find(entry => entry.id === game.room)!.name+'.', changed: true });
     persist();
   } else if (attached || pose !== ella().pose) {
     draw();
@@ -970,7 +995,7 @@ function action(key: string) {
       if (!rooms.some(room => room.id === value)) return;
       stopWalking();
       enterRoom(game, value as Room);
-      apply({text:value === 'kitchen' ? kitchenWelcome : rooms.find(room => room.id === value)!.detail+'.',changed:true});
+      apply({text:value === 'kitchen' ? kitchenWelcome : value === 'stage' ? stageWelcome() : rooms.find(room => room.id === value)!.detail+'.',changed:true});
       break;
     }
     case 'move':
@@ -1064,25 +1089,13 @@ function action(key: string) {
     case 'recipe-serve':
       applyPlacement(value,[0,0],'ella');
       break;
-    case 'concert': {
-      if (!game.concert && !children(game,'platform','seat').some(item => itemKind(item) === 'person')) {
-        apply({text:'Valitse Ellalle Esiintymään lavalla tai siirrä ystävä lavalle ennen keikkaa.',changed:false});
-        break;
-      }
-      game.concert = !game.concert;
-      if (!game.concert) game.effect = false;
-      apply({text:game.concert ? 'Kuunvalon pop alkaa!' : 'Kiitos keikasta! Musiikki ja efektit päättyivät.',changed:true});
+    case 'stage-ella':
+      stopWalking();
+      applyPlacement('ella',[0,0],'platform');
       break;
-    }
-    case 'lights':
-      game.lights = game.lights === 'pink' ? 'blue' : 'pink';
-      apply({text:game.lights === 'blue' ? 'Taivaansiniset lavavalot.' : 'Pinkit lavavalot.',changed:true});
-      break;
-    case 'effect':
-      if (!game.concert) { apply({text:'Aloita keikka, niin voit käynnistää konfetin.',changed:false}); break; }
-      game.effect = !game.effect;
-      apply({text:game.effect ? 'Konfetti tanssii!' : 'Konfetti sammui.',changed:true});
-      break;
+    case 'concert': apply(toggleConcert(game)); break;
+    case 'lights': apply(toggleStageLights(game)); break;
+    case 'effect': apply(toggleConfetti(game)); break;
     case 'clock':
       openDialog('Päivä '+game.day,'<div class="dialog-actions">'+phases.map(([time,label],index) =>
         control(time+' · '+label,'phase:'+index,index>=3?'moon':'sun',index===game.phase?'primary':'')).join('')+'</div>'+
