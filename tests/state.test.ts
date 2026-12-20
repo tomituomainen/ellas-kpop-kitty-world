@@ -384,6 +384,26 @@ test('Keikka tarvitsee ihmisesiintyjän ja tallentaa valon sekä konfetin', () =
   assert.equal(saved.effect,false);
 });
 
+test('Vanha tallenne saa keikkasalin varusteet ja hattu seuraa Ellaa huoneesta toiseen', () => {
+  const legacy = newGame();
+  legacy.entities = legacy.entities.filter(item => !['stage-switch','stage-exit','starhat','bowhat'].includes(item.id));
+  const game = decode(JSON.stringify(legacy))!;
+  enterRoom(game,'stage');
+  assert.equal(at(game,'stage-switch').def,'stageSwitch');
+  assert.equal(at(game,'stage-exit').def,'stageExit');
+  assert.ok(drag(game,'starhat','ella').changed);
+  assert.ok(drag(game,'glitter','ella').changed);
+  assert.ok(drag(game,'bowhat','ella').changed);
+  assert.equal(at(game,'ella').outfit,'glitter');
+  assert.equal(at(game,'starhat').parent,undefined);
+  enterRoom(game,'home');
+  const saved = decode(JSON.stringify(game))!;
+  assert.equal(at(saved,'bowhat').parent,'ella');
+  assert.equal(at(saved,'bowhat').link,'wear');
+  assert.equal(at(saved,'bowhat').room,'home');
+  assert.equal(saved.entities.filter(item => item.def === 'bowhat').length,1);
+});
+
 test('Tallenne palauttaa kävelytason ja sovittaa vanhan sijainnin kävelyalueelle', () => {
   const game = newGame();
   const ella = at(game,'ella');

@@ -62,7 +62,9 @@
       "likainen",
       "täysi muki ja ruokakuppi",
       "kakkulautanen",
-      "WC ja uloskäynti"
+      "WC ja uloskäynti",
+      "keikkasalin poistumisovi ja valokatkaisin",
+      "tähtihattu ja rusettihattu"
     ],
     "style": "kalusteet ja esineet",
     "prompt": "Pastelliväriset nukkekodin elintarvikkeet, astiat ja kalusteet, pehmeät violetit ääriviivat.",
@@ -104,13 +106,15 @@
       0
     ],
     "states": [
-      "konfetti",
+      "koko pelialueen konfettisade",
+      "lavan savu ja lieskat",
+      "tanssi ja pomput",
       "pehmeät lavavalot",
       "kahvilan sijoitus ja hylkäys",
       "kaataminen, syöminen, keräleikki, vitriinivierailu ja WC"
     ],
     "style": "juhla",
-    "prompt": "Hitaasti liikkuvaa pastellikonfettia ja pehmeät pinkit tai siniset lavavalot.",
+    "prompt": "Värikäs konfettisade, pehmeät pinkit ja siniset lavavalot, vaalea savupilvi ja satumaiset oranssit lieskat.",
     "source": "Tätä projektia varten tehty omaperäinen materiaali. Ei kolmansien osapuolten aineistoa.",
     "rights": "Tarkoitettu tämän pelin käyttöön.",
     "status": "Julkaisuehdokas, ihmisen katselmointi avoin.",

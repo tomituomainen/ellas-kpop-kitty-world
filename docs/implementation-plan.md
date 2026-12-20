@@ -14,7 +14,7 @@ P0 etenee siivuittain. Jokaisessa vaiheessa pelitila pysyy riippumattomana käyt
 
 ## Keikkasalin jatkotyö
 
-[Story 14 · Järjestä oma keikka](stories/14-keikkasalin-vapaa-leikki.md) alkaa lavan vierestä ohjattavasta keikasta. Seuraavat vaiheet käsittelevät salin sijoittelua, asuja, yleisön tarjoilua ja mikrofonileikkiä.
+[Story 14 · Järjestä oma keikka](stories/14-keikkasalin-vapaa-leikki.md) kattaa sivupaneelin keikkaohjaimet, seinäkatkaisimen, keikkatehosteet, poistumisoven ja Ellan hatut. Seuraavat vaiheet käsittelevät salin sijoittelua, yleisön tarjoilua ja mikrofonileikkiä.
 
 ## Sijoittelun jatkotyö
 

@@ -1,7 +1,7 @@
-import { cafeDisplay, cafeExit, cafeFloor, cafeSlots, cafeWcReturn, catalog, definition, floorWalk, fridgePickup, kitchenCrumbs, kitchenDisplay, kitchenFixtures, kitchenPaper, kitchenSpill, kitchenToolShelf, phases, recipes, rooms, spawns, supplies, walkRooms } from './content.js';
+import { cafeDisplay, cafeExit, cafeFloor, cafeSlots, cafeWcReturn, catalog, definition, floorWalk, fridgePickup, kitchenCrumbs, kitchenDisplay, kitchenFixtures, kitchenPaper, kitchenSpill, kitchenToolShelf, phases, recipes, rooms, spawns, stageProps, supplies, walkRooms } from './content.js';
 import type { Def, Kind, KitchenMeal, Room, Spawn, WalkLevel } from './content.js';
 
-export type Link = 'carry' | 'store' | 'seat' | 'input' | 'output' | 'surface' | 'display' | 'topping';
+export type Link = 'carry' | 'store' | 'seat' | 'input' | 'output' | 'surface' | 'display' | 'topping' | 'wear';
 type Fill = 'coffee' | 'catfood' | 'water' | KitchenMeal;
 const fills: Record<Fill, Def> = { coffee: 'cup', catfood: 'bowl', water: 'glass', smoothie: 'glass', cookies: 'plate', chocolate: 'cup' };
 export type Entity = {
@@ -17,7 +17,7 @@ export type Game = {
 export const SAVE = 'ellankittyworld-v1';
 export const BACKUP = SAVE + '-backup';
 const roomExists = (id: unknown) => rooms.some(room => room.id === id);
-const movable = new Set<Kind>(['person','cat','food','ingredient','catfood','toy','outfit','dish','dirty','tool','trash']);
+const movable = new Set<Kind>(['person','cat','food','ingredient','catfood','toy','outfit','hat','dish','dirty','tool','trash']);
 const characters = new Set<Kind>(['person', 'cat']);
 export const itemKind = (item: Entity) => item.dirty ? 'dirty' : definition(item.def).kind;
 export const serving = (game: Game, item: Entity) => item.fill ??
@@ -35,6 +35,18 @@ export function fillingPair(first: Entity, second: Entity) {
 export const find = (game: Game, id: string) => game.entities.find(item => item.id === id);
 export const children = (game: Game, id: string, link?: Link) =>
   game.entities.filter(item => item.parent === id && (!link || item.link === link));
+export const wornHat = (game: Game) => children(game,'ella','wear')[0];
+
+export function removeHat(game: Game): Result {
+  const hat = wornHat(game);
+  if (!hat) return no('Ellalla ei ole hattua.');
+  const ella = find(game,'ella')!;
+  detach(hat);
+  const rackSpot = ella.room === 'stage' ? stageProps.find(([,def]) => def === hat.def) : undefined;
+  hat.x = rackSpot?.[3] ?? clamp(ella.x - 9,7,93);
+  hat.y = rackSpot?.[4] ?? clamp(ella.y + 5,15,89);
+  return okay('Ella riisui hatun.',ella.id);
+}
 const outfitFor = (id: Def) => id === 'nova' ? 'glitter' : 'casual';
 
 export function newGame(): Game {
@@ -344,10 +356,12 @@ function planDrop(game: Game, id: string, x: number, y: number, targetId?: strin
       return okay('WC-käynti tehty!', target.id, 'wc', item.def);
     });
   }
-  if (cafe && dest === 'exit' && source === 'person' && id !== 'ella') {
+  if (dest === 'exit' && (cafe || game.room === 'stage')) {
+    if (source !== 'person' || id === 'ella') return reject('Ovi on vieraita varten.');
     return allow('Ohjaa ulos', () => {
+      const room = game.room;
       transfer(game, id, 'home');
-      game.room = 'cafe';
+      game.room = room;
       return okay('Heippa, nähdään taas!', target.id, 'wave', item.def);
     });
   }
@@ -442,6 +456,14 @@ function planDrop(game: Game, id: string, x: number, y: number, targetId?: strin
       return kitchen ? okay(name + ' nappasi lelun!', target.id, 'yarn', item.def)
         : cafe && item.def === 'yarn' ? okay('Nappasin kerän!', target.id, 'yarn', 'yarn')
         : okay(name + ' innostui leikkimään!', target.id);
+    });
+  }
+  if (source === 'hat' && dest === 'person') {
+    if (target.id !== 'ella') return reject('Tämä hattu sopii Ellalle.');
+    return allow('Vaihda hattu', () => {
+      if (wornHat(game)) removeHat(game);
+      attach(game,item,target,'wear');
+      return okay('Ellalla on nyt ' + definition(item.def).name.toLowerCase() + '!',target.id);
     });
   }
   if (source === 'outfit' && dest === 'person') {
@@ -775,7 +797,7 @@ export function decode(raw: string | null): Game | undefined {
           (item.outfit !== undefined && (!Object.hasOwn(catalog, item.outfit) || definition(item.outfit).kind !== 'outfit'))) return;
       if (item.id.startsWith('item-') && (!/^item-[1-9][0-9]*$/.test(item.id) || Number(item.id.slice(5)) > game.serial)) return;
       if ((item.parent === undefined) !== (item.link === undefined) || (item.parent !== undefined && (typeof item.parent !== 'string' || !item.parent))) return;
-      if (item.link && !['carry','store','seat','input','output','surface','display','topping'].includes(item.link)) return;
+      if (item.link && !['carry','store','seat','input','output','surface','display','topping','wear'].includes(item.link)) return;
       if (item.fill !== undefined && (item.dirty || !Object.hasOwn(fills,item.fill) || fills[item.fill] !== item.def)) return;
       if (item.slot !== undefined && (!item.parent || !isInt(item.slot))) return;
       ids.set(item.id, item);
@@ -784,6 +806,12 @@ export function decode(raw: string | null): Game | undefined {
       const [id, def, room, x, y, size] = cafeExit;
       ids.set(id, { id, def, room, x, y, size });
       game.entities.push(ids.get(id)!);
+    }
+    for (const [id, def, room, x, y, size] of stageProps) {
+      if (ids.has(id)) continue;
+      const item = { id, def, room, x, y, size };
+      ids.set(id,item);
+      game.entities.push(item);
     }
     const oldKitchen = !ids.has('pantry') && !ids.has('worktop');
     for (const [id, def, room, x, y, size] of kitchenFixtures) {
@@ -802,6 +830,10 @@ export function decode(raw: string | null): Game | undefined {
     const slots = new Set<string>();
     for (const item of ids.values()) {
       if (!item.parent) continue;
+      if (item.link === 'wear') {
+        if (item.parent !== 'ella' || itemKind(item) !== 'hat' || slots.has('ella:hat')) return;
+        slots.add('ella:hat');
+      }
       const seen = new Set([item.id]);
       for (let ancestor = item.parent; ancestor;) {
         const parent = ids.get(ancestor);

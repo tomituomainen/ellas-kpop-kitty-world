@@ -78,6 +78,12 @@ export function art(key: string, c = '#dbb1ec', filled = false) {
       '<text x="50" y="52" text-anchor="middle" fill="#62446f" stroke="none" font-family="system-ui" font-weight="900" font-size="16">WC</text></g>');
     case 'exit': return wrap(rect(8,27,84,47,c,13)+path('M29 40 18 50l11 10')+
       '<text x="58" y="56" text-anchor="middle" fill="#62446f" stroke="none" font-family="system-ui" font-weight="900" font-size="17">ULOS</text>');
+    case 'exit-door': return wrap(rect(14,8,72,86,'#fff4fc',9)+rect(23,16,54,75,c,5)+ellipse(66,63,4,4,'#ffe59c')+
+      rect(28,27,44,20,'#fff9e6',4)+
+      '<text x="50" y="41" text-anchor="middle" fill="#62446f" stroke="none" font-family="system-ui" font-weight="900" font-size="13">ULOS</text>');
+    case 'light-switch': return wrap(rect(21,8,58,84,'#fff4fb',11)+rect(32,23,36,52,c,7)+
+      path('M33 53h34v15a5 5 0 0 1-5 5H38a5 5 0 0 1-5-5Z','#fff2dd')+ellipse(49,37,5,5,'#fff4b4'));
+    case 'starhat': case 'bowhat': return wrap('<g transform="translate(-14 23) scale(1.28)">'+hatShape(key,c)+'</g>');
     case 'paw': return wrap(ellipse(50,62,23,18,c)+ellipse(24,40,9,12,c)+ellipse(42,31,8,12,c)+ellipse(59,31,8,12,c)+ellipse(77,42,8,11,c));
     case 'star': return wrap(badge(1,1,.98,c));
     case 'heart': return wrap(path(heart,c));
@@ -88,7 +94,28 @@ export function art(key: string, c = '#dbb1ec', filled = false) {
   }
 }
 
-export function character(def: Def, outfit?: Def, pose?: string) {
+function hatShape(icon: string, color: string) {
+  const crown = icon === 'starhat' ? path('M30 34 35 5q15-9 30 0l5 29Z',color)
+    : path('M26 33q-1-26 24-26t24 26Z',color);
+  return crown+ellipse(50,34,32,5,color)+
+    (icon === 'starhat' ? badge(41,10,.18,'#fff1a4') : path('M50 24Q34 10 35 24t15 3q15 11 15-3t-15 0Z','#fcea9e'));
+}
+
+export function stageEffectsArt() {
+  const confetti = Array.from({length: 105},(_,i) =>
+    '<i style="--column:'+((i*37)%105 / 104 * 100)+'%;--rest-y:'+((i*61)%99)+'%;--delay:-'+((i*23)%101 / 17)+'s;--fall:'+(2.6+(i%11)*.19)+'s;--hue:'+((i*71)%360)+';--sway:'+(i%2 ? 31 : -34)+'px"></i>').join('');
+  const smoke = '<svg class="stage-smoke" viewBox="0 0 300 110" preserveAspectRatio="none"><defs><radialGradient id="smoke-cloud"><stop stop-color="#fffafd"/><stop offset=".7" stop-color="#e9ddf7" stop-opacity=".85"/><stop offset="1" stop-color="#d5c5ec" stop-opacity="0"/></radialGradient></defs>'+
+    [[44,76,44,29],[90,57,62,43],[150,70,72,37],[216,49,60,44],[263,72,37,29]].map(([x,y,rx,ry]) =>
+      ellipse(x,y,rx,ry,'url(#smoke-cloud)','stroke="none"')).join('')+'</svg>';
+  const flame = path('M7 95Q-6 69 14 48q-1 16 11 19 14-17 1-59 35 17 42 46 8-7 11-27 21 24 15 49-2 14-15 20Z','#ff762d')+
+    path('M27 96q-13-15 4-36 4 15 11 14 16-14 12-36 22 17 21 41-1 10-10 17Z','#ffcf54')+
+    path('M46 96q-5-8 9-21 10 14 3 21Z','#fff2ab');
+  const fire = '<div class="stage-fire">'+[.78,1.08,.87,1.16,.83].map((scale,index) =>
+    '<span style="--flame-size:'+scale+';--flicker:-'+(index*.13)+'s">'+wrap(flame)+'</span>').join('')+'</div>';
+  return '<div class="stage-confetti">'+confetti+'</div>'+smoke+fire;
+}
+
+export function character(def: Def, outfit?: Def, pose?: string, hat?: Def) {
   const d = definition(def);
   const closed = pose === 'sleep';
   if(d.kind === 'cat') {
@@ -123,7 +150,8 @@ export function character(def: Def, outfit?: Def, pose?: string) {
     path('M22 40q-2-19 20-27 20-5 32 10 7 7 4 15-24 3-36-14-4 11-20 16Z',d.color)+eyes+
     ellipse(31,55,5,2.5,'#e88ca9','stroke="none"')+ellipse(69,55,5,2.5,'#e88ca9','stroke="none"')+
     path('M45 56q5 6 10 0')+
-    (def === 'ella' ? badge(61,24,.22,'#f7b6dc',heart) : badge(64,24,.17,'#ffeda1')));
+    (def === 'ella' ? badge(61,24,.22,'#f7b6dc',heart) : badge(64,24,.17,'#ffeda1'))+
+    (hat ? '<g transform="translate(9 -1) scale(.82)">'+hatShape(definition(hat).art,definition(hat).color)+'</g>' : ''));
 }
 
 const archedWindow = '<g transform="translate(347 59)"><path d="M0 153V64a73 73 0 0 1 146 0v89Z" fill="#fff3ef" stroke="#ad80b2" stroke-width="5"/><path d="M12 142V65a61 61 0 0 1 122 0v77Z" fill="#c6e8f7"/><path d="M12 117q29-21 58 0 37-30 64-5v30H12Z" fill="#aedcc6"/><path d="M26 66q8-11 17-2 10-7 14 3H26m62 14q10-13 19-1 11-8 16 3H88" fill="#fff7ed"/><path d="M73 9v134M13 90h120" stroke="#fff4ee" stroke-width="5"/><rect x="-7" y="146" width="160" height="10" rx="5" fill="#f3c5da"/></g>';

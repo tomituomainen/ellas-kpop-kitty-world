@@ -617,12 +617,15 @@ test('Keikan ohjaimet · Ella lavalle, valot ja offline-uudelleenlataus', async 
   };
   await ready(page);
   await room(page,'stage');
-  await expect(page.getByRole('group',{name:'Keikan ohjaimet'})).toBeInViewport();
+  await expect(page.locator('#tools').getByRole('button',{name:'Aloita keikka'})).toBeVisible();
+  await expect(page.locator('#board').getByRole('button',{name:'Valokatkaisin'})).toBeInViewport();
+  await expect(control(page,'fan')).toHaveCount(0);
   await expect(control(page,'effect')).toHaveCount(0);
   await screenshot(page,info.outputPath('keikan-valmistelu.png'));
   const tint = page.locator('#board .tint');
   const pink = await tint.evaluate(el => getComputedStyle(el).backgroundImage);
-  await press('lights');
+  if (touch) await item(page,'stage-switch').tap();
+  else await item(page,'stage-switch').press('Enter');
   await expect(message(page)).toHaveText('Siniset lavavalot!');
   expect(await tint.evaluate(el => getComputedStyle(el).backgroundImage)).not.toBe(pink);
   await press('stage-ella');
@@ -630,22 +633,63 @@ test('Keikan ohjaimet · Ella lavalle, valot ja offline-uudelleenlataus', async 
   expect(await savedItem(page,'ella')).toMatchObject({parent:'platform',link:'seat'});
   await expect(control(page,'concert')).toHaveAccessibleName('Aloita keikka');
   if (!touch) await expect(control(page,'concert')).toBeFocused();
+  await useMark(page,'disco','platform',touch);
   await press('concert');
+  await press('stage-cue:dance');
+  await expect(page.locator('#board')).toHaveAttribute('data-move','dance');
+  for (const id of ['ella','disco']) {
+    await expect(item(page,id).locator('.figure')).toHaveCSS('animation-name','stage-dance');
+  }
+  await press('stage-cue:jump');
+  await expect(item(page,'ella').locator('.figure')).toHaveCSS('animation-name','stage-jump');
+  await expect(item(page,'disco').locator('.figure')).toHaveCSS('animation-name','stage-jump');
+  await press('stage-cue:smoke');
+  await expect(page.locator('.stage-smoke')).toBeVisible();
+  await press('stage-cue:fire');
+  await expect(page.locator('.stage-fire')).toBeVisible();
   await press('effect');
-  await expect(page.locator('#effects')).toHaveClass(/sparkling/);
-  await expect(message(page)).toBeInViewport();
+  await expect(page.locator('.stage-confetti')).toBeVisible();
+  await expect(page.locator('.stage-confetti i')).toHaveCount(105);
   await screenshot(page,info.outputPath('keikka-kaynnissa.png'));
+  await expect(page.locator('.stage-fire')).toBeHidden();
 
   await page.context().setOffline(true);
   await page.reload();
   await expect(page.locator('#board')).toHaveClass(/concert/);
-  await expect(control(page,'lights')).toHaveAccessibleName('Siniset valot');
+  await expect(item(page,'stage-switch')).toHaveAttribute('data-light','blue');
   await expect(control(page,'effect')).toHaveAccessibleName('Konfetti pois');
+  await expect(page.locator('.stage-smoke')).toBeHidden();
   await press('concert');
   await expect(page.locator('#board')).not.toHaveClass(/concert/);
   await expect(control(page,'effect')).toHaveCount(0);
   await press('concert');
   await expect(control(page,'effect')).toHaveAccessibleName('Konfetti');
+});
+
+test('Keikkasalin ovi ja hatut toimivat näytöltä ja oikeasta toimintopaneelista', async ({page},info) => {
+  const touch = info.project.name === 'android-emulaatio';
+  await cafeOrientation(page,touch);
+  await room(page,'stage');
+  await useMark(page,'starhat','ella',touch);
+  await expect(item(page,'ella')).toHaveAttribute('data-hat','starhat');
+  await click(page,'stage-rack');
+  await page.getByRole('button',{name:'Pue rusettihattu'}).click();
+  await expect(item(page,'ella')).toHaveAttribute('data-hat','bowhat');
+  await expect(item(page,'starhat')).toBeVisible();
+  await page.reload();
+  await expect(item(page,'ella')).toHaveAttribute('data-hat','bowhat');
+  await screenshot(page,info.outputPath('poistumisovi-ja-hattu.png'));
+  await click(page,'stage-hat-off');
+  await expect(item(page,'bowhat')).toBeVisible();
+  await useMark(page,'sumi','stage-exit',touch);
+  await expect(message(page)).toHaveText('Heippa, nähdään taas!');
+  expect(await savedItem(page,'sumi')).toMatchObject({room:'home'});
+  await click(page,'bring');
+  await page.getByRole('dialog').getByRole('button',{name:'Sumi',exact:true}).click();
+  await click(page,'stage-exit');
+  await page.getByRole('dialog').getByRole('button',{name:'Sumi',exact:true}).click();
+  await expect(item(page,'sumi')).toHaveCount(0);
+  expect(await savedItem(page,'ella')).toMatchObject({room:'stage'});
 });
 
 test('Keikka ja kuultavan musiikin elinkaari', async ({page},info) => {
@@ -671,10 +715,10 @@ test('Keikka ja kuultavan musiikin elinkaari', async ({page},info) => {
   await expect(page.locator('#board')).toHaveClass(/concert/);
   const initial = await started();
   await expect.poll(started).toBeGreaterThan(initial);
-  await click(page,'lights');
+  await tap(page,'stage-switch');
   await click(page,'effect');
   await expect(page.locator('#board')).toHaveClass(/blue/);
-  await expect(page.locator('#effects')).toHaveClass(/sparkling/);
+  await expect(page.locator('.stage-confetti')).toBeVisible();
   await pair(page,'water','sumi');
   await expect(message(page)).toContainText('Nam, kiitos');
   await screenshot(page,info.outputPath('konsertti.png'));
@@ -685,7 +729,7 @@ test('Keikka ja kuultavan musiikin elinkaari', async ({page},info) => {
   await click(page,'mute');
   await expect.poll(started).toBeGreaterThan(muted);
   await click(page,'concert');
-  await expect(page.locator('#effects')).not.toHaveClass(/sparkling/);
+  await expect(page.locator('.stage-confetti')).toBeHidden();
   const stopped = await started();
   await page.waitForTimeout(550);
   expect(await started()).toBe(stopped);

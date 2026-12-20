@@ -25,6 +25,7 @@ Muilla pelihahmoilla ja irtoesineillä on vetovalinta. Ellaa ohjataan nuolilla, 
 | Y7 | Moppi tai siivousliina | Tahra tai muruset | Sotkun on oltava samassa huoneessa. Keittiössä moppi sopii lätäkköön ja siivousliina työtason muruihin. | Sotku poistuu. Keittiössä väline palaa kaappitasolle. Muissa huoneissa väline jää lähtöpaikkaansa. |
 | Y8 | Hammasharja tai pyyhe | Ella | Ei vaadi vapaata syliä. | Ella pesee hampaat tai pesee ja kuivaa kasvot. Väline jää lähtöpaikkaansa. |
 | Y9 | Kahvikannu tai muki | Muki tai kahvikannu | Mukin pitää olla tyhjä ja puhdas. | Muki täyttyy samassa kohdassa. Kannu säilyy lähtöpaikassaan. |
+| Y10 | Hattu | Ella | Yksi hattu kerrallaan. | Hattu näkyy Ellan päässä ja kulkee mukana. Vaihdossa aiempi hattu laskeutuu Ellan viereen tai palaa keikkasalin vaaterekin luo. |
 
 Täyttäessä voit valita kumman tahansa esineen ensin ja vedossa osua myös astian kosketusalueen reunaan. Yhdistäminen toimii, kun esineet ovat samassa huoneessa, myös kalusteilla ja sylissä. ✓-merkki auttaa, jos toinen esine peittää astiaa.
 
@@ -55,3 +56,4 @@ Lähtökohtana on uusi peli. Valmistelussa `@tunniste` tuo esineen huoneeseen, `
 | Y9 | täydennä vitriini; cup > table | cup > pot | kyllä | {"cup":{"fill":"coffee","parent":"table","link":"surface"},"pot":{"parent":"counter"}} |
 | Y9 | täydennä vitriini; pot > cup | cup > pot | ei | - |
 | Y9 | täydennä vitriini; dirty cup | cup > pot | ei | - |
+| Y10 | @starhat | starhat > ella | kyllä | {"starhat":{"parent":"ella","link":"wear","room":"cafe"},"ella":{"outfit":"casual"}} |

@@ -1,9 +1,9 @@
 import './style.css';
-import { art, birthdayCake, character, roomArt } from './art';
+import { art, birthdayCake, character, roomArt, stageEffectsArt } from './art';
 import { Sounds } from './audio';
 import { cafeSlots, definition, kitchenCrumbs, kitchenShelfSlots, kitchenSpill, phases, recipes, rooms, walkRooms } from './content';
 import type { Def, Room } from './content';
-import { assessDrop, canChangeWalkLevel, canMove, changeWalkLevel, children, cook, drop, enterRoom, fillingPair, find, hasPerformer, invite, isOnKitchenToolShelf, itemKind, nearbyAction, newGame, nextDay, phase, readSave, recipeState, recipeSupply, restock, serving, stageSeatX, storageItems, takeKitchenInput, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useNearbyAction, walk, walkLevel, writeSave } from './state';
+import { assessDrop, canChangeWalkLevel, canMove, changeWalkLevel, children, cook, drop, enterRoom, fillingPair, find, hasPerformer, invite, isOnKitchenToolShelf, itemKind, nearbyAction, newGame, nextDay, phase, readSave, recipeState, recipeSupply, removeHat, restock, serving, stageSeatX, storageItems, takeKitchenInput, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useNearbyAction, walk, walkLevel, wornHat, writeSave } from './state';
 import type { Effect, Entity, Result } from './state';
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -44,7 +44,7 @@ function control(label: string, action: string, icon?: string, extra = '') {
 app.replaceChildren(shell(
   '<header class="topbar"><div class="brand"><div class="brand-icon">'+art('paw','#ecb7e9')+'</div><h1>Ella&#39;s K-Pop<br class="brand-break"> Kitty World</h1></div><div class="top-actions" id="top-actions"></div></header>'+
   '<nav class="rooms" aria-label="Huoneet" id="rooms"></nav>'+
-  '<section class="layout"><div class="room-card"><header id="room-head"><div class="room-head" id="room-summary"></div><div id="cafe-feedback"></div></header><div class="stage-controls" id="stage-controls" role="group" aria-label="Keikan ohjaimet" hidden></div><div class="board" id="board" aria-label="Leikkihuone" role="group" tabindex="-1" aria-keyshortcuts="Enter Space"><div class="scenery" id="scenery"></div><div class="tint"></div><div id="sprites"></div><div class="effects" id="effects"></div><div id="placements"></div><div id="drop-preview" aria-hidden="true" hidden></div><div id="room-feedback" aria-hidden="true" hidden></div></div>'+
+  '<section class="layout"><div class="room-card"><header id="room-head"><div class="room-head" id="room-summary"></div><div id="cafe-feedback"></div></header><div class="board" id="board" aria-label="Leikkihuone" role="group" tabindex="-1" aria-keyshortcuts="Enter Space"><div class="scenery" id="scenery"></div><div class="tint"></div><div id="sprites"></div><div class="effects" id="effects" aria-hidden="true"></div><div id="placements"></div><div id="drop-preview" aria-hidden="true" hidden></div><div id="room-feedback" aria-hidden="true" hidden></div></div>'+
   '<div class="walk-controls" id="walk-controls" role="group" aria-label="Ohjaa Ellaa"><span>Ohjaa Ellaa</span><button type="button" data-walk="ArrowLeft" aria-label="Kävele vasemmalle">←</button><button type="button" data-walk="ArrowUp" aria-label="Siirry taaemmas">↑</button><button type="button" data-walk="ArrowDown" aria-label="Palaa etualalle">↓</button><button type="button" data-walk="ArrowRight" aria-label="Kävele oikealle">→</button></div>'+
   '<div class="message"><span class="message-icon">'+art('star','#ffdd8e')+'</span><span id="feedback" aria-live="polite"></span></div></div>'+
   '<aside class="tools" aria-label="Huoneen toiminnot"><div class="tools-inner" id="tools"></div></aside></section>'+
@@ -53,10 +53,10 @@ const top = document.querySelector<HTMLElement>('#top-actions')!;
 const nav = document.querySelector<HTMLElement>('#rooms')!;
 const head = document.querySelector<HTMLElement>('#room-summary')!;
 const board = document.querySelector<HTMLElement>('#board')!;
-const stageControls = document.querySelector<HTMLElement>('#stage-controls')!;
 const scenery = document.querySelector<HTMLElement>('#scenery')!;
 const sprites = document.querySelector<HTMLElement>('#sprites')!;
 const effects = document.querySelector<HTMLElement>('#effects')!;
+effects.replaceChildren(shell(stageEffectsArt()));
 const roomFeedback = document.querySelector<HTMLElement>('#room-feedback')!;
 const preview = document.querySelector<HTMLElement>('#drop-preview')!;
 const placements = document.querySelector<HTMLElement>('#placements')!;
@@ -113,11 +113,11 @@ function draw(after?: Result) {
   board.classList.toggle('fridge-open', fridgeOpen);
   board.classList.toggle('concert', activeConcert);
   board.classList.toggle('blue', game.lights === 'blue');
-  effects.classList.toggle('sparkling', activeConcert && game.effect);
-  drawStageControls();
+  effects.classList.toggle('confetti-on', activeConcert && game.effect);
+  if (!activeConcert) clearStageCues();
 
   sprites.replaceChildren(...game.entities.filter(item =>
-    item.room === game.room && (item.link !== 'store' || (fridgeOpen && item.parent === 'fridge'))).map(sprite));
+    item.room === game.room && item.link !== 'wear' && (item.link !== 'store' || (fridgeOpen && item.parent === 'fridge'))).map(sprite));
   if (floorRoom()) {
     for (const node of sprites.querySelectorAll<HTMLElement>('[data-item]')) {
       const item = find(game, node.dataset.item!)!;
@@ -132,8 +132,7 @@ function draw(after?: Result) {
       control('Kutsu vieras','guest','heart')+control('Täydennä vitriini','restock','cake'),
     kitchen: control('Tee herkkuja','recipes','cookie','primary')+
       control('Täydennä tarvikkeet','restock','berry')+control('Hae takaisin','recover','fridge'),
-    stage: control('Kutsu Nova','artist','star')+control('Kutsu fani','fan','heart')+
-      control('Täydennä vedet','restock','glass'),
+    stage: stageActions(),
     home: control('Kutsu ystävä','guest','heart','primary')+
       control('Aloita aamu','morning','sun')+control('Hae takaisin','recover','fridge'),
   };
@@ -155,24 +154,47 @@ function draw(after?: Result) {
   sound.update(game.concert && !quiet, game.muted, game.volume);
 }
 
-let stageControlsMarkup = '';
-function drawStageControls() {
-  stageControls.hidden = game.room !== 'stage';
-  if (stageControls.hidden) return;
-  const primary = game.concert ? control('Lopeta keikka','concert','mic','primary')
-    : hasPerformer(game) ? control('Aloita keikka','concert','mic','primary') : control('Ella lavalle','stage-ella','star','primary');
-  const markup = primary + control(game.lights === 'blue' ? 'Siniset valot' : 'Pinkit valot','lights','sun',game.lights) +
-    (game.concert ? control(game.effect ? 'Konfetti pois' : 'Konfetti','effect','gift') : '');
-  if (markup === stageControlsMarkup) return;
-  const focused = document.activeElement;
-  const focusedAction = focused instanceof HTMLButtonElement && stageControls.contains(focused) ? focused.dataset.action : undefined;
-  stageControls.replaceChildren(shell(markup));
-  stageControlsMarkup = markup;
-  if (focusedAction) {
-    const next = stageControls.querySelector<HTMLButtonElement>('[data-action="'+focusedAction+'"]')
-      ?? stageControls.querySelector<HTMLButtonElement>('.primary');
-    next?.focus({preventScroll:true});
+function stageActions() {
+  const concert = control(game.concert ? 'Lopeta keikka' : 'Aloita keikka','concert','mic','primary');
+  const showActions = game.concert
+    ? '<div class="stage-cues" role="group" aria-label="Keikan tehosteet">' +
+      control('Tanssi','stage-cue:dance','note') + control('Pompi','stage-cue:jump','star') +
+      control(game.effect ? 'Konfetti pois' : 'Konfetti','effect','gift') +
+      control('Savu','stage-cue:smoke') + control('Tuli','stage-cue:fire') + '</div>'
+    : hasPerformer(game) ? '' : control('Ella lavalle','stage-ella','star');
+  return concert + showActions + control('Vaaterekki','stage-rack','rack') +
+    (wornHat(game) ? control('Riisu hattu','stage-hat-off','starhat') : '') +
+    control('Ohjaa vieras ulos','stage-exit','exit') +
+    control('Kutsu Nova','artist','star') + control('Täydennä vedet','restock','glass');
+}
+
+const stageCues = {
+  dance: { channel:'move', duration:2250, text:'Kaikki tanssimaan!' },
+  jump: { channel:'move', duration:1950, text:'Pomppuja lavalla!' },
+  smoke: { channel:'smoke', duration:5400, text:'Savupilvi leijailee lavalla!' },
+  fire: { channel:'fire', duration:1850, text:'Lieskat lavan edessä!' },
+} as const;
+const cueTimers = new Map<string,number>();
+function clearStageCues() {
+  for (const [channel,timer] of cueTimers) {
+    window.clearTimeout(timer);
+    delete board.dataset[channel];
   }
+  cueTimers.clear();
+}
+
+function playStageCue(name: string) {
+  if (game.room !== 'stage' || !game.concert || !Object.hasOwn(stageCues,name)) return;
+  const cue = stageCues[name as keyof typeof stageCues];
+  window.clearTimeout(cueTimers.get(cue.channel));
+  apply({text:cue.text,changed:false});
+  delete board.dataset[cue.channel];
+  void board.offsetWidth;
+  board.dataset[cue.channel] = name;
+  cueTimers.set(cue.channel,window.setTimeout(() => {
+    delete board.dataset[cue.channel];
+    cueTimers.delete(cue.channel);
+  },cue.duration));
 }
 
 function recipePanel() {
@@ -322,22 +344,28 @@ function sprite(item: Entity) {
     : item.id === 'sink' ? 'Pese kädet' : '';
   button.setAttribute('aria-label', command || name);
   button.title = command || name;
+  if (kind === 'switch') {
+    button.dataset.light = game.lights;
+    button.title = game.lights === 'pink' ? 'Valokatkaisin · Pinkit valot' : 'Valokatkaisin · Siniset valot';
+  }
   button.style.setProperty('--size', (item.link === 'carry' || item.link === 'input' || item.link === 'surface' ? size * .72 : size)+'%');
   placeSprite(button, item, x, y);
   if (canMove(item)) button.setAttribute('aria-pressed', String(isElla || item.id === selected));
-  const visual = isCharacter ? character(item.def,item.outfit,item.pose)
+  const hat = isElla ? wornHat(game)?.def : undefined;
+  if (hat) button.dataset.hat = hat;
+  const visual = isCharacter ? character(item.def,item.outfit,item.pose,hat)
     : art(item.id === kitchenCrumbs[0] ? 'cookie-crumbs' : fridgeOpen && item.id === 'fridge' ? 'fridge-open' : d.art,
-      item.dirty ? '#c8a9c5' : item.id === kitchenSpill[0] ? '#80c6e8' : item.fill === 'smoothie' || item.fill === 'water'
+      kind === 'switch' && game.lights === 'blue' ? '#a4defb' : item.dirty ? '#c8a9c5' : item.id === kitchenSpill[0] ? '#80c6e8' : item.fill === 'smoothie' || item.fill === 'water'
       ? definition(item.fill).color : d.color, item.fill !== undefined || d.kind === 'food') +
       (item.fill === 'cookies' ? '<span class="cookie-on-plate">'+art('cookie',definition('cookies').color)+'</span>' : '');
   const comment = item.pose === 'sleep' ? 'Zz' : item.pose === 'wash' ? '○' : item.pose === 'teeth' ? '✦'
     : kind === 'person' && ['aava','sumi'].includes(item.def) && item.link !== 'carry' ? '♡' : '';
   button.replaceChildren(shell('<span class="figure">'+visual+'</span>'+
-    (isCharacter || ['device','gift'].includes(kind) || item.link === 'output' || command ? '<span class="name"></span>' : '')+
+    (isCharacter || ['device','gift','switch'].includes(kind) || item.link === 'output' || command ? '<span class="name"></span>' : '')+
     (comment ? '<span class="bubble" aria-hidden="true">'+comment+'</span>' : '')+
     (item.id === reaction ? '<span class="reaction-heart" aria-hidden="true">♥</span>' : '')));
   const label = button.querySelector('.name');
-  if (label) label.textContent = command || (item.link === 'output' ? name : d.name);
+  if (label) label.textContent = command || (kind === 'switch' ? 'Valot' : item.link === 'output' ? name : d.name);
   if (command) label?.classList.add('device-command');
   if (state && (item.id === recipeDevice || command)) {
     button.classList.add('recipe-active');
@@ -350,7 +378,7 @@ function sprite(item: Entity) {
 function placeSprite(button: HTMLElement, item: Entity, x: number, y: number) {
   button.style.setProperty('--x', x+'%');
   button.style.setProperty('--y', y+'%');
-  const layer = item.id === kitchenCrumbs[0] ? 112 : item.id === 'ella' && !item.parent ? 117
+  const layer = ['stage-switch','stage-exit'].includes(item.id) ? 106 : item.id === kitchenCrumbs[0] ? 112 : item.id === 'ella' && !item.parent ? 117
     : canMove(item) ? 120+Math.round(y)+(item.link === 'carry' ? 100 : 0) : Math.round(y);
   button.style.zIndex = String(item.link === 'topping' ? 350 : ['display','store','input','output'].includes(item.link ?? '') ? 250 : layer);
   if (item.room === 'cafe' || item.room === 'kitchen') {
@@ -372,7 +400,7 @@ function apply(result: Result, selection = '') {
   reaction = result.reaction ?? '';
   reactionEffect = result.effect;
   draw(result);
-  if (floorRoom() && (!selection || result.effect)) showRoomFeedback(result);
+  if (roomStatus() && (!selection || result.effect)) showRoomFeedback(result);
   if (result.changed) persist();
   if (result.reaction && result.effect !== 'return' && result.effect !== 'pet') sound.chime('happy', game.muted);
 }
@@ -495,11 +523,19 @@ function showPlacements(source: string) {
 function choose(item: Entity) {
   const previous = find(game, selected);
   const kind = itemKind(item);
+  if (kind === 'switch') {
+    apply(toggleStageLights(game));
+    return;
+  }
   if (previous && previous.id !== item.id && canMove(previous)) {
     applyPlacement(previous.id, [item.x, item.y], item.id);
     return;
   }
   if (item.id === 'ella') return;
+  if (item.id === 'stage-exit') {
+    openStageExit();
+    return;
+  }
   if (item.id === 'sink') {
     apply(drop(game,'ella',item.x,item.y,item.id));
     return;
@@ -955,10 +991,21 @@ dialog.addEventListener('close', () => {
 });
 function openStorage(item: Entity) {
   const stored = storageItems(game,item.id);
-  openDialog(definition(item.def).name, stored.length
-    ? '<div class="dialog-actions">'+stored.map((child,index) =>
-      control(itemName(child),'take:'+index+':'+item.id,definition(child.def).art)).join('')+'</div>'
+  const hats = item.id === 'rack' ? game.entities.filter(hat => hat.room === 'stage' && itemKind(hat) === 'hat' &&
+    (!hat.parent || hat.parent === item.id)) : [];
+  const controls = stored.map((child,index) => hats.includes(child) ? '' :
+    control(itemName(child),'take:'+index+':'+item.id,definition(child.def).art)).join('') +
+    hats.map(hat => control('Pue ' + itemName(hat).toLowerCase(),'stage-wear:'+hat.id,definition(hat.def).art)).join('');
+  openDialog(definition(item.def).name, controls
+    ? '<div class="dialog-actions">'+controls+'</div>'
     : '<p>Tyhjä. Vedä tavara kalusteeseen, niin se pysyy tallessa.</p>');
+}
+
+function openStageExit() {
+  const guests = game.entities.filter(item => item.room === 'stage' && item.id !== 'ella' && itemKind(item) === 'person');
+  openDialog('Kuka lähtee kotiin?',guests.length
+    ? '<div class="dialog-actions">'+guests.map(item => control(itemName(item),'stage-exit:'+item.id,'exit')).join('')+'</div>'
+    : '<p>Keikkasalissa ei ole vieraita.</p>');
 }
 function birthday() {
   openDialog('Hyvää 9-vuotissyntymäpäivää, Ella!',
@@ -1042,7 +1089,6 @@ function action(key: string) {
     }
     case 'guest': apply(invite(game,'aava')); break;
     case 'leave-cafe': applyPlacement(selected, [0,0], 'exit'); break;
-    case 'fan': apply(invite(game,'sumi')); break;
     case 'artist': apply(invite(game,'nova')); break;
     case 'restock': apply(restock(game)); break;
     case 'recipes':
@@ -1093,9 +1139,27 @@ function action(key: string) {
       stopWalking();
       applyPlacement('ella',[0,0],'platform');
       break;
+    case 'stage-rack':
+      openStorage(find(game,'rack')!);
+      break;
+    case 'stage-wear':
+      dialog.close();
+      applyPlacement(value,[0,0],'ella');
+      break;
+    case 'stage-hat-off':
+      apply(removeHat(game));
+      break;
+    case 'stage-exit': {
+      const guest = value ?? selected;
+      const person = find(game,guest);
+      if (!person || itemKind(person) !== 'person') { openStageExit(); break; }
+      if (dialog.open) dialog.close();
+      applyPlacement(guest,[0,0],'stage-exit');
+      break;
+    }
     case 'concert': apply(toggleConcert(game)); break;
-    case 'lights': apply(toggleStageLights(game)); break;
     case 'effect': apply(toggleConfetti(game)); break;
+    case 'stage-cue': playStageCue(value); break;
     case 'clock':
       openDialog('Päivä '+game.day,'<div class="dialog-actions">'+phases.map(([time,label],index) =>
         control(time+' · '+label,'phase:'+index,index>=3?'moon':'sun',index===game.phase?'primary':'')).join('')+'</div>'+
@@ -1139,6 +1203,7 @@ function settings() {
 app.addEventListener('click',event => {
   const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button');
   if (!button) return;
+  const stageStep = game.room === 'stage' && tools.contains(button);
   sound.unlock();
   if (button.dataset.nearby) activateNearby(button.dataset.nearby);
   if (button.dataset.action) action(button.dataset.action);
@@ -1153,7 +1218,8 @@ app.addEventListener('click',event => {
       (button.dataset.action && node.dataset.action === button.dataset.action));
     const nextRecipeStep = button.closest('.kitchen-panel') && tools.querySelector<HTMLElement>(
       '[data-action^="recipe-add:"], [data-action^="cook:"], [data-action^="recipe-serve:"]');
-    (current ?? (nextRecipeStep || (button.dataset.nearby ? sprites.querySelector<HTMLElement>('.player') : undefined)))?.focus();
+    const nextStageStep = stageStep && tools.querySelector<HTMLElement>('[data-action="concert"]');
+    (current ?? (nextRecipeStep || nextStageStep || (button.dataset.nearby ? sprites.querySelector<HTMLElement>('.player') : undefined)))?.focus();
   }
 });
 function placeFromTap(node: HTMLElement, x: number, y: number) {

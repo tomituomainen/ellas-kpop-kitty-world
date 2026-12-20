@@ -1,5 +1,17 @@
 # Edistyminen
 
+## 20.12.2026 · Keikkasalin tehosteet, poistumisovi ja hatut
+
+Keikkasalissa keikan ohjaimet, näyttämötehosteet, vaaterekki ja vieraan poistuminen löytyvät sivupaneelista. Seinän katkaisin vaihtaa lavavalot. Keikalla voi tanssia, pomppia, käynnistää koko pelialueen konfettisateen, leijuttaa savua tai sytyttää näyttämön etuosan lieskat hetkeksi. Vieras pääsee kotiin myös ovesta. Ellalla on kaksi vaihdettavaa hattua, jotka näkyvät päässä ja kulkevat mukana. [Story 14](stories/14-keikkasalin-vapaa-leikki.md) · [Säännöt](room-rules/stage.md)
+
+`npm.cmd run lint`, `npm.cmd test` (135 testiä) ja `npm.cmd run build` läpäisivät. `npm.cmd run test:e2e -- --workers=2 --output=test-results/story-14-tehosteet` tuotti 40 läpäisyä ja kaksi selainprofiilin mukaista ohitusta. Kaksi kohdennettua Androidin vaakanäkymän testiä läpäisi. Aseta `$env:KITTY_CAFE_LANDSCAPE='1'` ja aja `npm.cmd run test:e2e -- --project=android-emulaatio --grep 'Keikan ohjaimet|Keikkasalin ovi' --output=test-results/story-14-tehosteet-vaaka`. Ajossa tarkistettiin keikan efektit vähennetyllä liikkeellä, poistumisovi, hattu ja offline-uudelleenlataus.
+
+Keikka tarkistettiin kuvista [työpöydällä](../test-results/story-14-tehosteet/game.e2e.ts-Keikan-ohjaime-5c711--ja-offline-uudelleenlataus-työpöytä/keikka-kaynnissa.png) sekä Androidin [pysty-](../test-results/story-14-tehosteet/game.e2e.ts-Keikan-ohjaime-5c711--ja-offline-uudelleenlataus-android-emulaatio/keikka-kaynnissa.png) ja [vaakanäkymässä](../test-results/story-14-tehosteet-vaaka/game.e2e.ts-Keikan-ohjaime-5c711--ja-offline-uudelleenlataus-android-emulaatio/keikka-kaynnissa.png). Kapeassa pystynäkymässä toimintopaneeli asettuu huoneen alle. Vaakanäkymässä osa lattialla olevien hahmojen nimilapuista jää pelialueen reunan taakse.
+
+`node scripts/package.mjs` loi päivitetyn [paikallisen ZIP-paketin](../release/ellas-kpop-kitty-world.zip). Sen yhdeksän tiedostoa täsmäävät tuotantokoosteeseen. SHA-256 `6113d330462b35d6db9f1c8e4c1106bfd9e5fca4ab9870a91fff55d998db5881`.
+
+Fyysisen Android-laitteen kokeilu on avoin.
+
 ## 20.12.2026 · Keikan ohjaimet
 
 Keikkasalissa pääpainike ohjaa Ellan lavalle, aloittaa keikan ja lopettaa sen. Valon voi valita ennen keikkaa. Konfettipainike tulee näkyviin keikan aikana. Palaute näkyy ohjainten yläpuolella. Ystävät ja kissat voi edelleen viedä lavalle vetämällä tai ✓-merkistä. [Story 14](stories/14-keikkasalin-vapaa-leikki.md) · [Keikkasalin säännöt](room-rules/stage.md)

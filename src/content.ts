@@ -60,10 +60,10 @@ export const phases = [
   ['19.00', 'Keikka-aika'], ['22.00', 'Iltapuuhat'], ['23.00', 'Uniaika'],
 ] as const;
 
-export type Kind = 'person' | 'cat' | 'food' | 'ingredient' | 'catfood' | 'toy' | 'outfit' |
+export type Kind = 'person' | 'cat' | 'food' | 'ingredient' | 'catfood' | 'toy' | 'outfit' | 'hat' |
   'dish' | 'dirty' | 'tool' | 'mess' | 'trash' | 'seat' | 'petbed' | 'tree' |
   'table' | 'storage' | 'device' | 'sink' | 'bin' | 'stage' | 'bed' | 'bath' |
-  'gift' | 'secret' | 'door' | 'exit' | 'window';
+  'gift' | 'secret' | 'door' | 'exit' | 'window' | 'switch';
 type Definition = { name: string; kind: Kind; art: string; color: string; dish?: string; pattern?: string };
 export const catalog = {
   ella: { name: 'Ella', kind: 'person', art: 'person', color: '#563155', pattern: 'ella' },
@@ -99,6 +99,8 @@ export const catalog = {
   glitter: { name: 'Lava-asu', kind: 'outfit', art: 'shirt', color: '#9070da' },
   party: { name: 'Juhla-asu', kind: 'outfit', art: 'shirt', color: '#fc8cbc' },
   casual: { name: 'Arkiasu', kind: 'outfit', art: 'shirt', color: '#f3a3b8' },
+  starhat: { name: 'Tähtihattu', kind: 'hat', art: 'starhat', color: '#ce91eb' },
+  bowhat: { name: 'Rusettihattu', kind: 'hat', art: 'bowhat', color: '#ffaccc' },
   cup: { name: 'Muki', kind: 'dish', art: 'cup', color: '#ffd7ed' },
   pot: { name: 'Kahvikannu', kind: 'tool', art: 'pot', color: '#dfb9ec' },
   glass: { name: 'Lasi', kind: 'dish', art: 'glass', color: '#d6f1ff' },
@@ -135,11 +137,19 @@ export const catalog = {
   secret: { name: 'Yövalo', kind: 'secret', art: 'moon', color: '#ffe29d' },
   door: { name: 'WC', kind: 'door', art: 'door', color: '#cba3df' },
   exit: { name: 'Ulos', kind: 'exit', art: 'exit', color: '#d3b6ea' },
+  stageExit: { name: 'Poistumisovi', kind: 'exit', art: 'exit-door', color: '#bda3df' },
+  stageSwitch: { name: 'Valokatkaisin', kind: 'switch', art: 'light-switch', color: '#f7d8ed' },
 } satisfies Record<string, Definition>;
 export type Def = keyof typeof catalog;
 export const definition = (id: Def): Definition => catalog[id];
 export type Spawn = [id: string, def: Def, room: Room, x: number, y: number, size?: number];
 export const cafeExit: Spawn = ['exit', 'exit', 'cafe', 8, 68, 11];
+export const stageProps: Spawn[] = [
+  ['stage-exit','stageExit','stage',12,42,15],
+  ['stage-switch','stageSwitch','stage',19,19,7],
+  ['starhat','starhat','stage',83,58,7],
+  ['bowhat','bowhat','stage',91,58,7],
+];
 export const kitchenFixtures: Spawn[] = [
   ['pantry','pantry','kitchen',54,19,49],
   ['worktop','worktop','kitchen',48,78,33],
@@ -164,6 +174,7 @@ export const spawns: Spawn[] = [
   ...kitchenFixtures,
   kitchenSpill, kitchenCrumbs,
   ['platform','platform','stage',50,44,52], ['rack','rack','stage',87,46,19],
+  ...stageProps,
   ['bench','bench','stage',29,71,16], ['bench2','bench','stage',71,71,16],
   ['water','water','stage',11,78], ['mic','mic','stage',64,45], ['glitter','glitter','stage',90,69],
   ['disco','disco','stage',51,79,12], ['tahti','tahti','stage',82,84,11], ['sumi','sumi','stage',39,83,13],

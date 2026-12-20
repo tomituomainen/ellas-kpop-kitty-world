@@ -26,7 +26,7 @@ Kissakahvilassa voit laskea esineen tai kissan lattialle ja nostaa mukin pöydä
 
 Keittiössä valitse **Tee herkkuja** tai napauta laitetta. Lisää ohjeen ainekset ja astia painikkeilla tai siirtämällä. Käynnistä valmistus napauttamalla valmista laitetta tai sen toimintotekstiä. Tarjoa herkku Ellalle, vie se kahvilaan tai anna tähtikeksi kissalle. Hyllyltä saa lisää tavaroita painikkeella **Täydennä tarvikkeet**. Altaalla voi pestä kädet ja astiat sekä täyttää tyhjän lasin vedellä.
 
-Keikkasalissa valitse **Ella lavalle** tai vedä ystävä lavalle. Kun esiintyjä on paikallaan, valitse **Aloita keikka**. Valopainike vaihtaa lavan väriä ja keikan aikana saat **Konfetin** päälle ja pois. **Lopeta keikka** sammuttaa musiikin ja konfetin.
+Keikkasalissa valitse sivupaneelista **Ella lavalle** tai vedä ystävä lavalle. Käynnistä keikka painikkeella **Aloita keikka**. Keikan aikana voit tanssia, pomppia ja kokeilla konfettia, savua ja tulta. Seinän **Valot**-katkaisin vaihtaa lavavalon väriä. Ohjaa vieras kotiin ovesta tai sivupaneelista. Vedä hatun kuva Ellalle tai valitse hattu vaaterekistä.
 
 ## Määrittely ja jatkaminen
 
