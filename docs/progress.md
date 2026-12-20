@@ -1,5 +1,19 @@
 # Edistyminen
 
+## 20.12.2026 · Keittiön testipalautteen muutokset
+
+Valmistuksen voi käynnistää valmiista laitteesta, toimintotekstistä tai sivuvalikon painikkeesta. Pesualtaalla on **Pese kädet**. Moppi kuivaa vesilätäkön ja siivousliina pyyhkii keksimurut. Vanhaan tallenteeseen jääkaappiin jääneet siivousvälineet palaavat lattialle. Tähtikeksit voi tarjota kissalle samalta lautaselta. [Keittiön säännöt](room-rules/kitchen.md)
+
+`npm.cmd run lint`, `npm.cmd test` (123 testiä) ja `npm.cmd run build` läpäisivät. Androidin vaakanäkymässä läpäisi neljä testiä. Aseta `$env:KITTY_CAFE_LANDSCAPE='1'` ja aja `npm.cmd run test:e2e -- --project=android-emulaatio --grep 'Keittiön vapaa leikki|Keittiön testipalaute|Androidin vaakasuunta' --output=test-results/story-13-palaute-vaaka`. Ajossa tarkistettiin erityisesti laitteen teksti ja pesualtaan painike pienessä näkymässä.
+
+`npm.cmd run test:e2e -- --workers=2 --output=test-results/story-13-palaute-koonti` tuotti 36 läpäisyä ja kaksi selainprofiilin mukaista ohitusta. Visuaalisessa tarkistuksessa lasi peitti osan **Pese kädet** -tekstistä, joten teksti siirrettiin altaan yläpuolelle.
+
+Lopullisella sijoittelulla valmistuksen ja käsienpesun kohdennetut testit läpäisivät työpöydällä sekä Androidin pysty- ja vaakasuunnassa, yhteensä kuusi läpäisyä. Käsienpesu testattiin myös lasin täyttämisen jälkeen. [Työpöytä](../test-results/story-13-palaute-kuvat/tyopoyta-tee-kaakao-laitteesta.png) · [Android pysty](../test-results/story-13-palaute-kuvat/android-pysty-tee-kaakao-laitteesta.png) · [Android vaaka](../test-results/story-13-palaute-kuvat/android-vaaka-tee-kaakao-laitteesta.png)
+
+`node scripts/package.mjs` loi päivitetyn [paikallisen ZIP-paketin](../release/ellas-kpop-kitty-world.zip). Sen yhdeksän tiedostoa täsmäävät tuotantokoosteeseen. SHA-256 `e0110d2b6338d7ee1e9a1b56a7147ef4fc05537f591b3509ed955267fcdce1ed`.
+
+Fyysisen Android-laitteen ensikokeilu on avoin.
+
 ## 19.12.2026 · Ohjattu kokkailu ja vapaa leikki keittiössä
 
 [Story 13](stories/13-keittion-vapaa-leikki.md) tuo keittiöön kolme ohjattua reseptiä. Valittu laite näyttää ainekset, sopivan astian ja valmistuspainikkeen. Valmis annos säilyy omassa astiassaan myös kahvilaan siirrettäessä. Keittiössä on neljän paikan työtaso, avohylly, avattava jääkaappi, veden kaataminen ja Lumin leluhiiri. Vanhojen tallenteiden virheelliset laiteainekset siirtyvät näkyvälle lattialle. [Keittiön säännöt](room-rules/kitchen.md)

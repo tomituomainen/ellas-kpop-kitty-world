@@ -497,7 +497,7 @@ test('Keittiön vapaa leikki · kolme reseptiä ja annos kahvilaan', async ({pag
   await gesture(page,'dough','oven',touch);
   expect(await savedItem(page,'dough')).toMatchObject({parent:'oven',link:'input'});
   await useMark(page,'kitchen-plate','oven',touch);
-  await click(page,'cook:oven');
+  await pointTap(page,await boardPoint(page,37,45),touch);
   expect(await savedItem(page,'kitchen-plate')).toMatchObject({parent:'oven',link:'output',fill:'cookies'});
   await send(page,'kitchen-plate','cafe');
   expect(await savedItem(page,'kitchen-plate')).toMatchObject({room:'cafe',fill:'cookies'});
@@ -515,7 +515,10 @@ test('Keittiön vapaa leikki · kolme reseptiä ja annos kahvilaan', async ({pag
   await gesture(page,milkId,'brewer',touch);
   await useMark(page,'cocoa','brewer',touch);
   await gesture(page,'kitchen-cup','brewer',touch);
-  await click(page,'cook:brewer');
+  const command = item(page,'brewer').getByText('Tee kaakao',{exact:true});
+  await expect(command).toBeVisible();
+  await screenshot(page,info.outputPath('tee-kaakao-laitteesta.png'));
+  await (touch ? command.tap() : command.click());
   await expect(item(page,'kitchen-cup')).toHaveAccessibleName('Kuuma kaakao');
   const surface = (await item(page,'worktop').locator('[data-surface]').boundingBox())!;
   await gesture(page,'kitchen-cup',[surface.x+surface.width*.7,surface.y+surface.height*.45],touch);
@@ -549,6 +552,41 @@ test('Keittiön vapaa leikki · jääkaappi, matto ja Lumi', async ({page},info)
   await click(page,'restock');
   await click(page,'restock');
   await expect(message(page)).toHaveText('Tarvikkeet ovat jo esillä.');
+});
+
+test('Keittiön testipalaute · käsienpesu, siivous ja kissan herkku', async ({page},info) => {
+  const touch = info.project.name === 'android-emulaatio';
+  await cafeOrientation(page,touch);
+  await room(page,'kitchen');
+  const wash = item(page,'sink').getByText('Pese kädet',{exact:true});
+  await (touch ? wash.tap() : wash.click());
+  await expect(message(page)).toHaveText('Ellan kädet ovat puhtaat!');
+  expect(await savedItem(page,'ella')).toMatchObject({pose:'wash'});
+
+  await (touch ? item(page,'mop').tap() : tap(page,'mop'));
+  await expect(marker(page,'fridge')).toHaveCount(0);
+  await marker(page,'kitchen-spill').click();
+  await expect(message(page)).toHaveText('Lattia kuiva!');
+  await expect(item(page,'kitchen-spill')).toHaveCount(0);
+  await useMark(page,'cloth','worktop',touch);
+  await expect(item(page,'kitchen-crumbs')).toHaveCount(0);
+  await page.reload();
+  await expect(item(page,'kitchen-crumbs')).toHaveCount(0);
+  await expect(item(page,'kitchen-spill')).toHaveCount(0);
+  await useMark(page,'glass','sink',touch);
+  await expect(item(page,'kitchen-spill')).toBeVisible();
+  await (touch ? wash.tap() : wash.click());
+  await expect(message(page)).toHaveText('Ellan kädet ovat puhtaat!');
+
+  await useMark(page,'dough','oven',touch);
+  await useMark(page,'kitchen-plate','oven',touch);
+  await click(page,'cook:oven');
+  await expect(item(page,'kitchen-crumbs')).toBeVisible();
+  await useMark(page,'kitchen-plate','lumi',touch);
+  await expect(message(page)).toHaveText('Lumi rouskutti tähtikeksiä!');
+  expect(await savedItem(page,'kitchen-plate')).toMatchObject({dirty:true});
+  expect(await savedItem(page,'kitchen-plate')).not.toHaveProperty('fill');
+  await screenshot(page,info.outputPath('lumin-tahtikeksi.png'));
 });
 
 test('Keikka ja kuultavan musiikin elinkaari', async ({page},info) => {

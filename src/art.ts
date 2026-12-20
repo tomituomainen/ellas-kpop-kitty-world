@@ -40,6 +40,8 @@ export function art(key: string, c = '#dbb1ec', filled = false) {
     case 'mop': return wrap(path('M48 72 68 13q1-4-4-6-4-1-6 4L39 69Z','#f4be9e')+path('M36 64h16q15 9 21 21-11 5-24-1-8 8-24 3-8-1-10-5Z',c)+path('M30 80l10-11m9 12-1-11m15 12-9-10'));
     case 'cloth': return wrap(path('M15 49 59 22l26 29-8 25-47 8Z',c)+path('M15 49 48 59 85 51M48 59l-5 20'));
     case 'spill': return wrap(path('M10 61q1-7 20-9 4-12 20-7 8-1 16 7 23-5 22 8 2 10-19 11-27 4-49 0-9-2-10-10Z',c)+ellipse(81,43,5,3,c));
+    case 'cookie-crumbs': return wrap(ellipse(24,61,8,6,c)+ellipse(45,48,6,5,'#ffde9e')+
+      ellipse(58,62,7,4,c)+ellipse(78,52,5,4,'#ffde9e')+ellipse(42,72,4,3,c));
     case 'chair': return wrap(rect(26,54,7,30,'#d095ab',3)+rect(67,54,7,30,'#d095ab',3)+rect(26,19,48,41,c,11)+rect(20,56,60,13,'#f5d2df',6)+badge(40,27,.2,'#fff0db',heart));
     case 'petbed': return wrap(ellipse(50,66,45,23,c)+ellipse(50,59,32,12,'#fce4f1')+path('M13 68q37 17 74 0')+badge(42,65,.16,'#fff4d8',heart));
     case 'tree': return wrap(rect(13,83,74,10,c)+rect(45,34,11,52,'#d9b795',4)+rect(22,60,11,25,'#d9b795',4)+

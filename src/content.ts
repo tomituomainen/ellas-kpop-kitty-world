@@ -29,6 +29,7 @@ export const walkRooms: Record<Room, RoomWalk> = {
       { target: 'oven', level: 'back', label: 'Katso tähtikeksien ohje' },
       { target: 'blender', level: 'back', label: 'Katso smoothien ohje' },
       { target: 'brewer', level: 'back', label: 'Katso kaakaon ohje' },
+      { target: 'sink', level: 'back', label: 'Pese kädet' },
     ],
   },
   stage: {
@@ -144,6 +145,8 @@ export const kitchenFixtures: Spawn[] = [
   ['worktop','worktop','kitchen',48,78,33],
   ['kitchen-mouse','mouse','kitchen',27,68,8],
 ];
+export const kitchenSpill: Spawn = ['kitchen-spill','spill','kitchen',79,70,10];
+export const kitchenCrumbs: Spawn = ['kitchen-crumbs','crumbs','kitchen',51,75,7];
 export const spawns: Spawn[] = [
   ['door','door','cafe',10,35,15], cafeExit, ['tree','tree','cafe',26,44,21], ['counter','counter','cafe',70,38,33],
   ['table','table','cafe',51,62,20], ['chair','chair','cafe',39,65,13], ['chair2','chair','cafe',63,65,13],
@@ -156,6 +159,7 @@ export const spawns: Spawn[] = [
   ['cocoa','cocoa','kitchen',49,72], ['mop','mop','kitchen',74,81], ['cloth','cloth','kitchen',64,79],
   ['wrapper','wrapper','kitchen',54,87], ['lumi','lumi','kitchen',19,87,11], ['glass','glass','kitchen',59,64],
   ...kitchenFixtures,
+  kitchenSpill, kitchenCrumbs,
   ['platform','platform','stage',50,44,52], ['rack','rack','stage',87,46,19],
   ['bench','bench','stage',29,71,16], ['bench2','bench','stage',71,71,16],
   ['water','water','stage',11,78], ['mic','mic','stage',64,45], ['glitter','glitter','stage',90,69],

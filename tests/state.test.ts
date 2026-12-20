@@ -151,14 +151,34 @@ test('Vanha keittiötallenne palauttaa väärän aineksen lattialle ja säilytt�
   }
   Object.assign(at(legacy,'milk'),{parent:'oven',link:'input',x:37,y:45});
   Object.assign(at(legacy,'glass'),{parent:'fridge',link:'store'});
+  Object.assign(at(legacy,'cloth'),{parent:'fridge',link:'store'});
+  Object.assign(at(legacy,'mop'),{parent:'fridge',link:'store'});
   legacy.entities.push({id:'legacy-kaakao',def:'chocolate',room:'kitchen',x:72,y:60});
   const {game} = readSave({getItem:key => key === SAVE ? JSON.stringify(legacy) : null});
   assert.equal(at(game,'milk').parent,undefined);
   assert.ok(at(game,'milk').y > 52);
   assert.equal(at(game,'glass').parent,'fridge');
+  for (const id of ['cloth','mop']) {
+    assert.equal(at(game,id).parent,undefined);
+    assert.ok(at(game,id).y > 52);
+  }
   assert.equal(at(game,'legacy-kaakao').def,'chocolate');
   assert.equal(at(game,'kitchen-mouse').def,'mouse');
   assert.ok(decode(JSON.stringify(game)));
+});
+
+test('Kissa saa tähtikeksejä samalta lautaselta. Kaakao säilyy mukissa.', () => {
+  const game = newGame();
+  enterRoom(game,'kitchen');
+  for (const id of ['dough','kitchen-plate']) assert.ok(drag(game,id,'oven').changed);
+  assert.ok(cook(game,at(game,'oven')).changed);
+  assert.ok(drag(game,'kitchen-plate','lumi').changed);
+  assert.equal(at(game,'kitchen-plate').dirty,true);
+  assert.equal(at(game,'kitchen-plate').fill,undefined);
+  for (const id of ['milk','cocoa','kitchen-cup']) assert.ok(drag(game,id,'brewer').changed);
+  assert.ok(cook(game,at(game,'brewer')).changed);
+  assert.equal(drag(game,'kitchen-cup','lumi').changed,false);
+  assert.equal(at(game,'kitchen-cup').fill,'chocolate');
 });
 
 test('Vieras istuu, saa juoman ja astia säilyy tiskaamisessa', () => {

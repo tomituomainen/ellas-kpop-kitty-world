@@ -24,7 +24,7 @@ Vedä esine hahmolle, huonekalulle tai vapaaseen kohtaan. Voit myös napauttaa e
 
 Kissakahvilassa voit laskea esineen tai kissan lattialle ja nostaa mukin pöydälle. Valitse **Täydennä vitriini** saadaksesi astiat hyllyille. Vedä kannu mukille, kakku tai muffinssi lautaselle ja kissanruokapussi ruokakuppiin. Vedä kissa WC-ovelle tai käytä ✓-merkkiä. Ellan WC-merkki löytyy taaemmalta tasolta vasemman oven kohdalta.
 
-Keittiössä valitse **Tee herkkuja** tai napauta laitetta. Ohje näyttää, mitkä ainekset ja astia tarvitaan. Lisää ne painikkeilla tai siirtämällä. Tarjoa valmis herkku Ellalle tai vie se kahvilaan. Hyllyltä saa lisää tavaroita painikkeella **Täydennä tarvikkeet**. Likaiset astiat voi pestä ja tyhjään lasiin voi ottaa vettä pesualtaalta.
+Keittiössä valitse **Tee herkkuja** tai napauta laitetta. Lisää ohjeen ainekset ja astia painikkeilla tai siirtämällä. Käynnistä valmistus napauttamalla valmista laitetta tai sen toimintotekstiä. Tarjoa herkku Ellalle, vie se kahvilaan tai anna tähtikeksi kissalle. Hyllyltä saa lisää tavaroita painikkeella **Täydennä tarvikkeet**. Altaalla voi pestä kädet ja astiat sekä täyttää tyhjän lasin vedellä.
 
 ## Määrittely ja jatkaminen
 

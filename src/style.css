@@ -144,7 +144,7 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 .cafe-board .sprite:is(.sprite-food,.sprite-catfood,.sprite-dish,.sprite-dirty,.art-pot) { min-width: 20px; min-height: 20px; }
 .cafe-board .sprite[data-link="display"] { min-width: 20px; min-height: 20px; }
 .cafe-board .sprite[data-link="topping"] { min-width: 12px; min-height: 12px; clip-path: inset(0 10% 15% 10%); }
-.cafe-board .sprite:not(.player) .name { top: 87%; }
+.cafe-board .sprite:not(.player) .name { top: var(--name-top, 87%); }
 .cafe-board .sprite .name { font-size: clamp(.62rem,1.1vw,.82rem); }
 .kitchen-board .art-pantry { max-width: none; width: clamp(210px, 53%, 530px); height: clamp(46px, 13%, 102px); border-radius: 12%; }
 .kitchen-board .art-pantry .figure { height: 100%; }
@@ -153,6 +153,13 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 .kitchen-board.fridge-open [data-item="fridge"] { filter: drop-shadow(0 0 5px #fff); }
 .kitchen-board .recipe-active .figure { filter: drop-shadow(0 0 4px #fff5a9); }
 .kitchen-board .recipe-active .name { width: max-content; max-width: min(24vw, 128px); white-space: normal; background: #fff7db; }
+.kitchen-board .device-command {
+  pointer-events: auto; width: max-content; min-height: 28px; display: grid; align-content: center;
+  padding: 3px 8px; border: 1px solid #8a627c; background: #fff3cc; font-weight: 850;
+}
+.kitchen-board .recipe-active:has(.device-command) { z-index: 240 !important; }
+.kitchen-board [data-item="sink"] { z-index: 115 !important; }
+.kitchen-board [data-item="sink"] .device-command { --name-top: -12%; background: #e7f8ff; }
 .kitchen-board .sprite:is([data-link="input"],[data-link="store"]) { min-width: 20px; min-height: 20px; }
 .kitchen-board .sprite[data-link="output"] { min-width: 32px; min-height: 32px; }
 .kitchen-board .sprite[data-link="output"] .name { top: 72%; background: #fff7db; }

@@ -22,13 +22,13 @@ Muilla pelihahmoilla ja irtoesineillä on vetovalinta. Ellaa ohjataan nuolilla, 
 | Y4 | Lelu, myös mikrofoni | Kissa | Ei paikkaehtoa. | Kissa leikkii. Lelu jää lähtöpaikkaansa. |
 | Y5 | Asu | Ihminen | Ei vaadi vapaata syliä. | Hahmo pukee uuden asun. Vanha asu jää hahmon viereen. |
 | Y6 | Kissa tai irtoesine | Ihminen | Yksi kannettava. Raaka-aineita, kissanruokaa ja valmiita annoksia ei kanneta. Ruokinta, pukeminen ja Ellan hygienia käsitellään ensin. | Kissa tai tavara kulkee hahmon mukana. Varattu syli hylkää uuden kannettavan. |
-| Y7 | Moppi tai siivousliina | Tahra tai muruset | Sotkun on oltava samassa huoneessa. | Sotku poistuu. Väline jää lähtöpaikkaansa. |
+| Y7 | Moppi tai siivousliina | Tahra tai muruset | Sotkun on oltava samassa huoneessa. Keittiössä moppi sopii lätäkköön ja siivousliina työtason muruihin. | Sotku poistuu. Väline jää lähtöpaikkaansa. |
 | Y8 | Hammasharja tai pyyhe | Ella | Ei vaadi vapaata syliä. | Ella pesee hampaat tai pesee ja kuivaa kasvot. Väline jää lähtöpaikkaansa. |
 | Y9 | Kahvikannu tai muki | Muki tai kahvikannu | Mukin pitää olla tyhjä ja puhdas. | Muki täyttyy samassa kohdassa. Kannu säilyy lähtöpaikassaan. |
 
 Täyttäessä voit valita kumman tahansa esineen ensin ja vedossa osua myös astian kosketusalueen reunaan. Yhdistäminen toimii, kun esineet ovat samassa huoneessa, myös kalusteilla ja sylissä. ✓-merkki auttaa, jos toinen esine peittää astiaa.
 
-Kissan napauttaminen silittää kissaa. Jos irtoesine tai hahmo on jo valittu, eri kissan napauttaminen yrittää ensin sijoitusta. Yhdistelmät, joita näillä sivuilla ei sallita, hylätään. Kissanruoka sopii kissalle ja kissakahvilassa myös Kakkupala käy kissalle. Keittiössä tyhjän tai likaisen astian tarjoiluyritys säilyttää astian lähtöpaikassa.
+Kissan napauttaminen silittää kissaa. Jos irtoesine tai hahmo on jo valittu, eri kissan napauttaminen yrittää ensin sijoitusta. Yhdistelmät, joita näillä sivuilla ei sallita, hylätään. Kissanruoka ja tähtikeksit sopivat kissalle. Kissakahvilassa myös Kakkupala käy kissalle. Keittiössä tyhjän tai likaisen astian tarjoiluyritys säilyttää astian lähtöpaikassa. Keittiön lätäköllä ja työtason muruilla on [omat siivoussääntönsä](kitchen.md).
 
 ## Testitapaukset
 
