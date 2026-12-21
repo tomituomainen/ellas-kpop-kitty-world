@@ -6,15 +6,17 @@ Valitse huoneen toimintopaneelista **Ella lavalle**, siirrä ystävä lavalle ta
 
 **Aloita keikka** vaatii vähintään yhden ihmisen lavalle. Seinän **Valot**-katkaisin vaihtaa pinkin ja sinisen välillä myös ennen keikkaa. Keikan aikana sivupaneeliin ilmestyy viisi tehostetta. **Tanssi** liikuttaa kaikkia lavalle sijoitettuja hahmoja sivusuunnassa ja **Pompi** liikuttaa samoja hahmoja ylöspäin ja takaisin paikalle. **Konfetti** käynnistää koko pelialueen sateen, **Savu** tuo hetkeksi lavalle pilven ja **Tuli** näyttää lyhyet suuret lieskat lavan etureunassa. **Lopeta keikka** pysäyttää musiikin ja tehosteet. Konfetin, valon ja keikan tila tallentuvat. Tanssi, pomput, savu ja tuli päättyvät itsestään ja käynnistyvät uudelleen painamalla.
 
-Vieraiden siirtoon saliin käytetään **Tuo hahmo tänne** -valikkoa. **Kutsu Nova** tuo Novan mukaan myös ensimmäisellä pelikerralla. Vieraan voi siirtää kotiin ovesta tai paneelin **Ohjaa vieras ulos** -painikkeesta. Napauta vaaterekkiä tai avaa se paneelista valitaksesi hatun Ellalle. Hatut voi myös vetää Ellalle, kuten paidan. **Riisu hattu** palauttaa hatun vaaterekin viereen. Myös edellinen hattu palaa rekille, kun Ella pukee toisen hatun.
+**Tuo hahmo tänne** -valikossa voi valita myös Novan. Napauta poistumisovea ja valitse kotiin lähtevä ihminen tai kissa. Hahmon voi myös viedä ovelle vetämällä tai ✓-merkistä. Ella jää saliin.
+
+Napauta vaaterekkiä. **Pue** pukee valitun asun tai asusteen Ellalle ja **Palauta** siirtää päällä olevan kappaleen takaisin rekkiin. Asun palautus pukee Ellalle arkiasun. Ella voi käyttää yhtä asua, hattua, maskia ja laseja yhtä aikaa. Vaihto palauttaa saman lajin edellisen kappaleen rekkiin. Rekissä on lava-asu, punainen sydänasu, sininen tähtiasu, valkea K-Pop-asu, kaksi hattua, musta pitsinen Felicia-maski ja suuret mustat Felicia-aurinkolasit.
 
 | Sääntö | Kohde | Siirrettävä | Ehto ja kapasiteetti | Tulos tai hylkäys |
 | --- | --- | --- | --- | --- |
 | S1 | Lava `platform` | Ihminen tai kissa | Yhteensä viisi paikkaa. | Hahmo näkyy lavalla. Täysi lava hylkää uuden hahmon. Irtoesineitä ei sijoiteta lavalle. |
 | S2 | Yleisöpenkit `bench`, `bench2` | Ihminen | Yksi henkilö penkkiä kohti. | Hahmo istuu yleisössä. Kissat ja irtoesineet hylätään. |
-| S3 | Vaaterekki `rack` | Irtoesine | Kuusi esinettä. | Esine piiloutuu rekkiin. Napauta rekkiä ilman valintaa ja valitse esine noutaaksesi sen. |
-| S4 | Poistumisovi `stage-exit` | Vieras | Ihminen, kuten Sumi tai Nova. | Vieras ja hänen kannettavansa siirtyvät Ellan kotiin. Ella jää keikkasaliin. |
-| S5 | Ella | Hattu | Ellalla voi olla yksi hattu. | Hattu kulkee Ellan mukana. Vaihdossa aiempi hattu palaa rekille keikkasalissa ja laskeutuu Ellan viereen muissa huoneissa. |
+| S3 | Vaaterekki `rack` | Irtoesine | Asut ja asusteet sekä enintään kuusi muuta esinettä. | Napauta rekkiä ja pue asuste tai nouda tavara. |
+| S4 | Poistumisovi `stage-exit` | Vieras tai kissa | Ella jää saliin. | Valittu hahmo ja hänen kannettavansa siirtyvät Ellan kotiin. |
+| S5 | Ella | Asu, hattu, maski tai lasit | Yksi kutakin. | Asu tai asuste kulkee Ellan mukana. Vaihdossa aiempi kappale palaa rekkiin keikkasalissa. |
 | S6 | Valokatkaisin `stage-switch` | — | Kiinteä seinäkatkaisin. | Katkaisin toimii napauttamalla. Pudotettu hahmo tai esine jää lähtöpaikkaansa. |
 
 ## Testitapaukset
@@ -33,8 +35,10 @@ Vieraiden siirtoon saliin käytetään **Tuo hahmo tänne** -valikkoa. **Kutsu N
 | S3 | - | sumi > rack | ei | - |
 | S4 | mic > sumi | sumi > stage-exit | kyllä | {"sumi":{"room":"home","parent":null},"mic":{"room":"home","parent":"sumi","link":"carry"},"$":{"room":"stage"}} |
 | S4 | @ella | ella > stage-exit | ei | - |
-| S4 | - | disco > stage-exit | ei | - |
+| S4 | - | disco > stage-exit | kyllä | {"disco":{"room":"home","parent":null},"$":{"room":"stage"}} |
 | S5 | @ella | starhat > ella | kyllä | {"starhat":{"parent":"ella","link":"wear"}} |
-| S5 | @ella; starhat > ella | bowhat > ella | kyllä | {"starhat":{"parent":null,"x":83,"y":58},"bowhat":{"parent":"ella","link":"wear"}} |
+| S5 | @ella; starhat > ella | bowhat > ella | kyllä | {"starhat":{"parent":"rack","link":"store"},"bowhat":{"parent":"ella","link":"wear"}} |
+| S5 | @ella; heart-show > ella | star-show > ella | kyllä | {"heart-show":{"parent":"rack","link":"store"},"star-show":{"parent":"ella","link":"wear"}} |
+| S5 | @ella; felicia-mask > ella | felicia-glasses > ella | kyllä | {"felicia-mask":{"parent":"ella","link":"wear"},"felicia-glasses":{"parent":"ella","link":"wear"}} |
 | S5 | - | starhat > sumi | ei | - |
 | S6 | - | mic > stage-switch | ei | - |

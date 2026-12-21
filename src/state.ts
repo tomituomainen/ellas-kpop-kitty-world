@@ -1,4 +1,4 @@
-import { cafeDisplay, cafeExit, cafeFloor, cafeSlots, cafeWcReturn, catalog, definition, floorWalk, fridgePickup, kitchenCrumbs, kitchenDisplay, kitchenFixtures, kitchenPaper, kitchenSpill, kitchenToolShelf, phases, recipes, rooms, spawns, stageProps, supplies, walkRooms } from './content.js';
+import { cafeDisplay, cafeExit, cafeFloor, cafeSlots, cafeWcReturn, catalog, definition, floorWalk, fridgePickup, kitchenCrumbs, kitchenDisplay, kitchenFixtures, kitchenPaper, kitchenSpill, kitchenToolShelf, novaHome, phases, recipes, rooms, spawns, stageProps, stageWardrobe, supplies, walkRooms } from './content.js';
 import type { Def, Kind, KitchenMeal, Room, Spawn, WalkLevel } from './content.js';
 
 export type Link = 'carry' | 'store' | 'seat' | 'input' | 'output' | 'surface' | 'display' | 'topping' | 'wear';
@@ -17,7 +17,10 @@ export type Game = {
 export const SAVE = 'ellankittyworld-v1';
 export const BACKUP = SAVE + '-backup';
 const roomExists = (id: unknown) => rooms.some(room => room.id === id);
-const movable = new Set<Kind>(['person','cat','food','ingredient','catfood','toy','outfit','hat','dish','dirty','tool','trash']);
+export const costumeKinds = ['outfit','hat','mask','glasses'] as const;
+export type CostumeKind = typeof costumeKinds[number];
+export const isCostume = (kind: Kind): kind is CostumeKind => costumeKinds.some(category => category === kind);
+const movable = new Set<Kind>(['person','cat','food','ingredient','catfood','toy',...costumeKinds,'dish','dirty','tool','trash']);
 const characters = new Set<Kind>(['person', 'cat']);
 export const itemKind = (item: Entity) => item.dirty ? 'dirty' : definition(item.def).kind;
 export const serving = (game: Game, item: Entity) => item.fill ??
@@ -35,17 +38,24 @@ export function fillingPair(first: Entity, second: Entity) {
 export const find = (game: Game, id: string) => game.entities.find(item => item.id === id);
 export const children = (game: Game, id: string, link?: Link) =>
   game.entities.filter(item => item.parent === id && (!link || item.link === link));
-export const wornHat = (game: Game) => children(game,'ella','wear')[0];
+export const wornCostume = (game: Game, kind: CostumeKind) =>
+  children(game,'ella','wear').find(item => itemKind(item) === kind);
+export const costumeOnElla = (game: Game, kind: CostumeKind) =>
+  wornCostume(game,kind)?.def ?? (kind === 'outfit' ? find(game,'ella')?.outfit : undefined);
 
-export function removeHat(game: Game): Result {
-  const hat = wornHat(game);
-  if (!hat) return no('Ellalla ei ole hattua.');
+export function returnCostume(game: Game, kind: CostumeKind): Result {
   const ella = find(game,'ella')!;
-  detach(hat);
-  const rackSpot = ella.room === 'stage' ? stageProps.find(([,def]) => def === hat.def) : undefined;
-  hat.x = rackSpot?.[3] ?? clamp(ella.x - 9,7,93);
-  hat.y = rackSpot?.[4] ?? clamp(ella.y + 5,15,89);
-  return okay('Ella riisui hatun.',ella.id);
+  const legacy = kind === 'outfit' && ella.outfit && ella.outfit !== 'casual' ? ella.outfit : undefined;
+  const item = wornCostume(game,kind) ?? (legacy ? add(game,legacy,ella.room,ella.x,ella.y) : undefined);
+  if (!item) return no('Ellalla ei ole palautettavaa asustetta.');
+  if (kind === 'outfit') ella.outfit = 'casual';
+  if (ella.room === 'stage') attach(game,item,find(game,'rack')!,'store');
+  else {
+    detach(item);
+    item.x = clamp(ella.x-9,7,93);
+    item.y = clamp(ella.y+5,15,89);
+  }
+  return okay(definition(item.def).name + ' palautettu.',ella.id);
 }
 const outfitFor = (id: Def) => id === 'nova' ? 'glitter' : 'casual';
 
@@ -65,6 +75,8 @@ export function newGame(): Game {
     item.slot = cafeDisplay.indexOf(id);
   }
   stockKitchen(game, true);
+  const rack = find(game,'rack')!;
+  for (const [id] of stageWardrobe) attach(game,find(game,id)!,rack,'store');
   return game;
 }
 
@@ -357,7 +369,9 @@ function planDrop(game: Game, id: string, x: number, y: number, targetId?: strin
     });
   }
   if (dest === 'exit' && (cafe || game.room === 'stage')) {
-    if (source !== 'person' || id === 'ella') return reject('Ovi on vieraita varten.');
+    if (id === 'ella' || (source !== 'person' && !(game.room === 'stage' && source === 'cat'))) {
+      return reject('Ovi on vieraita varten.');
+    }
     return allow('Ohjaa ulos', () => {
       const room = game.room;
       transfer(game, id, 'home');
@@ -458,16 +472,17 @@ function planDrop(game: Game, id: string, x: number, y: number, targetId?: strin
         : okay(name + ' innostui leikkimään!', target.id);
     });
   }
-  if (source === 'hat' && dest === 'person') {
-    if (target.id !== 'ella') return reject('Tämä hattu sopii Ellalle.');
-    return allow('Vaihda hattu', () => {
-      if (wornHat(game)) removeHat(game);
+  if (isCostume(source) && dest === 'person' && (source !== 'outfit' || (target.id === 'ella' && game.room === 'stage'))) {
+    if (target.id !== 'ella') return reject('Tämä asuste sopii Ellalle.');
+    return allow('Pue ' + definition(item.def).name.toLowerCase(), () => {
+      if (item !== wornCostume(game,source)) returnCostume(game,source);
       attach(game,item,target,'wear');
       return okay('Ellalla on nyt ' + definition(item.def).name.toLowerCase() + '!',target.id);
     });
   }
   if (source === 'outfit' && dest === 'person') {
     return allow('Vaihda asu', () => {
+      if (target.id === 'ella' && wornCostume(game,'outfit')) returnCostume(game,'outfit');
       const next = item.def;
       item.def = target.outfit ?? 'casual';
       detach(item);
@@ -605,7 +620,9 @@ function planDrop(game: Game, id: string, x: number, y: number, targetId?: strin
         return okay(definition(item.def).name + ' vitriinissä.', item.id, 'land');
       });
     }
-    if (children(game, target.id, 'store').filter(child => child !== item).length >= 6) return reject('Säilytyspaikka on täynnä.');
+    const counted = children(game,target.id,'store').filter(child =>
+      child !== item && (target.id !== 'rack' || !isCostume(itemKind(child))));
+    if (!(target.id === 'rack' && isCostume(source)) && counted.length >= 6) return reject('Säilytyspaikka on täynnä.');
     return allow('Laita talteen · ' + name, () => {
       attach(game, item, target, 'store');
       return okay('Tallessa kaapissa. Napauta kalustetta noutaaksesi.', target.id, kitchen ? 'land' : undefined);
@@ -813,6 +830,25 @@ export function decode(raw: string | null): Game | undefined {
       ids.set(id,item);
       game.entities.push(item);
     }
+    if (!ids.has('nova')) {
+      const [id,def,room,x,y,size] = novaHome;
+      const nova = add(game,def,room,x,y,id);
+      nova.size = size;
+      ids.set(id,nova);
+    }
+    const rack = ids.get('rack');
+    if (!rack) return;
+    for (const [id,def,room,x,y,size] of stageWardrobe) {
+      if (ids.has(id)) continue;
+      const item = add(game,def,room,x,y,id);
+      item.size = size;
+      const ella = ids.get('ella');
+      if (id === 'glitter' && ella?.outfit === 'glitter') {
+        attach(game,item,ella,'wear');
+        ella.outfit = 'casual';
+      } else attach(game,item,rack,'store');
+      ids.set(id,item);
+    }
     const oldKitchen = !ids.has('pantry') && !ids.has('worktop');
     for (const [id, def, room, x, y, size] of kitchenFixtures) {
       if (ids.has(id)) continue;
@@ -831,8 +867,10 @@ export function decode(raw: string | null): Game | undefined {
     for (const item of ids.values()) {
       if (!item.parent) continue;
       if (item.link === 'wear') {
-        if (item.parent !== 'ella' || itemKind(item) !== 'hat' || slots.has('ella:hat')) return;
-        slots.add('ella:hat');
+        const kind = itemKind(item);
+        const key = 'ella:' + kind;
+        if (item.parent !== 'ella' || !isCostume(kind) || slots.has(key)) return;
+        slots.add(key);
       }
       const seen = new Set([item.id]);
       for (let ancestor = item.parent; ancestor;) {

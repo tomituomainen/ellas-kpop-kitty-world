@@ -1,5 +1,19 @@
 # Edistyminen
 
+## 21.12.2026 · Keikkasalin vaaterekki ja liike
+
+Nova löytyy **Tuo hahmo tänne** -valikosta. Poistumisovesta voi lähettää vieraan tai kissan kotiin. Vaaterekin oma näkymä näyttää Ellan yllä olevat vaatteet ja asusteet sekä niiden **Palauta**-toiminnot. Uutena ovat punainen sydänasu, sininen tähtiasu, valkea K-Pop-asu, pitsinen Felicia-maski ja Felicia-aurinkolasit. [Story 14](stories/14-keikkasalin-vapaa-leikki.md) · [Huonesäännöt](room-rules/stage.md)
+
+Tanssin sivuliike, pomppujen korkeus, konfetin putoaminen ja savun suunnanvaihto tarkistetaan selaimessa mittaamalla näkymän koordinaatteja. Valitut tehosteet liikkuvat myös vähennetyn liikkeen tilassa.
+
+`npm.cmd run lint`, `npm.cmd test` (137 testiä) ja `npm.cmd run build` läpäisivät. Selainkoonnissa `npm.cmd run test:e2e -- --workers=2 --output=test-results/story-14-vaaterekki` läpäisi 39 testiä ja ohitti kaksi selainprofiilin mukaan. Kahvilan pöytätaso- ja mattotesti osui Android-emulaatiossa 45 sekunnin aikarajaan ja läpäisi yhden työntekijän uusinnassa.
+
+Lopullisella koosteella läpäisi kuusi kohdennettua testiä komennolla `npm.cmd run test:e2e -- --workers=1 --grep 'Keikan ohjaimet|Keikkasalin ovi|Vapaa leikki kahvilassa · pöytätaso' --output=test-results/story-14-vaaterekki-lopullinen`. Lisäksi kaksi Androidin vaakatestiä läpäisi asetuksella `$env:KITTY_CAFE_LANDSCAPE='1'` ja komennolla `npm.cmd run test:e2e -- --project=android-emulaatio --grep 'Keikan ohjaimet|Keikkasalin ovi' --output=test-results/story-14-vaaterekki-vaaka-lopullinen`. [Vaaterekki työpöydällä](../test-results/story-14-vaaterekki-lopullinen/game.e2e.ts-Keikkasalin-ov-f23a4--toimivat-suoraan-huoneesta-työpöytä/vaaterekki.png) · [Androidin pystynäkymä](../test-results/story-14-vaaterekki-lopullinen/game.e2e.ts-Keikkasalin-ov-f23a4--toimivat-suoraan-huoneesta-android-emulaatio/vaaterekki.png)
+
+Vaakanäkymässä nimilappuja ja korkeimman pompun kohdalla osa hahmosta voi leikkautua pelialueen reunaan. [Keikka vaakanäkymässä](../test-results/story-14-vaaterekki-vaaka-lopullinen/game.e2e.ts-Keikan-ohjaime-5c711--ja-offline-uudelleenlataus-android-emulaatio/keikka-kaynnissa.png) · [Vaaterekki vaakanäkymässä](../test-results/story-14-vaaterekki-vaaka-lopullinen/game.e2e.ts-Keikkasalin-ov-f23a4--toimivat-suoraan-huoneesta-android-emulaatio/vaaterekki.png)
+
+`node scripts/package.mjs` loi päivitetyn [paikallisen ZIP-paketin](../release/ellas-kpop-kitty-world.zip). Sen yhdeksän tiedostoa täsmäävät tuotantokoosteeseen. SHA-256 `7bcbca0e3f784a8e35635c46f44460ba598d4c3cca1a3cdcf2d146c1181b2a6f`. Fyysisen Android-laitteen kokeilu on avoin.
+
 ## 20.12.2026 · Keikkasalin tehosteet, poistumisovi ja hatut
 
 Keikkasalissa keikan ohjaimet, näyttämötehosteet, vaaterekki ja vieraan poistuminen löytyvät sivupaneelista. Seinän katkaisin vaihtaa lavavalot. Keikalla voi tanssia, pomppia, käynnistää koko pelialueen konfettisateen, leijuttaa savua tai sytyttää näyttämön etuosan lieskat hetkeksi. Vieras pääsee kotiin myös ovesta. Ellalla on kaksi vaihdettavaa hattua, jotka näkyvät päässä ja kulkevat mukana. [Story 14](stories/14-keikkasalin-vapaa-leikki.md) · [Säännöt](room-rules/stage.md)

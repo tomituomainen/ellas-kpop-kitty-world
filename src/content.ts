@@ -60,7 +60,7 @@ export const phases = [
   ['19.00', 'Keikka-aika'], ['22.00', 'Iltapuuhat'], ['23.00', 'Uniaika'],
 ] as const;
 
-export type Kind = 'person' | 'cat' | 'food' | 'ingredient' | 'catfood' | 'toy' | 'outfit' | 'hat' |
+export type Kind = 'person' | 'cat' | 'food' | 'ingredient' | 'catfood' | 'toy' | 'outfit' | 'hat' | 'mask' | 'glasses' |
   'dish' | 'dirty' | 'tool' | 'mess' | 'trash' | 'seat' | 'petbed' | 'tree' |
   'table' | 'storage' | 'device' | 'sink' | 'bin' | 'stage' | 'bed' | 'bath' |
   'gift' | 'secret' | 'door' | 'exit' | 'window' | 'switch';
@@ -99,6 +99,11 @@ export const catalog = {
   glitter: { name: 'Lava-asu', kind: 'outfit', art: 'shirt', color: '#9070da' },
   party: { name: 'Juhla-asu', kind: 'outfit', art: 'shirt', color: '#fc8cbc' },
   casual: { name: 'Arkiasu', kind: 'outfit', art: 'shirt', color: '#f3a3b8' },
+  heartShow: { name: 'Punainen sydänasu', kind: 'outfit', art: 'heart-shirt', color: '#d93659' },
+  starShow: { name: 'Sininen tähtiasu', kind: 'outfit', art: 'star-shirt', color: '#3989e2' },
+  popShow: { name: 'Valkea K-Pop-asu', kind: 'outfit', art: 'pop-shirt', color: '#fffafc' },
+  feliciaMask: { name: 'Felicia-maski', kind: 'mask', art: 'lace-mask', color: '#24212c' },
+  feliciaGlasses: { name: 'Felicia-lasit', kind: 'glasses', art: 'dark-glasses', color: '#23202c' },
   starhat: { name: 'Tähtihattu', kind: 'hat', art: 'starhat', color: '#ce91eb' },
   bowhat: { name: 'Rusettihattu', kind: 'hat', art: 'bowhat', color: '#ffaccc' },
   cup: { name: 'Muki', kind: 'dish', art: 'cup', color: '#ffd7ed' },
@@ -147,9 +152,18 @@ export const cafeExit: Spawn = ['exit', 'exit', 'cafe', 8, 68, 11];
 export const stageProps: Spawn[] = [
   ['stage-exit','stageExit','stage',12,42,15],
   ['stage-switch','stageSwitch','stage',19,19,7],
+];
+export const stageWardrobe: Spawn[] = [
+  ['glitter','glitter','stage',90,69],
   ['starhat','starhat','stage',83,58,7],
   ['bowhat','bowhat','stage',91,58,7],
+  ['heart-show','heartShow','stage',87,46],
+  ['star-show','starShow','stage',87,46],
+  ['pop-show','popShow','stage',87,46],
+  ['felicia-mask','feliciaMask','stage',87,46],
+  ['felicia-glasses','feliciaGlasses','stage',87,46],
 ];
+export const novaHome: Spawn = ['nova','nova','home',73,72,13];
 export const kitchenFixtures: Spawn[] = [
   ['pantry','pantry','kitchen',54,19,49],
   ['worktop','worktop','kitchen',48,78,33],
@@ -175,8 +189,9 @@ export const spawns: Spawn[] = [
   kitchenSpill, kitchenCrumbs,
   ['platform','platform','stage',50,44,52], ['rack','rack','stage',87,46,19],
   ...stageProps,
+  ...stageWardrobe,
   ['bench','bench','stage',29,71,16], ['bench2','bench','stage',71,71,16],
-  ['water','water','stage',11,78], ['mic','mic','stage',64,45], ['glitter','glitter','stage',90,69],
+  ['water','water','stage',11,78], ['mic','mic','stage',64,45],
   ['disco','disco','stage',51,79,12], ['tahti','tahti','stage',82,84,11], ['sumi','sumi','stage',39,83,13],
   ['bed','bed','home',25,52,30], ['cabinet','cabinet','home',53,38,19], ['bath','bath','home',83,44,22],
   ['pajamas','pajamas','home',50,66], ['party','party','home',61,67], ['brush','brush','home',83,61],
@@ -184,6 +199,7 @@ export const spawns: Spawn[] = [
   ['petbed2','petbed','home',17,79,16], ['mochi','mochi','home',28,86,11],
   ['pippuri','pippuri','home',41,76,11], ['helmi','helmi','home',83,83,11], ['mouse','mouse','home',8,88],
   ['crumbs','crumbs','home',51,86], ['juice','juice','home',35,62],
+  novaHome,
 ];
 export const cafeFloor = { left: 6, right: 94, top: 290 / 5.6, bottom: 94 };
 // Kannattelupisteet kalustekuvan SVG-koordinaateissa.

@@ -36,7 +36,10 @@ export function art(key: string, c = '#dbb1ec', filled = false) {
     case 'cake': return wrap(path('M17 40 67 19 87 49v30L17 84Z',c)+path('M17 40 67 19 87 49l-70 5Z','#fff4e1')+path('M17 67 87 62')+ellipse(62,23,10,7,'#f282ad'));
     case 'yarn': return wrap(ellipse(46,51,30,30,c)+path('M23 33q27 3 45 34M34 24q27 6 43 29M17 48q29 8 38 32M23 67q13-8 22-25M53 78q10 10 21 4 7-5 14 0'));
     case 'mouse': return wrap(path('M65 70q20 16 26 1')+ellipse(44,61,30,19,c)+ellipse(27,45,11,12,'#f7b4ca')+ellipse(12,65,5,4,'#b67fa4')+ellipse(22,61,2.5,2.5,ink,'stroke="none"'));
-    case 'shirt': return wrap(path('M36 21q14 15 28 0l23 13-9 22-12-5v31H34V51l-12 5-9-22Z',c)+badge(38,39,.24,'#fff3d4',heart));
+    case 'shirt': case 'heart-shirt': case 'star-shirt': case 'pop-shirt':
+      return wrap(path('M36 21q14 15 28 0l23 13-9 22-12-5v31H34V51l-12 5-9-22Z',c)+shirtDetail(key,38,39,.24));
+    case 'lace-mask': return wrap('<g transform="translate(-32 -39) scale(1.65)">'+faceMask(c)+'</g>');
+    case 'dark-glasses': return wrap('<g transform="translate(-23 -17) scale(1.45)">'+darkGlasses(c)+'</g>');
     case 'mop': return wrap(path('M48 72 68 13q1-4-4-6-4-1-6 4L39 69Z','#f4be9e')+path('M36 64h16q15 9 21 21-11 5-24-1-8 8-24 3-8-1-10-5Z',c)+path('M30 80l10-11m9 12-1-11m15 12-9-10'));
     case 'cloth': return wrap(path('M15 49 59 22l26 29-8 25-47 8Z',c)+path('M15 49 48 59 85 51M48 59l-5 20'));
     case 'paper-ball': return wrap(
@@ -101,9 +104,30 @@ function hatShape(icon: string, color: string) {
     (icon === 'starhat' ? badge(41,10,.18,'#fff1a4') : path('M50 24Q34 10 35 24t15 3q15 11 15-3t-15 0Z','#fcea9e'));
 }
 
+function shirtDetail(icon: string, x: number, y: number, size: number) {
+  if (icon === 'pop-shirt') {
+    return '<g transform="translate('+x+' '+y+') scale('+size+')">'+
+      path('M7 64 43 26 52 41 83 9 91 19 51 65 40 49 17 75Z','#af81e7')+
+      path('M23 90h58m-42 9h43','none')+'</g>';
+  }
+  return badge(x,y,size,icon === 'heart-shirt' ? '#fff0f8' : '#fff3d4',icon === 'star-shirt' ? star : heart);
+}
+
+function faceMask(color: string) {
+  return path('M30 50 24 46m46 4 6-4M30 50q10 3 20-3 10 6 20 3l-2 12q-5 7-18 8-13-1-18-8Z',color)+
+    '<g fill="none" stroke="#ad9ab0" stroke-width="1.15">'+
+    path('M34 54q4 8 8 0 4 10 8 0 4 10 8 0 4 8 8 0M36 61q7-6 14 4 7-10 14-4')+
+    '</g>'+[39,46,54,61].map(x => ellipse(x,59,1.1,1.1,'#e1cddb','stroke="none"')).join('');
+}
+
+function darkGlasses(color: string) {
+  return path('M23 39q15-4 26 3 1 1 2 0 11-7 26-3-1 16-9 19-12 3-16-9h-4q-4 12-16 9-8-3-9-19Z',color)+
+    '<g stroke="#c1aec9" stroke-width="1.5">'+path('M28 43l9-1m18 2 11-2')+'</g>';
+}
+
 export function stageEffectsArt() {
   const confetti = Array.from({length: 105},(_,i) =>
-    '<i style="--column:'+((i*37)%105 / 104 * 100)+'%;--rest-y:'+((i*61)%99)+'%;--delay:-'+((i*23)%101 / 17)+'s;--fall:'+(2.6+(i%11)*.19)+'s;--hue:'+((i*71)%360)+';--sway:'+(i%2 ? 31 : -34)+'px"></i>').join('');
+    '<i style="--column:'+((i*37)%105 / 104 * 100)+'%;--delay:-'+((i*23)%101 / 17)+'s;--fall:'+(2.6+(i%11)*.19)+'s;--hue:'+((i*71)%360)+';--sway:'+(i%2 ? 31 : -34)+'px"></i>').join('');
   const smoke = '<svg class="stage-smoke" viewBox="0 0 300 110" preserveAspectRatio="none"><defs><radialGradient id="smoke-cloud"><stop stop-color="#fffafd"/><stop offset=".7" stop-color="#e9ddf7" stop-opacity=".85"/><stop offset="1" stop-color="#d5c5ec" stop-opacity="0"/></radialGradient></defs>'+
     [[44,76,44,29],[90,57,62,43],[150,70,72,37],[216,49,60,44],[263,72,37,29]].map(([x,y,rx,ry]) =>
       ellipse(x,y,rx,ry,'url(#smoke-cloud)','stroke="none"')).join('')+'</svg>';
@@ -115,7 +139,7 @@ export function stageEffectsArt() {
   return '<div class="stage-confetti">'+confetti+'</div>'+smoke+fire;
 }
 
-export function character(def: Def, outfit?: Def, pose?: string, hat?: Def) {
+export function character(def: Def, outfit?: Def, pose?: string, accessories?: {hat?: Def; mask?: Def; glasses?: Def}) {
   const d = definition(def);
   const closed = pose === 'sleep';
   if(d.kind === 'cat') {
@@ -144,14 +168,16 @@ export function character(def: Def, outfit?: Def, pose?: string, hat?: Def) {
       : def === 'nova' ? path('M69 25q20-18 25-1 2 10-7 23L72 42Z',d.color) : '')+
     rect(35,79,12,14,skin,6)+rect(53,79,12,14,skin,6)+
     path('M33 72q-11-1-12 10 0 5 7 4l10-7m29-7q11-1 12 10 0 5-7 4l-10-7',skin)+
-    path('M36 65h28l9 19q-22 8-46 0Z',clothes)+badge(43,69,.15,'#fff4b6',outfit === 'pajamas' ? star : heart)+
+    path('M36 65h28l9 19q-22 8-46 0Z',clothes)+shirtDetail(outfit === 'pajamas' ? 'star-shirt' : outfit ? definition(outfit).art : 'shirt',43,69,.15)+
     ellipse(50,36,33,29,d.color)+ellipse(25,49,6,8,skin)+ellipse(75,49,6,8,skin)+
     path('M24 39q4-11 16-14 6 13 34 12l1 13q-2 17-25 18-21-1-25-17Z',skin)+
     path('M22 40q-2-19 20-27 20-5 32 10 7 7 4 15-24 3-36-14-4 11-20 16Z',d.color)+eyes+
     ellipse(31,55,5,2.5,'#e88ca9','stroke="none"')+ellipse(69,55,5,2.5,'#e88ca9','stroke="none"')+
     path('M45 56q5 6 10 0')+
     (def === 'ella' ? badge(61,24,.22,'#f7b6dc',heart) : badge(64,24,.17,'#ffeda1'))+
-    (hat ? '<g transform="translate(9 -1) scale(.82)">'+hatShape(definition(hat).art,definition(hat).color)+'</g>' : ''));
+    (accessories?.mask ? faceMask(definition(accessories.mask).color) : '')+
+    (accessories?.glasses ? darkGlasses(definition(accessories.glasses).color) : '')+
+    (accessories?.hat ? '<g transform="translate(9 -1) scale(.82)">'+hatShape(definition(accessories.hat).art,definition(accessories.hat).color)+'</g>' : ''));
 }
 
 const archedWindow = '<g transform="translate(347 59)"><path d="M0 153V64a73 73 0 0 1 146 0v89Z" fill="#fff3ef" stroke="#ad80b2" stroke-width="5"/><path d="M12 142V65a61 61 0 0 1 122 0v77Z" fill="#c6e8f7"/><path d="M12 117q29-21 58 0 37-30 64-5v30H12Z" fill="#aedcc6"/><path d="M26 66q8-11 17-2 10-7 14 3H26m62 14q10-13 19-1 11-8 16 3H88" fill="#fff7ed"/><path d="M73 9v134M13 90h120" stroke="#fff4ee" stroke-width="5"/><rect x="-7" y="146" width="160" height="10" rx="5" fill="#f3c5da"/></g>';

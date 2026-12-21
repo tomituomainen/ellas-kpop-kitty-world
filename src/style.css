@@ -116,10 +116,11 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 .stage-fire svg { display: block; width: 100%; max-height: 24dvh; }
 @keyframes stage-rain { to { top: 106%; transform: translateX(var(--sway)) rotate(580deg); } }
 @keyframes stage-drift {
-  0% { opacity: 0; transform: translate(-26%,22%) scale(.75); }
-  23% { opacity: .84; }
-  68% { opacity: .71; }
-  100% { opacity: 0; transform: translate(22%,-20%) scale(1.13); }
+  0% { opacity: 0; transform: translate(-22%,18%) scale(.84); }
+  24% { opacity: .92; transform: translate(21%,1%) scale(1.04); }
+  52% { opacity: .88; transform: translate(-20%,-8%) scale(1.06); }
+  78% { opacity: .79; transform: translate(19%,-16%) scale(1.12); }
+  100% { opacity: 0; transform: translate(-9%,-23%) scale(1.2); }
 }
 @keyframes stage-fire-burst {
   0%, 100% { opacity: 0; transform: scaleY(.18); }
@@ -307,6 +308,15 @@ dialog h2 { font-size: clamp(1.2rem,4vw,1.7rem); line-height: 1.08; margin: 2px 
 dialog p { color: var(--muted); margin: 9px 0; line-height: 1.4; }
 dialog .close { position: absolute; z-index: 5; top: 9px; right: 9px; height: 44px; width: 44px; border: 1px solid var(--outline); border-radius: 50%; font-size: 1.45rem; background: #f9edfa; }
 dialog .dialog-actions + .control { margin-top: 8px; }
+.wardrobe .dialog-inner { display: flex; flex-direction: column; max-height: calc(100dvh - 26px); padding: 0; }
+.wardrobe-heading { position: relative; flex: none; padding: 16px 20px 11px; }
+.wardrobe-heading h2 { margin-bottom: 0; }
+.wardrobe-body { min-height: 0; overflow-y: auto; padding: 4px 20px 15px; }
+.wardrobe-current { display: grid; grid-template-columns: minmax(68px,25%) 1fr; gap: 12px; align-items: start; margin-bottom: 12px; }
+.wardrobe-preview { background: #f3e7fb; border-radius: 14px; padding: 5px; }
+.wardrobe-preview svg { display: block; width: 100%; }
+.wardrobe h3 { margin: 0 0 6px; font-size: .95rem; }
+.wardrobe-options { grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); margin-bottom: 9px; }
 dialog select { min-height: 44px; max-width: 100%; margin: 6px 0 11px; border: 1px solid var(--outline); border-radius: 8px; color: var(--ink); background: white; }
 .volume { display: flex; flex-wrap: wrap; flex-direction: column; font-weight: 750; margin: 8px 0 13px; }
 .volume input { accent-color: #8354b0; min-height: 34px; }
@@ -329,8 +339,8 @@ dialog select { min-height: 44px; max-width: 100%; margin: 6px 0 11px; border: 1
 @keyframes heart-up { 0% { opacity: 1; transform: translateY(0) scale(.8) } 75% { opacity: .9; } 100% { opacity: 0; transform: translateY(-31px) scale(1.15) } }
 @keyframes stage-groove { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 @keyframes stage-dance {
-  25% { transform: translateX(-22%) rotate(-9deg); }
-  75% { transform: translateX(22%) rotate(9deg); }
+  25% { transform: translateX(-32%) rotate(-12deg); }
+  75% { transform: translateX(32%) rotate(12deg); }
 }
 @keyframes stage-jump {
   12%, 87% { transform: scaleY(.9); }
@@ -403,6 +413,9 @@ dialog select { min-height: 44px; max-width: 100%; margin: 6px 0 11px; border: 1
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   .feedback-prop { opacity: 1; }
-  .stage-confetti i { top: var(--rest-y); animation: none; transform: rotate(calc(var(--hue) * 1deg)); }
-  .stage-smoke, .stage-fire, .stage-fire span { animation: none !important; }
+  .concert[data-move="dance"] .performing .figure { animation-duration: .75s !important; animation-iteration-count: 3 !important; }
+  .concert[data-move="jump"] .performing .figure { animation-duration: .65s !important; animation-iteration-count: 3 !important; }
+  .confetti-on .stage-confetti i { animation-duration: var(--fall) !important; animation-iteration-count: infinite !important; }
+  [data-smoke="smoke"] .stage-smoke { animation-duration: 5.4s !important; }
+  .stage-fire, .stage-fire span { animation: none !important; }
 }

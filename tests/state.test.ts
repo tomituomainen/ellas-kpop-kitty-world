@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { art, birthdayCake, character, roomArt } from '../src/art.js';
 import { catalog, definition, floorWalk, recipes, rooms, spawns, walkRooms } from '../src/content.js';
-import { assessDrop, BACKUP, SAVE, changeWalkLevel, children, cook, decode, drop, enterRoom, find, invite, nearbyAction, newGame, nextDay, phase, readSave, recipeSupply, restock, storageItems, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useNearbyAction, walk, walkLevel, writeSave } from '../src/state.js';
+import { assessDrop, BACKUP, SAVE, changeWalkLevel, children, cook, costumeOnElla, decode, drop, enterRoom, find, invite, nearbyAction, newGame, nextDay, phase, readSave, recipeSupply, restock, returnCostume, storageItems, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useNearbyAction, walk, walkLevel, writeSave } from '../src/state.js';
 import type { Game } from '../src/state.js';
 import { testRoomRules } from './room-rules.js';
 
@@ -386,22 +386,33 @@ test('Keikka tarvitsee ihmisesiintyjän ja tallentaa valon sekä konfetin', () =
 
 test('Vanha tallenne saa keikkasalin varusteet ja hattu seuraa Ellaa huoneesta toiseen', () => {
   const legacy = newGame();
-  legacy.entities = legacy.entities.filter(item => !['stage-switch','stage-exit','starhat','bowhat'].includes(item.id));
+  legacy.entities = legacy.entities.filter(item => !['stage-switch','stage-exit','starhat','bowhat','nova','felicia-mask','heart-show'].includes(item.id));
+  at(legacy,'ella').outfit = 'glitter';
+  at(legacy,'glitter').def = 'casual';
   const game = decode(JSON.stringify(legacy))!;
   enterRoom(game,'stage');
   assert.equal(at(game,'stage-switch').def,'stageSwitch');
   assert.equal(at(game,'stage-exit').def,'stageExit');
+  assert.equal(at(game,'nova').room,'home');
+  assert.equal(at(game,'heart-show').parent,'rack');
+  assert.ok(returnCostume(game,'outfit').changed);
+  assert.equal(costumeOnElla(game,'outfit'),'casual');
   assert.ok(drag(game,'starhat','ella').changed);
-  assert.ok(drag(game,'glitter','ella').changed);
+  const returned = storageItems(game,'rack').find(item => item.def === 'glitter')!;
+  assert.ok(drag(game,returned.id,'ella').changed);
   assert.ok(drag(game,'bowhat','ella').changed);
-  assert.equal(at(game,'ella').outfit,'glitter');
-  assert.equal(at(game,'starhat').parent,undefined);
+  assert.ok(drag(game,'felicia-mask','ella').changed);
+  assert.ok(drag(game,'felicia-glasses','ella').changed);
+  assert.equal(costumeOnElla(game,'outfit'),'glitter');
+  assert.equal(at(game,'starhat').parent,'rack');
   enterRoom(game,'home');
   const saved = decode(JSON.stringify(game))!;
   assert.equal(at(saved,'bowhat').parent,'ella');
   assert.equal(at(saved,'bowhat').link,'wear');
   assert.equal(at(saved,'bowhat').room,'home');
   assert.equal(saved.entities.filter(item => item.def === 'bowhat').length,1);
+  assert.equal(costumeOnElla(saved,'mask'),'feliciaMask');
+  assert.equal(costumeOnElla(saved,'glasses'),'feliciaGlasses');
 });
 
 test('Tallenne palauttaa kävelytason ja sovittaa vanhan sijainnin kävelyalueelle', () => {

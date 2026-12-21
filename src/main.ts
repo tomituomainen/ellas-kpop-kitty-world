@@ -3,7 +3,7 @@ import { art, birthdayCake, character, roomArt, stageEffectsArt } from './art';
 import { Sounds } from './audio';
 import { cafeSlots, definition, kitchenCrumbs, kitchenShelfSlots, kitchenSpill, phases, recipes, rooms, walkRooms } from './content';
 import type { Def, Room } from './content';
-import { assessDrop, canChangeWalkLevel, canMove, changeWalkLevel, children, cook, drop, enterRoom, fillingPair, find, hasPerformer, invite, isOnKitchenToolShelf, itemKind, nearbyAction, newGame, nextDay, phase, readSave, recipeState, recipeSupply, removeHat, restock, serving, stageSeatX, storageItems, takeKitchenInput, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useNearbyAction, walk, walkLevel, wornHat, writeSave } from './state';
+import { assessDrop, canChangeWalkLevel, canMove, changeWalkLevel, children, cook, costumeKinds, costumeOnElla, drop, enterRoom, fillingPair, find, hasPerformer, invite, isCostume, isOnKitchenToolShelf, itemKind, nearbyAction, newGame, nextDay, phase, readSave, recipeState, recipeSupply, restock, returnCostume, serving, stageSeatX, storageItems, takeKitchenInput, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useNearbyAction, walk, walkLevel, wornCostume, writeSave } from './state';
 import type { Effect, Entity, Result } from './state';
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -37,8 +37,8 @@ const shell = (markup: string) => {
   box.innerHTML = markup;
   return box.content;
 };
-function control(label: string, action: string, icon?: string, extra = '') {
-  return '<button class="control '+extra+'" type="button" data-action="'+action+'">'+(icon ? art(icon) : '')+'<span>'+label+'</span></button>';
+function control(label: string, action: string, icon?: string, extra = '', color?: string) {
+  return '<button class="control '+extra+'" type="button" data-action="'+action+'">'+(icon ? art(icon,color) : '')+'<span>'+label+'</span></button>';
 }
 
 app.replaceChildren(shell(
@@ -162,10 +162,7 @@ function stageActions() {
       control(game.effect ? 'Konfetti pois' : 'Konfetti','effect','gift') +
       control('Savu','stage-cue:smoke') + control('Tuli','stage-cue:fire') + '</div>'
     : hasPerformer(game) ? '' : control('Ella lavalle','stage-ella','star');
-  return concert + showActions + control('Vaaterekki','stage-rack','rack') +
-    (wornHat(game) ? control('Riisu hattu','stage-hat-off','starhat') : '') +
-    control('Ohjaa vieras ulos','stage-exit','exit') +
-    control('Kutsu Nova','artist','star') + control('Täydennä vedet','restock','glass');
+  return concert + showActions + control('Täydennä vedet','restock','glass');
 }
 
 const stageCues = {
@@ -333,7 +330,6 @@ function sprite(item: Entity) {
   button.className = 'sprite sprite-'+kind+' art-'+d.art+(canMove(item) && !isElla ? ' movable' : '')+
     (isElla ? ' player' : '')+(hasFootAnchor(item) ? ' on-foot' : '')+
     (isElla || item.id === selected ? ' selected' : '')+(item.id === reaction ? ' reaction' : '')+
-    (item.link === 'seat' && item.pose === 'sit' && game.room === 'stage' && item.parent === 'platform' ? ' performing' : '')+
     (item.pose === 'sleep' ? ' sleeping' : '');
   button.dataset.item = item.id;
   if (item.link) button.dataset.link = item.link;
@@ -351,9 +347,11 @@ function sprite(item: Entity) {
   button.style.setProperty('--size', (item.link === 'carry' || item.link === 'input' || item.link === 'surface' ? size * .72 : size)+'%');
   placeSprite(button, item, x, y);
   if (canMove(item)) button.setAttribute('aria-pressed', String(isElla || item.id === selected));
-  const hat = isElla ? wornHat(game)?.def : undefined;
-  if (hat) button.dataset.hat = hat;
-  const visual = isCharacter ? character(item.def,item.outfit,item.pose,hat)
+  const accessories = isElla ? ellaAccessories() : undefined;
+  for (const [kind,def] of Object.entries(accessories ?? {})) {
+    if (def) button.dataset[kind] = def;
+  }
+  const visual = isCharacter ? character(item.def,isElla ? costumeOnElla(game,'outfit') : item.outfit,item.pose,accessories)
     : art(item.id === kitchenCrumbs[0] ? 'cookie-crumbs' : fridgeOpen && item.id === 'fridge' ? 'fridge-open' : d.art,
       kind === 'switch' && game.lights === 'blue' ? '#a4defb' : item.dirty ? '#c8a9c5' : item.id === kitchenSpill[0] ? '#80c6e8' : item.fill === 'smoothie' || item.fill === 'water'
       ? definition(item.fill).color : d.color, item.fill !== undefined || d.kind === 'food') +
@@ -376,6 +374,8 @@ function sprite(item: Entity) {
 }
 
 function placeSprite(button: HTMLElement, item: Entity, x: number, y: number) {
+  button.classList.toggle('performing', item.room === 'stage' &&
+    ((item.parent === 'platform' && item.link === 'seat') || (item.id === 'ella' && walkLevel(item) === 'back')));
   button.style.setProperty('--x', x+'%');
   button.style.setProperty('--y', y+'%');
   const layer = ['stage-switch','stage-exit'].includes(item.id) ? 106 : item.id === kitchenCrumbs[0] ? 112 : item.id === 'ella' && !item.parent ? 117
@@ -520,11 +520,20 @@ function showPlacements(source: string) {
   return targets;
 }
 
-function choose(item: Entity) {
+function choose(item: Entity, fromMarker = false) {
   const previous = find(game, selected);
   const kind = itemKind(item);
   if (kind === 'switch') {
     apply(toggleStageLights(game));
+    return;
+  }
+  if (item.id === 'rack' && !fromMarker) {
+    openWardrobe();
+    return;
+  }
+  if (item.id === 'stage-exit' &&
+      (!previous || !assessDrop(game,previous.id,item.id).allowed)) {
+    openStageExit();
     return;
   }
   if (previous && previous.id !== item.id && canMove(previous)) {
@@ -532,10 +541,6 @@ function choose(item: Entity) {
     return;
   }
   if (item.id === 'ella') return;
-  if (item.id === 'stage-exit') {
-    openStageExit();
-    return;
-  }
   if (item.id === 'sink') {
     apply(drop(game,'ella',item.x,item.y,item.id));
     return;
@@ -980,7 +985,9 @@ let dialogFocus: HTMLElement | null = null;
 function openDialog(title: string, body: string, css = '') {
   stopWalking();
   dialog.className = css;
-  dialog.replaceChildren(shell('<div class="dialog-inner"><button type="button" class="close" data-action="close" aria-label="Sulje">×</button><h2 id="dialog-title">'+title+'</h2>'+body+'</div>'));
+  const heading = '<button type="button" class="close" data-action="close" aria-label="Sulje">×</button><h2 id="dialog-title">'+title+'</h2>';
+  const content = css === 'wardrobe' ? '<header class="wardrobe-heading">'+heading+'</header><div class="wardrobe-body">'+body+'</div>' : heading+body;
+  dialog.replaceChildren(shell('<div class="dialog-inner">'+content+'</div>'));
   if (!dialog.open) {
     dialogFocus = document.activeElement as HTMLElement | null;
     dialog.showModal();
@@ -988,24 +995,56 @@ function openDialog(title: string, body: string, css = '') {
 }
 dialog.addEventListener('close', () => {
   if (dialogFocus?.isConnected) dialogFocus.focus();
+  else if (dialogFocus?.dataset.item) sprites.querySelector<HTMLElement>('[data-item="'+dialogFocus.dataset.item+'"]')?.focus();
 });
 function openStorage(item: Entity) {
+  if (item.id === 'rack') { openWardrobe(); return; }
   const stored = storageItems(game,item.id);
-  const hats = item.id === 'rack' ? game.entities.filter(hat => hat.room === 'stage' && itemKind(hat) === 'hat' &&
-    (!hat.parent || hat.parent === item.id)) : [];
-  const controls = stored.map((child,index) => hats.includes(child) ? '' :
-    control(itemName(child),'take:'+index+':'+item.id,definition(child.def).art)).join('') +
-    hats.map(hat => control('Pue ' + itemName(hat).toLowerCase(),'stage-wear:'+hat.id,definition(hat.def).art)).join('');
+  const controls = stored.map((child,index) =>
+    control(itemName(child),'take:'+index+':'+item.id,definition(child.def).art)).join('');
   openDialog(definition(item.def).name, controls
     ? '<div class="dialog-actions">'+controls+'</div>'
     : '<p>Tyhjä. Vedä tavara kalusteeseen, niin se pysyy tallessa.</p>');
 }
 
+function ellaAccessories() {
+  return {hat:costumeOnElla(game,'hat'), mask:costumeOnElla(game,'mask'), glasses:costumeOnElla(game,'glasses')};
+}
+
+function openWardrobe(followUp = false) {
+  const stored = storageItems(game,'rack');
+  const available = game.entities.filter(item => item.room === 'stage' && isCostume(itemKind(item)) &&
+    (!item.parent || item.parent === 'rack'));
+  const onElla = costumeKinds.map(kind => {
+    const def = costumeOnElla(game,kind);
+    if (!def || (def === 'casual' && !wornCostume(game,kind))) return '';
+    const {name,art:icon,color} = definition(def);
+    return control('Palauta · ' + name,'stage-return:'+kind,icon,'',color);
+  }).join('');
+  const clothes = available.map(item => {
+    const {art:icon,color} = definition(item.def);
+    return control('Pue · ' + itemName(item),'stage-wear:'+item.id,icon,'',color);
+  }).join('');
+  const objects = stored.map((item,index) => isCostume(itemKind(item)) ? '' :
+    control(itemName(item),'take:'+index+':rack',definition(item.def).art)).join('');
+  openDialog('Vaaterekki',
+    '<div class="wardrobe-current"><div class="wardrobe-preview">' +
+    character('ella',costumeOnElla(game,'outfit'),undefined,ellaAccessories()) +
+    '</div><div><h3>Ellalla päällä</h3>' + (onElla ? '<div class="dialog-actions">'+onElla+'</div>' : '<p>Arkiasu</p>') + '</div></div>' +
+    '<h3>Asut ja asusteet</h3>' + (clothes ? '<div class="dialog-actions wardrobe-options">'+clothes+'</div>' : '<p>Kaikki asusteet ovat käytössä tai toisessa huoneessa.</p>') +
+    (objects ? '<h3>Muut tavarat</h3><div class="dialog-actions">'+objects+'</div>' : ''),'wardrobe');
+  if (followUp) {
+    const first = dialog.querySelector<HTMLElement>('[data-action^="stage-return:"], [data-action^="stage-wear:"]') ??
+      dialog.querySelector<HTMLElement>('.close');
+    first?.focus({preventScroll:true});
+  }
+}
+
 function openStageExit() {
-  const guests = game.entities.filter(item => item.room === 'stage' && item.id !== 'ella' && itemKind(item) === 'person');
+  const guests = game.entities.filter(item => item.room === 'stage' && item.id !== 'ella' && ['person','cat'].includes(itemKind(item)));
   openDialog('Kuka lähtee kotiin?',guests.length
     ? '<div class="dialog-actions">'+guests.map(item => control(itemName(item),'stage-exit:'+item.id,'exit')).join('')+'</div>'
-    : '<p>Keikkasalissa ei ole vieraita.</p>');
+    : '<p>Keikkasalissa ei ole muita hahmoja.</p>');
 }
 function birthday() {
   openDialog('Hyvää 9-vuotissyntymäpäivää, Ella!',
@@ -1089,7 +1128,6 @@ function action(key: string) {
     }
     case 'guest': apply(invite(game,'aava')); break;
     case 'leave-cafe': applyPlacement(selected, [0,0], 'exit'); break;
-    case 'artist': apply(invite(game,'nova')); break;
     case 'restock': apply(restock(game)); break;
     case 'recipes':
       openDialog('Mitä tehdään?', '<div class="dialog-actions">'+recipes.map(recipe =>
@@ -1139,22 +1177,21 @@ function action(key: string) {
       stopWalking();
       applyPlacement('ella',[0,0],'platform');
       break;
-    case 'stage-rack':
-      openStorage(find(game,'rack')!);
-      break;
     case 'stage-wear':
-      dialog.close();
       applyPlacement(value,[0,0],'ella');
+      openWardrobe(true);
       break;
-    case 'stage-hat-off':
-      apply(removeHat(game));
+    case 'stage-return': {
+      const kind = costumeKinds.find(kind => kind === value);
+      if (kind) {
+        apply(returnCostume(game,kind));
+        openWardrobe(true);
+      }
       break;
+    }
     case 'stage-exit': {
-      const guest = value ?? selected;
-      const person = find(game,guest);
-      if (!person || itemKind(person) !== 'person') { openStageExit(); break; }
       if (dialog.open) dialog.close();
-      applyPlacement(guest,[0,0],'stage-exit');
+      applyPlacement(value,[0,0],'stage-exit');
       break;
     }
     case 'concert': apply(toggleConcert(game)); break;
@@ -1210,7 +1247,7 @@ app.addEventListener('click',event => {
   const itemId = button.dataset.placement ?? button.dataset.item;
   if (itemId) {
     const item = find(game,itemId);
-    if (item) choose(item);
+    if (item) choose(item,!!button.dataset.placement);
   }
   if (event.detail === 0 && !dialog.open && !button.isConnected) {
     const current = Array.from(app.querySelectorAll<HTMLButtonElement>('button')).find(node =>
