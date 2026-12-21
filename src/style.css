@@ -82,14 +82,13 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 .scenery, .room-art, .tint, .effects, #sprites { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .tint { z-index: 105; opacity: 0; transition: opacity .55s; background: linear-gradient(150deg,#423189a0,#a454b24a); mix-blend-mode: multiply; }
 .night .tint { opacity: .43; }
+.stage-board { --cue-slide: clamp(11px,2.4vw,27px); --cue-hop: clamp(15px,3vw,34px); }
 .stage-board .tint {
-  --beam-left: #ff79d191; --beam-right: #ffb6f1a0; --wash: #704bb064;
   opacity: .36; mix-blend-mode: normal;
   transition: opacity .55s, background .15s;
   background: conic-gradient(from 7deg at 14% 0%,transparent 100deg,var(--beam-left) 100deg 134deg,transparent 134deg),
     conic-gradient(from 0deg at 86% 0%,transparent 203deg,var(--beam-right) 203deg 236deg,transparent 236deg), var(--wash);
 }
-.stage-board.blue .tint { --beam-left: #8feaffaa; --beam-right: #73a9ffaa; --wash: #23468b7a; }
 .stage-board.night .tint { opacity: .5; }
 .stage-board.concert .tint { opacity: .85; }
 .effects { z-index: 400; overflow: hidden; }
@@ -106,14 +105,14 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
   animation: stage-drift 5.4s ease-in-out both;
 }
 [data-fire="fire"] .stage-fire {
-  display: flex; justify-content: space-around; align-items: flex-end; left: 25%; right: 25%; bottom: 42%;
-  animation: stage-fire-burst 1.85s ease-out both;
+  display: block; left: 16%; bottom: 38%; width: 68%; height: 58%;
+  animation: stage-fire-burst 2.4s ease-out both;
 }
-.stage-fire span {
-  width: 22%; line-height: 0; transform-origin: center bottom;
-  animation: stage-flicker .31s var(--flicker) ease-in-out infinite alternate;
+.fire-plume {
+  transform-box: fill-box; transform-origin: center bottom;
+  animation: stage-flame-rise 2.18s var(--flame-delay) ease-in-out both;
 }
-.stage-fire svg { display: block; width: 100%; max-height: 24dvh; }
+.fire-ember { animation: stage-ember-rise 1.3s calc(.18s + var(--flame-delay)) ease-out both; }
 @keyframes stage-rain { to { top: 106%; transform: translateX(var(--sway)) rotate(580deg); } }
 @keyframes stage-drift {
   0% { opacity: 0; transform: translate(-22%,18%) scale(.84); }
@@ -123,12 +122,20 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
   100% { opacity: 0; transform: translate(-9%,-23%) scale(1.2); }
 }
 @keyframes stage-fire-burst {
-  0%, 100% { opacity: 0; transform: scaleY(.18); }
-  16%, 76% { opacity: 1; transform: scaleY(1); }
+  0%, 100% { opacity: 0; }
+  18%, 83% { opacity: 1; }
 }
-@keyframes stage-flicker {
-  from { transform: scaleY(var(--flame-size)) skewX(-5deg); }
-  to { transform: scaleY(calc(var(--flame-size) * .78)) skewX(5deg); }
+@keyframes stage-flame-rise {
+  0% { opacity: 0; transform: scale(.65,.12); }
+  26% { opacity: 1; transform: scale(.84,var(--flame-height)) skewX(var(--flame-lean)); }
+  48% { transform: scale(1.05,calc(var(--flame-height) * .73)) skewX(calc(var(--flame-lean) * -.5)); }
+  71% { opacity: 1; transform: scale(.87,calc(var(--flame-height) * 1.04)) skewX(var(--flame-lean)); }
+  100% { opacity: 0; transform: translateY(-30%) scale(.6,calc(var(--flame-height) * .78)); }
+}
+@keyframes stage-ember-rise {
+  0%, 100% { opacity: 0; }
+  26% { opacity: .9; }
+  100% { transform: translate(17px,-184px) scale(.5); }
 }
 .sprite {
   position: absolute; top: var(--y); left: var(--x); width: var(--size);
@@ -339,12 +346,12 @@ dialog select { min-height: 44px; max-width: 100%; margin: 6px 0 11px; border: 1
 @keyframes heart-up { 0% { opacity: 1; transform: translateY(0) scale(.8) } 75% { opacity: .9; } 100% { opacity: 0; transform: translateY(-31px) scale(1.15) } }
 @keyframes stage-groove { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 @keyframes stage-dance {
-  25% { transform: translateX(-32%) rotate(-12deg); }
-  75% { transform: translateX(32%) rotate(12deg); }
+  25% { transform: translateX(calc(var(--cue-slide) * -1)) rotate(-12deg); }
+  75% { transform: translateX(var(--cue-slide)) rotate(12deg); }
 }
 @keyframes stage-jump {
   12%, 87% { transform: scaleY(.9); }
-  48% { transform: translateY(-48%); }
+  48% { transform: translateY(calc(var(--cue-hop) * -1)); }
 }
 @media (max-width: 850px) {
   #app { padding: max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left)); }
@@ -417,5 +424,7 @@ dialog select { min-height: 44px; max-width: 100%; margin: 6px 0 11px; border: 1
   .concert[data-move="jump"] .performing .figure { animation-duration: .65s !important; animation-iteration-count: 3 !important; }
   .confetti-on .stage-confetti i { animation-duration: var(--fall) !important; animation-iteration-count: infinite !important; }
   [data-smoke="smoke"] .stage-smoke { animation-duration: 5.4s !important; }
-  .stage-fire, .stage-fire span { animation: none !important; }
+  [data-fire="fire"] .stage-fire { animation-duration: 2.4s !important; }
+  .fire-plume { animation-duration: 2.18s !important; }
+  .fire-ember { animation: none !important; opacity: 0; }
 }

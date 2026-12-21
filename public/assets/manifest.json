@@ -116,7 +116,7 @@
       "kaataminen, syöminen, keräleikki, vitriinivierailu ja WC"
     ],
     "style": "juhla",
-    "prompt": "Värikäs konfettisade, pehmeät pinkit ja siniset lavavalot, vaalea savupilvi ja satumaiset oranssit lieskat.",
+    "prompt": "Värikäs konfettisade, viisi lavavalon väriä, vaalea savupilvi ja kohoavat pehmeäreunaiset puna-keltaiset lieskat.",
     "source": "Tätä projektia varten tehty omaperäinen materiaali. Ei kolmansien osapuolten aineistoa.",
     "rights": "Tarkoitettu tämän pelin käyttöön.",
     "status": "Julkaisuehdokas, ihmisen katselmointi avoin.",
@@ -132,6 +132,7 @@
     "anchor": null,
     "states": [
       "Kuunvalon pop",
+      "kissan mikrofonilaulu",
       "kehräys",
       "juhla",
       "palaute"

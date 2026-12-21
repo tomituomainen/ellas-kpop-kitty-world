@@ -131,12 +131,25 @@ export function stageEffectsArt() {
   const smoke = '<svg class="stage-smoke" viewBox="0 0 300 110" preserveAspectRatio="none"><defs><radialGradient id="smoke-cloud"><stop stop-color="#fffafd"/><stop offset=".7" stop-color="#e9ddf7" stop-opacity=".85"/><stop offset="1" stop-color="#d5c5ec" stop-opacity="0"/></radialGradient></defs>'+
     [[44,76,44,29],[90,57,62,43],[150,70,72,37],[216,49,60,44],[263,72,37,29]].map(([x,y,rx,ry]) =>
       ellipse(x,y,rx,ry,'url(#smoke-cloud)','stroke="none"')).join('')+'</svg>';
-  const flame = path('M7 95Q-6 69 14 48q-1 16 11 19 14-17 1-59 35 17 42 46 8-7 11-27 21 24 15 49-2 14-15 20Z','#ff762d')+
-    path('M27 96q-13-15 4-36 4 15 11 14 16-14 12-36 22 17 21 41-1 10-10 17Z','#ffcf54')+
-    path('M46 96q-5-8 9-21 10 14 3 21Z','#fff2ab');
-  const fire = '<div class="stage-fire">'+[.78,1.08,.87,1.16,.83].map((scale,index) =>
-    '<span style="--flame-size:'+scale+';--flicker:-'+(index*.13)+'s">'+wrap(flame)+'</span>').join('')+'</div>';
+  const fire = stageFireArt();
   return '<div class="stage-confetti">'+confetti+'</div>'+smoke+fire;
+}
+
+function stageFireArt() {
+  const gradients = '<defs><linearGradient id="fire-edge" x2="0" y2="1"><stop stop-color="#f42b35" stop-opacity=".24"/><stop offset=".34" stop-color="#ea3831"/><stop offset="1" stop-color="#ff861b"/></linearGradient>'+
+    '<linearGradient id="fire-core" x2="0" y2="1"><stop stop-color="#ff5c1f"/><stop offset=".44" stop-color="#ffbe28"/><stop offset="1" stop-color="#fff5a2"/></linearGradient>'+
+    '<radialGradient id="fire-halo"><stop stop-color="#ffbc27" stop-opacity=".77"/><stop offset=".52" stop-color="#ff6426" stop-opacity=".32"/><stop offset="1" stop-color="#fc412d" stop-opacity="0"/></radialGradient>'+
+    '<filter id="fire-soft" x="-35%" y="-25%" width="170%" height="150%"><feGaussianBlur stdDeviation="3"/></filter></defs>';
+  const flame = '<g class="fire-plume">'+
+    ellipse(0,-95,61,126,'url(#fire-halo)')+
+    '<path d="M-42 0C-76-41-33-83-37-141c18 15 21 23 21 43C6-134-12-196 12-244 8-183 61-162 36-92 59-112 52-125 61-150 91-78 64-24 34 0Z" fill="url(#fire-edge)" filter="url(#fire-soft)"/>'+
+    '<path d="M-37 0c-32-37 13-65 9-109 13 10 13 21 10 36 29-20 1-75 31-121-4 44 31 66 15 115 18-10 16-25 24-37 23 50-7 99-26 116Z" fill="url(#fire-core)"/>'+
+    '<path d="M-17 0c-21-26 10-43 5-72 11 14 11 20 9 31 15-12 8-33 22-53 2 38 26 65-1 94Z" fill="#fff3a1" opacity=".92"/></g>';
+  const plumes = [.76,.95,1,.85,.96,.72].map((scale,index) =>
+    '<g transform="translate('+(71+index*94)+' 255)" style="--flame-height:'+scale+';--flame-delay:'+(index%3*.065)+'s;--flame-lean:'+(index%2 ? 10 : -11)+'deg">'+
+      flame+ellipse(index%2 ? 20 : -21,-54,5,8,index%2 ? '#ff7a30' : '#ffe271','class="fire-ember"')+'</g>').join('');
+  return '<svg class="stage-fire" viewBox="0 0 640 270" preserveAspectRatio="none">'+gradients+
+    ellipse(316,253,305,16,'url(#fire-halo)')+plumes+'</svg>';
 }
 
 export function character(def: Def, outfit?: Def, pose?: string, accessories?: {hat?: Def; mask?: Def; glasses?: Def}) {

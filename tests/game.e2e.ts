@@ -638,11 +638,15 @@ test('Keikan ohjaimet · Ella lavalle, valot ja offline-uudelleenlataus', async 
   await expect(control(page,'effect')).toHaveCount(0);
   await screenshot(page,info.outputPath('keikan-valmistelu.png'));
   const tint = page.locator('#board .tint');
-  const pink = await tint.evaluate(el => getComputedStyle(el).backgroundImage);
-  if (touch) await item(page,'stage-switch').tap();
-  else await item(page,'stage-switch').press('Enter');
-  await expect(message(page)).toHaveText('Siniset lavavalot!');
-  expect(await tint.evaluate(el => getComputedStyle(el).backgroundImage)).not.toBe(pink);
+  const palettes = new Set([await tint.evaluate(el => getComputedStyle(el).backgroundImage)]);
+  for (const [id,label] of [['blue','Siniset'],['red','Punaiset'],['yellow','Keltaiset'],['green','Vihreät'],['white','Valkeat'],['blue','Siniset']]) {
+    if (touch) await item(page,'stage-switch').tap();
+    else await item(page,'stage-switch').press('Enter');
+    await expect(item(page,'stage-switch')).toHaveAttribute('data-light',id);
+    await expect(message(page)).toHaveText(label+' lavavalot!');
+    palettes.add(await tint.evaluate(el => getComputedStyle(el).backgroundImage));
+  }
+  expect(palettes.size).toBe(5);
   await press('stage-ella');
   await expect(message(page)).toHaveText('Ella on valmiina esitykseen!');
   expect(await savedItem(page,'ella')).toMatchObject({parent:'platform',link:'seat'});
@@ -650,7 +654,9 @@ test('Keikan ohjaimet · Ella lavalle, valot ja offline-uudelleenlataus', async 
   if (!touch) await expect(control(page,'concert')).toBeFocused();
   await useMark(page,'disco','platform',touch);
   await useMark(page,'mic','disco',touch);
-  expect(await savedItem(page,'disco')).toMatchObject({parent:'platform',pose:'play'});
+  expect(await savedItem(page,'disco')).toMatchObject({parent:'platform',pose:'sit'});
+  expect(await savedItem(page,'mic')).toMatchObject({parent:'disco',link:'carry'});
+  await expect(message(page)).toHaveText('Disco laulaa! Miau, miau! ♪');
   await press('concert');
   await press('stage-cue:dance');
   await expect(page.locator('#board')).toHaveAttribute('data-move','dance');
@@ -670,6 +676,8 @@ test('Keikan ohjaimet · Ella lavalle, valot ja offline-uudelleenlataus', async 
   expect(smokeBack-smokeLeft).toBeGreaterThan(14);
   await press('stage-cue:fire');
   await expect(page.locator('.stage-fire')).toBeVisible();
+  const [fireLow,fireHigh] = await animationPositions(page.locator('.fire-plume').first(),'stage-flame-rise',[70,565],false);
+  expect(fireLow-fireHigh).toBeGreaterThan(10);
   await press('effect');
   await expect(page.locator('.stage-confetti')).toBeVisible();
   await expect(page.locator('.stage-confetti i')).toHaveCount(105);
@@ -684,6 +692,10 @@ test('Keikan ohjaimet · Ella lavalle, valot ja offline-uudelleenlataus', async 
   await expect(item(page,'stage-switch')).toHaveAttribute('data-light','blue');
   await expect(control(page,'effect')).toHaveAccessibleName('Konfetti pois');
   await expect(page.locator('.stage-smoke')).toBeHidden();
+  await expect(item(page,'mic')).toHaveAttribute('data-link','carry');
+  if (touch) await item(page,'disco').tap();
+  else await tap(page,'disco');
+  await expect(message(page)).toContainText('Disco laulaa! Miau, miau! ♪');
   await press('concert');
   await expect(page.locator('#board')).not.toHaveClass(/concert/);
   await expect(control(page,'effect')).toHaveCount(0);
@@ -761,7 +773,7 @@ test('Keikka ja kuultavan musiikin elinkaari', async ({page},info) => {
   await expect.poll(started).toBeGreaterThan(initial);
   await tap(page,'stage-switch');
   await click(page,'effect');
-  await expect(page.locator('#board')).toHaveClass(/blue/);
+  await expect(page.locator('#board')).toHaveAttribute('data-light','blue');
   await expect(page.locator('.stage-confetti')).toBeVisible();
   await pair(page,'water','sumi');
   await expect(message(page)).toContainText('Nam, kiitos');

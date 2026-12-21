@@ -12,12 +12,13 @@ Pelaaja saa keikan käyntiin huoneen toimintopaneelista ja voi jatkaa vapaata le
 | --- | --- |
 | Valitsee **Ella lavalle** tai tuo ystävän lavalle | Hahmo asettuu yhdelle viidestä paikasta. Täysi lava antaa palautteen ja hahmo jää paikalleen. |
 | Valitsee **Aloita keikka** | Musiikki alkaa, lavavalot kirkastuvat ja sivupaneeliin tulee viisi tehostetta. Aloittamiseen tarvitaan yksi ihminen lavalle. |
-| Napauttaa seinän **Valot**-katkaisinta | Pinkki ja sininen vaihtuvat valmistelussa ja keikan aikana. Seinäkytkimen väri ja palauteteksti kertovat valinnasta. |
+| Napauttaa seinän **Valot**-katkaisinta | Sininen, punainen, keltainen, vihreä ja valkea vaihtuvat järjestyksessä. Seinäkytkimen väri ja palauteteksti kertovat valinnasta. |
 | Valitsee **Tanssi** tai **Pompi** | Kaikki lavalle sijoitetut hahmot liikkuvat sivusuunnassa tai hyppäävät. Liike palautuu hetkessä normaaliksi. |
-| Valitsee **Konfetti**, **Savu** tai **Tuli** | Konfetti putoaa pelialueen yläreunasta alas. Savu leijailee edestakaisin lavalla noin viisi sekuntia ja suuret lieskat näkyvät etureunassa vajaat kaksi sekuntia. |
+| Valitsee **Konfetti**, **Savu** tai **Tuli** | Konfetti putoaa pelialueen yläreunasta alas. Savu leijailee edestakaisin lavalla noin viisi sekuntia. Korkeat puna-keltaiset lieskat kohoavat lavan etureunasta ja sammuvat itsestään. |
 | Valitsee **Lopeta keikka** | Musiikki ja tehosteet päättyvät. Esityksen voi aloittaa uudelleen. |
 | Napauttaa poistumisovea tai vie hahmon ovelle | Vieras tai kissa siirtyy kotiin. Hahmon voi tuoda takaisin **Tuo hahmo tänne** -valikosta, jossa myös Nova on valittavissa. |
 | Napauttaa vaaterekkiä ja valitsee **Pue** tai **Palauta** | Valinta näkyy Ellan esikatselussa ja pelissä. Rekissä on neljä lava-asua, kaksi hattua, Felicia-maski ja Felicia-lasit. Asun palautus vaihtaa Ellalle arkiasun. |
+| Antaa mikrofonin kissalle | Mikrofoni kulkee kissan mukana. Kissa laulaa saatuaan mikrofonin ja uudelleen, kun sitä napauttaa. Nuotit ja palaute näkyvät myös äänettömässä pelissä. |
 
 Palaute näkyy pelialueen yläpuolella. Käyttäjän käynnistämä tanssi, pomput, konfetti ja savu liikkuvat myös vähennetyn liikkeen tilassa. Valo, konfetti, esiintyjät, asusteet ja käynnissä oleva keikka palautuvat tallenteesta. Vanha tallenne saa puuttuvat huonevarusteet. Tanssi, pomput, savu ja tuli ovat hetkellisiä.
 
@@ -25,7 +26,6 @@ Palaute näkyy pelialueen yläpuolella. Käyttäjän käynnistämä tanssi, pomp
 
 1. **Salin järjestely.** Anna näkyvän lattian ja maton toimia kuten kahvilassa. Kokeile kissoille omaa yleisöpaikkaa.
 2. **Yleisön tarjoilu.** Kokeile pientä tarjoilupöytää ja keittiöstä tuotavia annoksia. Tarkista, mihin käytetyt astiat jäävät.
-3. **Mikrofonileikki.** Kokeile mikrofonin antamista esiintyjälle ja lyhyttä musiikillista vastausta tai aplodeja. Tarkista toiminta ilman ääntä.
 
 ## Riippuvuudet ja testaus
 

@@ -1,5 +1,5 @@
-import { cafeDisplay, cafeExit, cafeFloor, cafeSlots, cafeWcReturn, catalog, definition, floorWalk, fridgePickup, kitchenCrumbs, kitchenDisplay, kitchenFixtures, kitchenPaper, kitchenSpill, kitchenToolShelf, novaHome, phases, recipes, rooms, spawns, stageProps, stageWardrobe, supplies, walkRooms } from './content.js';
-import type { Def, Kind, KitchenMeal, Room, Spawn, WalkLevel } from './content.js';
+import { cafeDisplay, cafeExit, cafeFloor, cafeSlots, cafeWcReturn, catalog, definition, floorWalk, fridgePickup, kitchenCrumbs, kitchenDisplay, kitchenFixtures, kitchenPaper, kitchenSpill, kitchenToolShelf, novaHome, phases, recipes, rooms, spawns, stageLights, stageProps, stageWardrobe, supplies, walkRooms } from './content.js';
+import type { Def, Kind, KitchenMeal, Room, Spawn, StageLight, WalkLevel } from './content.js';
 
 export type Link = 'carry' | 'store' | 'seat' | 'input' | 'output' | 'surface' | 'display' | 'topping' | 'wear';
 type Fill = 'coffee' | 'catfood' | 'water' | KitchenMeal;
@@ -11,7 +11,7 @@ export type Entity = {
 };
 export type Game = {
   version: 1; room: Room; day: number; phase: number; serial: number; entities: Entity[];
-  cafeOpen: boolean; concert: boolean; lights: 'pink' | 'blue'; effect: boolean; muted: boolean;
+  cafeOpen: boolean; concert: boolean; lights: StageLight; effect: boolean; muted: boolean;
   volume: number; slept: boolean; birthday: number; found: boolean;
 };
 export const SAVE = 'ellankittyworld-v1';
@@ -62,7 +62,7 @@ const outfitFor = (id: Def) => id === 'nova' ? 'glitter' : 'casual';
 export function newGame(): Game {
   const game: Game = {
     version: 1, room: 'cafe', day: 1, phase: 0, serial: 0, cafeOpen: false, concert: false,
-    lights: 'pink', effect: false, muted: false, volume: .55, slept: false, birthday: 0, found: false,
+    lights: 'white', effect: false, muted: false, volume: .55, slept: false, birthday: 0, found: false,
     entities: spawns.map(([id, def, room, x, y, size]) => ({
       id, def, room, x, y, size,
       ...(definition(def).kind === 'person' ? { outfit: outfitFor(def) } : {}),
@@ -138,7 +138,7 @@ function attach(game: Game, item: Entity, target: Entity, link: Link) {
 }
 
 const invalid = 'Kokeile toista paikkaa. Tavara jäi talteen.';
-export type Effect = 'land' | 'return' | 'serve' | 'pour' | 'feed' | 'yarn' | 'climb' | 'case' | 'stock' | 'wave' | 'wc' | 'sleep' | 'pet' | 'sign' | 'cook' | 'wash';
+export type Effect = 'land' | 'return' | 'serve' | 'pour' | 'feed' | 'yarn' | 'climb' | 'case' | 'stock' | 'wave' | 'wc' | 'sleep' | 'pet' | 'sign' | 'cook' | 'wash' | 'sing';
 export type Result = { text: string; changed: boolean; reaction?: string; effect?: Effect; prop?: Def };
 const okay = (text: string, reaction?: string, effect?: Effect, prop?: Def): Result => ({ text, changed: true, reaction, effect, prop });
 const no = (text = invalid): Result => ({ text, changed: false });
@@ -464,6 +464,13 @@ function planDrop(game: Game, id: string, x: number, y: number, targetId?: strin
   if (kitchen && dest === 'person' && ['dish','dirty'].includes(source)) {
     return reject(item.dirty ? 'Pese astia ensin.' : 'Tarjoa valmis herkku tai lasillinen vettä.');
   }
+  if (item.def === 'mic' && dest === 'cat') {
+    if (children(game,target.id,'carry').some(child => child !== item)) return reject('Kissan tassut ovat jo täynnä.');
+    return allow('Anna mikrofoni kissalle', () => {
+      attach(game,item,target,'carry');
+      return okay(name + ' laulaa! Miau, miau! ♪',target.id,'sing');
+    });
+  }
   if (source === 'toy' && dest === 'cat') {
     return allow('Leiki kissan kanssa', () => {
       if (target.pose !== 'sleep' || !cafe) target.pose = 'play';
@@ -736,7 +743,13 @@ export function invite(game: Game, def: 'aava' | 'sumi' | 'nova'): Result {
 }
 
 export function tap(game: Game, item: Entity): Result {
-  if (itemKind(item) === 'cat') return no(definition(item.def).name + ' kehrää. Prrr! ♥');
+  if (itemKind(item) === 'cat') {
+    const name = definition(item.def).name;
+    if (children(game,item.id,'carry').some(child => child.def === 'mic')) {
+      return {text:name + ' laulaa! Miau, miau! ♪',changed:false,reaction:item.id,effect:'sing'};
+    }
+    return no(name + ' kehrää. Prrr! ♥');
+  }
   if (itemKind(item) === 'gift') {
     game.birthday++;
     return okay('Hyvää 9-vuotissyntymäpäivää, Ella!');
@@ -760,8 +773,10 @@ export function toggleConcert(game: Game): Result {
 }
 
 export function toggleStageLights(game: Game): Result {
-  game.lights = game.lights === 'pink' ? 'blue' : 'pink';
-  return okay(game.lights === 'blue' ? 'Siniset lavavalot!' : 'Pinkit lavavalot!');
+  const index = stageLights.findIndex(light => light.id === game.lights);
+  const next = stageLights[(index+1) % stageLights.length];
+  game.lights = next.id;
+  return okay(next.label + ' lavavalot!');
 }
 
 export function toggleConfetti(game: Game): Result {
@@ -801,9 +816,11 @@ export function decode(raw: string | null): Game | undefined {
     const game = JSON.parse(raw) as Game;
     if (!game || game.version !== 1 || !roomExists(game.room) || !isInt(game.day) || game.day < 1 ||
         !isInt(game.phase) || !phases[game.phase] || !isInt(game.serial) || !isInt(game.birthday) ||
-        !booleanKeys.every(key => typeof game[key] === 'boolean') || !['pink','blue'].includes(game.lights) ||
+        !booleanKeys.every(key => typeof game[key] === 'boolean') ||
         typeof game.volume !== 'number' || game.volume < 0 || game.volume > 1 ||
         !Array.isArray(game.entities) || game.entities.length > 2000) return;
+    if ((game.lights as unknown) === 'pink') game.lights = 'white';
+    if (!stageLights.some(light => light.id === game.lights)) return;
     const ids = new Map<string, Entity>();
     for (const item of game.entities) {
       if (!item || typeof item.id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(item.id) || ids.has(item.id) || !Object.hasOwn(catalog, item.def) ||

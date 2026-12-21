@@ -1,7 +1,7 @@
 import './style.css';
 import { art, birthdayCake, character, roomArt, stageEffectsArt } from './art';
 import { Sounds } from './audio';
-import { cafeSlots, definition, kitchenCrumbs, kitchenShelfSlots, kitchenSpill, phases, recipes, rooms, walkRooms } from './content';
+import { cafeSlots, definition, kitchenCrumbs, kitchenShelfSlots, kitchenSpill, phases, recipes, rooms, stageLights, walkRooms } from './content';
 import type { Def, Room } from './content';
 import { assessDrop, canChangeWalkLevel, canMove, changeWalkLevel, children, cook, costumeKinds, costumeOnElla, drop, enterRoom, fillingPair, find, hasPerformer, invite, isCostume, isOnKitchenToolShelf, itemKind, nearbyAction, newGame, nextDay, phase, readSave, recipeState, recipeSupply, restock, returnCostume, serving, stageSeatX, storageItems, takeKitchenInput, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useNearbyAction, walk, walkLevel, wornCostume, writeSave } from './state';
 import type { Effect, Entity, Result } from './state';
@@ -25,6 +25,7 @@ let fridgeOpen = false;
 const floorRoom = () => game.room === 'cafe' || game.room === 'kitchen';
 const roomStatus = () => floorRoom() || game.room === 'stage';
 const sound = new Sounds();
+const currentStageLight = () => stageLights.find(light => light.id === game.lights)!;
 const kitchenWelcome = 'Valitse Tee herkkuja tai napauta aines tai laite.';
 const stageWelcome = () => game.concert ? 'Keikka on käynnissä!' : hasPerformer(game)
   ? 'Lava on valmis!' : 'Vie Ella tai ystävä lavalle.';
@@ -112,7 +113,13 @@ function draw(after?: Result) {
   board.classList.toggle('stage-board', game.room === 'stage');
   board.classList.toggle('fridge-open', fridgeOpen);
   board.classList.toggle('concert', activeConcert);
-  board.classList.toggle('blue', game.lights === 'blue');
+  if (game.room === 'stage') {
+    const light = currentStageLight();
+    board.dataset.light = light.id;
+    board.style.setProperty('--beam-left',light.beams[0]);
+    board.style.setProperty('--beam-right',light.beams[1]);
+    board.style.setProperty('--wash',light.wash);
+  } else delete board.dataset.light;
   effects.classList.toggle('confetti-on', activeConcert && game.effect);
   if (!activeConcert) clearStageCues();
 
@@ -169,7 +176,7 @@ const stageCues = {
   dance: { channel:'move', duration:2250, text:'Kaikki tanssimaan!' },
   jump: { channel:'move', duration:1950, text:'Pomppuja lavalla!' },
   smoke: { channel:'smoke', duration:5400, text:'Savupilvi leijailee lavalla!' },
-  fire: { channel:'fire', duration:1850, text:'Lieskat lavan edessä!' },
+  fire: { channel:'fire', duration:2400, text:'Lieskat nousevat lavan edessä!' },
 } as const;
 const cueTimers = new Map<string,number>();
 function clearStageCues() {
@@ -259,7 +266,14 @@ function position(item: Entity): [number, number] {
   if (parent.id === 'tree' || parent.id === 'table' || (parent.id === 'counter' && item.link === 'display')) {
     return fixturePoint(parent, cafeSlots[parent.id][item.slot ?? index]);
   }
-  if (item.link === 'carry') return [Math.min(x+5,95), hasFootAnchor(parent) ? y-11 : Math.min(y+4,89)];
+  if (item.link === 'carry') {
+    if (item.def === 'mic' && itemKind(parent) === 'cat') {
+      const offset = Math.max(19,board.clientWidth * (parent.size ?? 11) * .0029);
+      return [Math.min(x + offset * 100 / board.clientWidth,96), hasFootAnchor(parent)
+        ? y - cafeSize(parent) * 48 / board.clientHeight : y + 1];
+    }
+    return [Math.min(x+5,95), hasFootAnchor(parent) ? y-11 : Math.min(y+4,89)];
+  }
   if (item.link === 'input') {
     const recipe = recipes.find(entry => entry.device === parent.def)!;
     const step = [...recipe.ingredients,recipe.vessel].indexOf(item.def);
@@ -342,7 +356,7 @@ function sprite(item: Entity) {
   button.title = command || name;
   if (kind === 'switch') {
     button.dataset.light = game.lights;
-    button.title = game.lights === 'pink' ? 'Valokatkaisin · Pinkit valot' : 'Valokatkaisin · Siniset valot';
+    button.title = 'Valokatkaisin · ' + currentStageLight().label + ' valot';
   }
   button.style.setProperty('--size', (item.link === 'carry' || item.link === 'input' || item.link === 'surface' ? size * .72 : size)+'%');
   placeSprite(button, item, x, y);
@@ -353,7 +367,7 @@ function sprite(item: Entity) {
   }
   const visual = isCharacter ? character(item.def,isElla ? costumeOnElla(game,'outfit') : item.outfit,item.pose,accessories)
     : art(item.id === kitchenCrumbs[0] ? 'cookie-crumbs' : fridgeOpen && item.id === 'fridge' ? 'fridge-open' : d.art,
-      kind === 'switch' && game.lights === 'blue' ? '#a4defb' : item.dirty ? '#c8a9c5' : item.id === kitchenSpill[0] ? '#80c6e8' : item.fill === 'smoothie' || item.fill === 'water'
+      kind === 'switch' ? currentStageLight().switchColor : item.dirty ? '#c8a9c5' : item.id === kitchenSpill[0] ? '#80c6e8' : item.fill === 'smoothie' || item.fill === 'water'
       ? definition(item.fill).color : d.color, item.fill !== undefined || d.kind === 'food') +
       (item.fill === 'cookies' ? '<span class="cookie-on-plate">'+art('cookie',definition('cookies').color)+'</span>' : '');
   const comment = item.pose === 'sleep' ? 'Zz' : item.pose === 'wash' ? '○' : item.pose === 'teeth' ? '✦'
@@ -361,7 +375,7 @@ function sprite(item: Entity) {
   button.replaceChildren(shell('<span class="figure">'+visual+'</span>'+
     (isCharacter || ['device','gift','switch'].includes(kind) || item.link === 'output' || command ? '<span class="name"></span>' : '')+
     (comment ? '<span class="bubble" aria-hidden="true">'+comment+'</span>' : '')+
-    (item.id === reaction ? '<span class="reaction-heart" aria-hidden="true">♥</span>' : '')));
+    (item.id === reaction ? '<span class="reaction-heart" aria-hidden="true">'+(reactionEffect === 'sing' ? '♪ ♫' : '♥')+'</span>' : '')));
   const label = button.querySelector('.name');
   if (label) label.textContent = command || (kind === 'switch' ? 'Valot' : item.link === 'output' ? name : d.name);
   if (command) label?.classList.add('device-command');
@@ -374,8 +388,9 @@ function sprite(item: Entity) {
 }
 
 function placeSprite(button: HTMLElement, item: Entity, x: number, y: number) {
-  button.classList.toggle('performing', item.room === 'stage' &&
-    ((item.parent === 'platform' && item.link === 'seat') || (item.id === 'ella' && walkLevel(item) === 'back')));
+  const performer = item.def === 'mic' && item.link === 'carry' ? find(game,item.parent!) ?? item : item;
+  button.classList.toggle('performing', performer.room === 'stage' &&
+    ((performer.parent === 'platform' && performer.link === 'seat') || (performer.id === 'ella' && walkLevel(performer) === 'back')));
   button.style.setProperty('--x', x+'%');
   button.style.setProperty('--y', y+'%');
   const layer = ['stage-switch','stage-exit'].includes(item.id) ? 106 : item.id === kitchenCrumbs[0] ? 112 : item.id === 'ella' && !item.parent ? 117
@@ -402,7 +417,8 @@ function apply(result: Result, selection = '') {
   draw(result);
   if (roomStatus() && (!selection || result.effect)) showRoomFeedback(result);
   if (result.changed) persist();
-  if (result.reaction && result.effect !== 'return' && result.effect !== 'pet') sound.chime('happy', game.muted);
+  if (result.effect === 'sing') sound.chime('sing',game.muted);
+  else if (result.reaction && result.effect !== 'return' && result.effect !== 'pet') sound.chime('happy', game.muted);
 }
 let feedbackTimer = 0;
 function showRoomFeedback(result: Result) {
@@ -590,10 +606,12 @@ function choose(item: Entity, fromMarker = false) {
   }
   const result = tap(game,item);
   if (kind === 'cat') {
-    result.reaction = item.id;
-    result.effect = 'pet';
+    if (result.effect !== 'sing') {
+      result.reaction = item.id;
+      result.effect = 'pet';
+      sound.chime('purr',game.muted);
+    }
     apply(result, item.id === selected ? '' : item.id);
-    sound.chime('purr',game.muted);
     return;
   }
   if (kind === 'secret') {

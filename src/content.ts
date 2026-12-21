@@ -164,6 +164,14 @@ export const stageWardrobe: Spawn[] = [
   ['felicia-glasses','feliciaGlasses','stage',87,46],
 ];
 export const novaHome: Spawn = ['nova','nova','home',73,72,13];
+export const stageLights = [
+  { id:'white', label:'Valkeat', beams:['#fff8e9b5','#fffdf4bc'], wash:'#a694ba50', switchColor:'#fff9e6' },
+  { id:'blue', label:'Siniset', beams:['#8feaffaa','#73a9ffaa'], wash:'#23468b7a', switchColor:'#a4defb' },
+  { id:'red', label:'Punaiset', beams:['#ff655dbd','#ff8a78b8'], wash:'#9d2a4b70', switchColor:'#ff9b94' },
+  { id:'yellow', label:'Keltaiset', beams:['#fff26dbf','#ffd56abf'], wash:'#aa6d2370', switchColor:'#ffdf77' },
+  { id:'green', label:'Vihreät', beams:['#9dfa86ba','#67e3a9ba'], wash:'#216d526a', switchColor:'#9ae6a4' },
+] as const;
+export type StageLight = typeof stageLights[number]['id'];
 export const kitchenFixtures: Spawn[] = [
   ['pantry','pantry','kitchen',54,19,49],
   ['worktop','worktop','kitchen',48,78,33],

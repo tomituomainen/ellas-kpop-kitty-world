@@ -46,8 +46,12 @@ export class Sounds {
     if (current % 4 === 2) this.tone(83, .045, .045, 'square');
   }
 
-  chime(type: 'happy' | 'party' | 'purr', muted: boolean) {
+  chime(type: 'happy' | 'party' | 'purr' | 'sing', muted: boolean) {
     if (muted || !this.context) return;
+    if (type === 'sing') {
+      [76,72,74,67].forEach((note,index) => this.tone(note,.24,.22,'triangle',index*.14));
+      return;
+    }
     const notes = type === 'party' ? [60, 64, 67, 72, 76, 79, 84] : type === 'purr' ? [42, 44, 42] : [72, 79];
     notes.forEach((note, i) => this.tone(note, type === 'purr' ? .19 : .28, .15, 'sine', i * .095));
   }

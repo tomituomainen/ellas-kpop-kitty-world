@@ -1,5 +1,15 @@
 # Edistyminen
 
+## 21.12.2026 · Lavavalot, kohoavat lieskat ja kissan mikrofoni
+
+Seinän katkaisin kierrättää sinisen, punaisen, keltaisen, vihreän ja valkean lavavalon. Vanhasta tallenteesta pinkki palautuu valkeana. Tuli-efektissä pehmeäreunaiset puna-keltaiset lieskat kohoavat lavan etureunassa. Kissa saa mikrofonin tassuihinsa, laulaa ja kantaa sitä mukanaan. Laulu toistuu kissaa napauttamalla. [Story 14](stories/14-keikkasalin-vapaa-leikki.md) · [Huonesäännöt](room-rules/stage.md)
+
+`npm.cmd run lint`, `npm.cmd test` (140 testiä) ja `npm.cmd run build` läpäisivät. Androidin vaakatesti läpäisi vähennetyn liikkeen tilassa. Se mittasi liekin kohoamisen, tarkisti viisi valaistusta ja kokeili kissan laulua ennen offline-uudelleenlatausta ja sen jälkeen. Aseta `$env:KITTY_CAFE_LANDSCAPE='1'` ja aja `npm.cmd run test:e2e -- --project=android-emulaatio --grep 'Keikan ohjaimet' --output=test-results/story-14-valot-vaaka`. [Ruutukaappaus Androidin vaakanäkymässä](../test-results/story-14-valot-vaaka/game.e2e.ts-Keikan-ohjaime-5c711--ja-offline-uudelleenlataus-android-emulaatio/keikka-kaynnissa.png)
+
+`npm.cmd run test:e2e -- --workers=2 --grep 'Keikan ohjaimet|Keikka ja kuultavan|Keikkasalin ovi|Tuotantoversio ja äänet' --output=test-results/story-14-valot` tuotti kahdeksan läpäisyä. [Keikka työpöydällä](../test-results/story-14-valot/game.e2e.ts-Keikan-ohjaime-5c711--ja-offline-uudelleenlataus-työpöytä/keikka-kaynnissa.png) · [Androidin pystynäkymä](../test-results/story-14-valot/game.e2e.ts-Keikan-ohjaime-5c711--ja-offline-uudelleenlataus-android-emulaatio/keikka-kaynnissa.png)
+
+`node scripts/package.mjs` loi päivitetyn [paikallisen ZIP-paketin](../release/ellas-kpop-kitty-world.zip). Sen yhdeksän tiedostoa täsmäävät tuotantokoosteeseen. SHA-256 `6dea9975952264eacdc3194c082e11226b3f02c51a2b72c6f459137b4d88fb51`. Fyysisen Android-laitteen kokeilu on avoin.
+
 ## 21.12.2026 · Keikkasalin vaaterekki ja liike
 
 Nova löytyy **Tuo hahmo tänne** -valikosta. Poistumisovesta voi lähettää vieraan tai kissan kotiin. Vaaterekin oma näkymä näyttää Ellan yllä olevat vaatteet ja asusteet sekä niiden **Palauta**-toiminnot. Uutena ovat punainen sydänasu, sininen tähtiasu, valkea K-Pop-asu, pitsinen Felicia-maski ja Felicia-aurinkolasit. [Story 14](stories/14-keikkasalin-vapaa-leikki.md) · [Huonesäännöt](room-rules/stage.md)

@@ -19,13 +19,14 @@ Muilla pelihahmoilla ja irtoesineillä on vetovalinta. Ellaa ohjataan nuolilla, 
 | Y1 | Valmis ruoka tai juoma | Ihminen | Ei vaadi istumista tai vapaata syliä. | Annos kuluu. Sen tilalle jää likainen astia hahmon viereen. |
 | Y2 | Kissanruoka | Kissa | Ei paikkaehtoa. | Ruoka kuluu. Likainen ruokakuppi jää kissan viereen. |
 | Y3 | Kissanruoka tai ruokakuppi | Ruokakuppi tai kissanruoka | Kupin pitää olla tyhjä ja puhdas. | Kuppi täyttyy samassa kohdassa ja ruoka kuluu. Täysi tai likainen kuppi hylätään. |
-| Y4 | Lelu, myös mikrofoni | Kissa | Ei paikkaehtoa. | Kissa leikkii. Lelu jää lähtöpaikkaansa. |
+| Y4 | Lelu, kuten lankakerä tai leluhiiri | Kissa | Ei paikkaehtoa. | Kissa leikkii. Lelu jää lähtöpaikkaansa. |
 | Y5 | Asu | Ihminen | Ei vaadi vapaata syliä. | Hahmo pukee uuden asun. Vanha asu jää hahmon viereen. |
 | Y6 | Kissa tai irtoesine | Ihminen | Yksi kannettava. Raaka-aineita, kissanruokaa ja valmiita annoksia ei kanneta. Ruokinta, pukeminen ja Ellan hygienia käsitellään ensin. | Kissa tai tavara kulkee hahmon mukana. Varattu syli hylkää uuden kannettavan. |
 | Y7 | Moppi tai siivousliina | Tahra tai muruset | Sotkun on oltava samassa huoneessa. Keittiössä moppi sopii lätäkköön ja siivousliina työtason muruihin. | Sotku poistuu. Keittiössä väline palaa kaappitasolle. Muissa huoneissa väline jää lähtöpaikkaansa. |
 | Y8 | Hammasharja tai pyyhe | Ella | Ei vaadi vapaata syliä. | Ella pesee hampaat tai pesee ja kuivaa kasvot. Väline jää lähtöpaikkaansa. |
 | Y9 | Kahvikannu tai muki | Muki tai kahvikannu | Mukin pitää olla tyhjä ja puhdas. | Muki täyttyy samassa kohdassa. Kannu säilyy lähtöpaikassaan. |
 | Y10 | Hattu, maski tai lasit | Ella | Yksi kutakin. | Asuste näkyy Ellalla ja kulkee mukana. Vaihdossa aiempi kappale laskeutuu Ellan viereen tai palaa keikkasalin vaaterekkiin. |
+| Y11 | Mikrofoni | Kissa | Yksi mikrofoni tassuihin. | Kissa laulaa ja mikrofoni kulkee sen mukana. Napauta kissaa kuullaksesi laulun uudelleen tai vedä mikrofoni takaisin lattialle. |
 
 Täyttäessä voit valita kumman tahansa esineen ensin ja vedossa osua myös astian kosketusalueen reunaan. Yhdistäminen toimii, kun esineet ovat samassa huoneessa, myös kalusteilla ja sylissä. ✓-merkki auttaa, jos toinen esine peittää astiaa.
 
@@ -57,3 +58,4 @@ Lähtökohtana on uusi peli. Valmistelussa `@tunniste` tuo esineen huoneeseen, `
 | Y9 | täydennä vitriini; pot > cup | cup > pot | ei | - |
 | Y9 | täydennä vitriini; dirty cup | cup > pot | ei | - |
 | Y10 | @starhat | starhat > ella | kyllä | {"starhat":{"parent":"ella","link":"wear","room":"cafe"},"ella":{"outfit":"casual"}} |
+| Y11 | @mic | mic > mango | kyllä | {"mic":{"parent":"mango","link":"carry","room":"cafe"}} |

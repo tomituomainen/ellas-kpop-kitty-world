@@ -1,10 +1,10 @@
 # Keikkasali
 
-Pue lava-asu ihmiselle ja tarjoile vettä yleisölle [yhteisillä säännöillä](README.md). Mikrofoni on lelu ja kelpaa kissalle tai kannettavaksi.
+Pue lava-asu ihmiselle ja tarjoile vettä yleisölle [yhteisillä säännöillä](README.md). Anna mikrofoni kissalle vetämällä tai ✓-merkistä. Kissa laulaa, ja mikrofoni pysyy sen tassuissa, kunnes siirrät sen pois. Napauta kissaa, jos haluat sen laulavan uudelleen.
 
 Valitse huoneen toimintopaneelista **Ella lavalle**, siirrä ystävä lavalle tai kävele Ellalla ylös lavan kohdalta ja valitse **Esiintymään**. Lavan reunat rajaavat kävelyä ylätasolla. Esiintyjäpaikka vapautuu, kun Ella lähtee kävelemään.
 
-**Aloita keikka** vaatii vähintään yhden ihmisen lavalle. Seinän **Valot**-katkaisin vaihtaa pinkin ja sinisen välillä myös ennen keikkaa. Keikan aikana sivupaneeliin ilmestyy viisi tehostetta. **Tanssi** liikuttaa kaikkia lavalle sijoitettuja hahmoja sivusuunnassa ja **Pompi** liikuttaa samoja hahmoja ylöspäin ja takaisin paikalle. **Konfetti** käynnistää koko pelialueen sateen, **Savu** tuo hetkeksi lavalle pilven ja **Tuli** näyttää lyhyet suuret lieskat lavan etureunassa. **Lopeta keikka** pysäyttää musiikin ja tehosteet. Konfetin, valon ja keikan tila tallentuvat. Tanssi, pomput, savu ja tuli päättyvät itsestään ja käynnistyvät uudelleen painamalla.
+**Aloita keikka** vaatii vähintään yhden ihmisen lavalle. Seinän **Valot**-katkaisin kierrättää sinisen, punaisen, keltaisen, vihreän ja valkean valon myös ennen keikkaa. Keikan aikana sivupaneeliin ilmestyy viisi tehostetta. **Tanssi** liikuttaa lavan hahmoja sivusuunnassa ja **Pompi** ylöspäin ja takaisin paikalle. **Konfetti** käynnistää koko pelialueen sateen, **Savu** tuo hetkeksi lavalle pilven ja **Tuli** nostaa korkeat puna-keltaiset lieskat lavan etureunasta noin kahdeksi sekunniksi. **Lopeta keikka** pysäyttää musiikin ja tehosteet. Konfetin, valon ja keikan tila tallentuvat. Tanssi, pomput, savu ja tuli päättyvät itsestään ja käynnistyvät uudelleen painamalla.
 
 **Tuo hahmo tänne** -valikossa voi valita myös Novan. Napauta poistumisovea ja valitse kotiin lähtevä ihminen tai kissa. Hahmon voi myös viedä ovelle vetämällä tai ✓-merkistä. Ella jää saliin.
 

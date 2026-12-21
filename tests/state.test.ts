@@ -384,6 +384,32 @@ test('Keikka tarvitsee ihmisesiintyjän ja tallentaa valon sekä konfetin', () =
   assert.equal(saved.effect,false);
 });
 
+test('Lavavalot kiertävät viiden värin läpi ja vanha pinkki palautuu valkeana', () => {
+  const game = decode(JSON.stringify({...newGame(),lights:'pink'}))!;
+  assert.equal(game.lights,'white');
+  for (const color of ['blue','red','yellow','green','white']) {
+    assert.ok(toggleStageLights(game).changed);
+    assert.equal(game.lights,color);
+    assert.equal(decode(JSON.stringify(game))?.lights,color);
+  }
+});
+
+test('Mikrofoni tarttuu kissaan, kulkee mukana ja irtoaa vedettäessä', () => {
+  const game = newGame();
+  enterRoom(game,'stage');
+  assert.ok(drag(game,'disco','platform').changed);
+  assert.match(drag(game,'mic','disco').text,/Disco laulaa/);
+  const saved = decode(JSON.stringify(game))!;
+  assert.equal(at(saved,'mic').parent,'disco');
+  assert.equal(tap(saved,at(saved,'disco')).effect,'sing');
+  assert.ok(drag(saved,'disco','stage-exit').changed);
+  assert.equal(at(saved,'mic').room,'home');
+  enterRoom(saved,'home');
+  assert.ok(drop(saved,'mic',60,75).changed);
+  assert.equal(at(saved,'mic').parent,undefined);
+  assert.match(tap(saved,at(saved,'disco')).text,/kehrää/);
+});
+
 test('Vanha tallenne saa keikkasalin varusteet ja hattu seuraa Ellaa huoneesta toiseen', () => {
   const legacy = newGame();
   legacy.entities = legacy.entities.filter(item => !['stage-switch','stage-exit','starhat','bowhat','nova','felicia-mask','heart-show'].includes(item.id));
