@@ -40,7 +40,7 @@ P0-esimerkit: maito, mansikka, kaakao, taikina, kissanruoka, vesi, smoothie, kuu
 - Kahvila: tiski, vitriini, kahvikone, leikkikassa (P1), ovikello, kaksi pöytää, tuolit, kiipeilypuu, pedit, kupit, leluhiiri, lankakerä, harja, tyynyt, mukit, lautaset ja kukat.
 - Keittiö: jääkaappi, kaapit, työtaso, uuni, tehosekoitin, allas/astianpesukone, roskis, moppi, liina, siivoushylly, ainekset, astiat ja ruokarasiat.
 - Keikkasali: lava, istuimet, mikrofoni, kaiuttimet, valo-ohjain, värilliset kohdevalot, konfetti, takahuoneen vaaterekki, asut, vesi, soittimet (P1), valotikut (P1).
-- Koti: sänky, yövalo, vaatekaappi, peili, pyjama, hammasharja, pesuallas, pyyhe, kissanpeti, puhelin/työkalupalkki ja syntymäpäivälahja. P1: suihku, pyykkikori ja pesukone.
+- Koti: sänky, yövalo, vaatekaappi, pyjama, jumppa-asu, mekko, hammasharja, hammastahna, pesuallas, kissanpeti, puhelin, kuvakirja, jumppamatto, renkaat, risti-nolla, kotiovi ja syntymäpäivälahja. P1: suihku, pyykkikori ja pesukone.
 
 Tavoite yhteensä 60–100 erilaista käyttökelpoista esinemääritelmää P0/P1:ssa; P0:ssa vähintään 25 mielekkäästi toimivaa määritelmää ja pakolliset kalusteet. P1:ssa tavoitteena 15–20 ruokaa/juomaa ja 20–30 asua/asustetta. Laske yksilölliset määritelmät, älä niiden kopioita.
 

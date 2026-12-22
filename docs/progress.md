@@ -1,5 +1,15 @@
 # Edistyminen
 
+## 22.12.2026 · Kodin pelipalautteen muutokset
+
+Kodin leikit löytyvät kuvista ja korostuksista ilman näkyviä toimintotekstejä. Puhelin valitsee vapaan ystävän ja näyttää hetkeksi kasvot ja puhekuplan. Vieraan tai kissan voi viedä kodin ovesta kahvilaan ja kissan voi laittaa myös Ellan sänkyyn. Kodin vaatteet puetaan suoraan vaatekaapista. Pesun jälkeen harja jää Ellalle ja tahnatuubi palaa altaalle. Risti-nolla korvaa dominot. Vanhasta tallenteesta poistetaan kodin vanhat leikkikohteet ja oletuspaikoilla olevat ylimääräiset kissat siirretään muihin huoneisiin. [Story 16](stories/16-kodin-pelipalautteen-muutokset.md) · [Kodin säännöt](room-rules/home.md)
+
+`npm.cmd run lint`, `npm.cmd test` (153 testiä) ja `npm.cmd run build` läpäisivät. Androidin vaakanäkymässä läpäisivät kaikki kolme kotitestiä, mukaan lukien puhelu, kissojen sijoittaminen, renkaiden lähimerkki, suora asunvaihto ja risti-nollan offline-uudelleenlataus. Toista asettamalla `$env:KITTY_CAFE_LANDSCAPE='1'` ja ajamalla `npm.cmd run test:e2e -- --project=android-emulaatio --grep 'Kodin pelipalaute' --output=test-results/story-16-vaaka`. Fyysisen Android-laitteen kokeilu on avoin.
+
+`npm.cmd run test:e2e -- --workers=2 --output=test-results/story-16-koonti` tuotti 46 läpäisyä ja kaksi selainprofiilin mukaista ohitusta. [Koti työpöydällä](../test-results/story-16-koonti/game.e2e.ts-Kodin-pelipala-6b684-ttävät-leikit-ovi-ja-puhelu-työpöytä/kodin-kohteet.png) · [Koti Androidin pystynäkymässä](../test-results/story-16-koonti/game.e2e.ts-Kodin-pelipala-6b684-ttävät-leikit-ovi-ja-puhelu-android-emulaatio/kodin-kohteet.png) · [Koti Androidin vaakanäkymässä](../test-results/story-16-vaaka/game.e2e.ts-Kodin-pelipala-6b684-ttävät-leikit-ovi-ja-puhelu-android-emulaatio/kodin-kohteet.png)
+
+`node scripts/package.mjs` loi [paikallisen ZIP-paketin](../release/ellas-kpop-kitty-world.zip). Sen yhdeksän tiedostoa täsmäävät tuotantokoosteeseen. SHA-256 `087fc4ce4c13b1406e23212bd3e948199b7fd718eee86f4989d0cf1c9bc1a5af`.
+
 ## 22.12.2026 · Kodin vapaa leikki
 
 Ellan kodissa voi nukkua ja herätä samana päivänä, lukea kolmisivuista kissakuvakirjaa, soittaa Aavalle ja hyvästellä hänet kotiovella, seistä käsillään, keinua renkaissa ja rakentaa 12 palan dominoratoja. Kirjan sivu, Aavan sijainti ja dominoradat palautuvat tallenteesta. Vanhoihin tallenteisiin lisätään kodin kiinteät leikkikohteet. [Story 15](stories/15-kodin-vapaa-leikki.md) · [Kodin säännöt](room-rules/home.md)

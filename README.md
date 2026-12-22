@@ -28,7 +28,7 @@ Keittiössä valitse **Tee herkkuja** tai napauta laitetta. Lisää ohjeen ainek
 
 Keikkasalissa valitse sivupaneelista **Ella lavalle** tai vedä ystävä lavalle. Käynnistä keikka painikkeella **Aloita keikka**. Keikan aikana voit tanssia, pomppia ja kokeilla konfettia, savua ja kohoavia lieskoja. Seinän **Valot**-katkaisimesta voi vaihtaa viiden värin välillä. Vedä mikrofoni kissalle ja napauta kissaa, jos haluat sen laulavan uudelleen. Poistumisovesta voi lähettää vieraan tai kissan kotiin. Napauta vaaterekkiä ja valitse **Pue** tai **Palauta** vaihtaaksesi Ellan asuja ja asusteita.
 
-Ellan kotona valitse sängystä **Nukkumaan** tai napauta kirjaa lukemiseen. Puhelimesta voit soittaa Aavalle, ja kotiovella voit vilkuttaa hänelle heipat. Jumppamatolla Ella seisoo käsillään ja renkaissa hän keinuu. Dominolaatikosta voit avata maton, rakentaa oman radan ja kaataa sen.
+Ellan kotona voi kokeilla huoneen kuvia napauttamalla. Puhelimella voi jutella ystävän kanssa, sänkyyn mahtuu myös kissa ja kotiovelle voi viedä kissan tai vieraan. Napauta vaatetta kaapissa vaihtaaksesi Ellan asun. Risti-nollalauta avaa pelin tietokonetta vastaan.
 
 ## Määrittely ja jatkaminen
 

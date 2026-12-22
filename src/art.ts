@@ -21,9 +21,14 @@ export function art(key: string, c = '#dbb1ec', filled = false) {
       path('M40 37q-8 9 2 19t19 3l-8-7-6 2-6-6 2-5Z','#8bdcbd')+ellipse(50,84,5,3,'#fff1f9'));
     case 'home-mat': return wrap(path('M17 33h66l13 39H4Z',c)+
       path('M10 73h79v6H10Z','#69b9ae')+path('M16 64h68M20 53h60M24 43h53')+badge(43,39,.14,'#fff1ab'));
-    case 'home-domino': return wrap(rect(7,28,86,52,'#7daedb',11)+rect(7,20,86,49,c,10)+
-      rect(38,25,24,39,'#fffdf3',4)+path('M38 43h24')+
-      ellipse(50,34,2,2,ink)+ellipse(45,50,2,2,ink)+ellipse(55,57,2,2,ink));
+    case 'home-tic': return wrap(rect(8,9,84,82,'#9774bc',12)+rect(12,9,76,73,c,10)+
+      rect(20,16,60,59,'#fff5fb',6)+path('M40 17v57M60 17v57M21 36h58M21 55h58')+
+      '<path d="m25 21 10 10m0-10-10 10m21 10 9 10m0-10-9 10" stroke="#984577" stroke-width="4"/>'+
+      '<circle cx="69" cy="27" r="6" fill="none" stroke="#387c86" stroke-width="4"/><circle cx="70" cy="65" r="6" fill="none" stroke="#387c86" stroke-width="4"/>');
+    case 'home-door': return wrap(rect(14,8,72,86,'#fff4fc',9)+rect(23,16,54,75,c,5)+ellipse(66,63,4,4,'#ffe59c')+
+      rect(31,26,38,22,'#fff6eb',5)+path('M42 37h15m-6-5 6 5-6 5'));
+    case 'toothpaste': return wrap(path('M29 15h40l-8 59H38Z',c)+path('M29 15h40v8H29Z','#fff2ef')+
+      rect(36,72,28,17,'#f1bcda',4)+path('M37 50q11-10 24-1-11 10-24 1Z','#fff4ec'));
     case 'home-rings': return homeRings(c,'');
     case 'cup': return wrap(path('M67 36h12c18 0 15 27-4 28h-9','#fff1ed')+path('M23 27h50l-5 43q-1 13-16 13H43q-15 0-16-13Z',c)+ellipse(48,27,25,7,filled?'#8f5043':'#fff0e4')+badge(37,44,.23,'#fff0a8',heart));
     case 'pot': return wrap(path('M71 37q24-9 22 17-2 17-20 14l-2-9q10 3 12-9 1-9-10-5Z','#fff1ed')+
@@ -46,8 +51,10 @@ export function art(key: string, c = '#dbb1ec', filled = false) {
     case 'cake': return wrap(path('M17 40 67 19 87 49v30L17 84Z',c)+path('M17 40 67 19 87 49l-70 5Z','#fff4e1')+path('M17 67 87 62')+ellipse(62,23,10,7,'#f282ad'));
     case 'yarn': return wrap(ellipse(46,51,30,30,c)+path('M23 33q27 3 45 34M34 24q27 6 43 29M17 48q29 8 38 32M23 67q13-8 22-25M53 78q10 10 21 4 7-5 14 0'));
     case 'mouse': return wrap(path('M65 70q20 16 26 1')+ellipse(44,61,30,19,c)+ellipse(27,45,11,12,'#f7b4ca')+ellipse(12,65,5,4,'#b67fa4')+ellipse(22,61,2.5,2.5,ink,'stroke="none"'));
-    case 'shirt': case 'heart-shirt': case 'star-shirt': case 'pop-shirt':
+    case 'shirt': case 'heart-shirt': case 'star-shirt': case 'pop-shirt': case 'moon-shirt': case 'weight-shirt':
       return wrap(path('M36 21q14 15 28 0l23 13-9 22-12-5v31H34V51l-12 5-9-22Z',c)+shirtDetail(key,38,39,.24));
+    case 'flower-dress': return wrap(path('M35 17q15 19 30 0l12 15-12 11 19 38q-34 16-68 0l19-38-12-11Z',c)+
+      shirtDetail(key,36,55,.29));
     case 'lace-mask': return wrap('<g transform="translate(-32 -39) scale(1.65)">'+faceMask(c)+'</g>');
     case 'dark-glasses': return wrap('<g transform="translate(-23 -17) scale(1.45)">'+darkGlasses(c)+'</g>');
     case 'mop': return wrap(path('M48 72 68 13q1-4-4-6-4-1-6 4L39 69Z','#f4be9e')+path('M36 64h16q15 9 21 21-11 5-24-1-8 8-24 3-8-1-10-5Z',c)+path('M30 80l10-11m9 12-1-11m15 12-9-10'));
@@ -83,7 +90,8 @@ export function art(key: string, c = '#dbb1ec', filled = false) {
     case 'bed': return wrap(rect(8,55,8,28,'#b67ba3',3)+rect(84,58,8,25,'#b67ba3',3)+rect(7,22,86,43,c,12)+rect(8,52,85,23,'#edabc8',9)+rect(15,39,31,19,'#fff2e8',8)+path('M64 39h21q8 0 8 9v20H50V50q0-11 14-11Z','#ceabe9')+badge(60,43,.23,'#fff1b1'));
     case 'stage': return wrap(ellipse(50,62,47,22,'#7457a9')+ellipse(50,54,47,21,c)+ellipse(50,51,41,14,'#c7a6fa')+badge(41,41,.19,'#fff0a7')+path('M13 67q36 17 74 0'),'0 17 100 75');
     case 'mic': return wrap(path('M35 84 20 71l31-31 13 13Z',c)+ellipse(65,34,20,18,'#ad83ce')+path('M53 23 75 44M50 31l19 18m-8-30 17 17')+badge(10,19,.18,'#fff0ac'));
-    case 'brush': return wrap(path('M22 75 64 29l8 7-42 47q-5 5-10 0Z',c)+rect(61,14,22,19,'#a8e3cc',3)+path('M68 14v10m8-10v10'));
+    case 'brush': return wrap(path('M22 75 64 29l8 7-42 47q-5 5-10 0Z',c)+rect(61,14,22,19,'#a8e3cc',3)+
+      path('M68 14v10m8-10v10')+(filled ? path('M60 16q-2-8 7-9l7-4q8-1 10 4l-2 9Z','#fff9ec') : ''));
     case 'gift': return wrap(rect(17,39,66,46,c)+rect(12,29,76,17,'#fac7df',5)+path('M44 29h12v56H44Z','#fff0ad')+path('M50 29Q22 28 27 16q5-10 23 13 19-23 23-13 5 12-23 13Z','#fff0ad')+badge(57,49,.20,'#fff2a1'));
     case 'moon': return wrap(path('M65 12a38 38 0 1 0 22 55C60 75 38 41 65 12Z',c)+ellipse(33,59,3,4,ink,'stroke="none"')+path('M42 65q3 5 7 1')+badge(68,27,.23,'#fff2b0'));
     case 'door': return wrap(path('M22 88V36a28 28 0 0 1 56 0v52Z',c)+path('M32 79V37a18 18 0 0 1 36 0v42Z','#80518b')+
@@ -115,6 +123,11 @@ function hatShape(icon: string, color: string) {
 }
 
 function shirtDetail(icon: string, x: number, y: number, size: number) {
+  const symbol = icon === 'moon-shirt' ? path('M64 8q-8 32 22 49Q57 93 26 70 0 42 27 18 42 5 64 8Z','#fff0a8')
+    : icon === 'weight-shirt' ? rect(8,42,84,15,'#654c87',5)+rect(12,25,21,49,'#fff4bd',4)+rect(67,25,21,49,'#fff4bd',4)
+    : icon === 'flower-dress' ? ellipse(50,24,14,20,'#fff3fb')+ellipse(76,50,20,14,'#fff3fb')+
+      ellipse(50,76,14,20,'#fff3fb')+ellipse(24,50,20,14,'#fff3fb')+ellipse(50,50,15,15,'#ffe694') : '';
+  if (symbol) return '<g transform="translate('+x+' '+y+') scale('+size+')">'+symbol+'</g>';
   if (icon === 'pop-shirt') {
     return '<g transform="translate('+x+' '+y+') scale('+size+')">'+
       path('M7 64 43 26 52 41 83 9 91 19 51 65 40 49 17 75Z','#af81e7')+
@@ -193,7 +206,7 @@ export function character(def: Def, outfit?: Def, pose?: string, accessories?: {
     (pose === 'read' ? ellipse(33,85,11,7,skin)+ellipse(67,85,11,7,skin) : rect(35,79,12,14,skin,6)+rect(53,79,12,14,skin,6))+
     (raised ? path('M37 70Q17 56 13 26q0-8 6-7 5 0 6 8 4 25 17 36Zm26 0q20-14 24-44 0-8-6-7-5 0-6 8-4 25-17 36Z',skin)
       : path('M33 72q-11-1-12 10 0 5 7 4l10-7m29-7q11-1 12 10 0 5-7 4l-10-7',skin))+
-    path('M36 65h28l9 19q-22 8-46 0Z',clothes)+shirtDetail(outfit === 'pajamas' ? 'star-shirt' : outfit ? definition(outfit).art : 'shirt',43,69,.15)+
+    path('M36 65h28l9 19q-22 8-46 0Z',clothes)+shirtDetail(outfit ? definition(outfit).art : 'shirt',43,69,.15)+
     ellipse(50,36,33,29,d.color)+ellipse(25,49,6,8,skin)+ellipse(75,49,6,8,skin)+
     path('M24 39q4-11 16-14 6 13 34 12l1 13q-2 17-25 18-21-1-25-17Z',skin)+
     path('M22 40q-2-19 20-27 20-5 32 10 7 7 4 15-24 3-36-14-4 11-20 16Z',d.color)+eyes+

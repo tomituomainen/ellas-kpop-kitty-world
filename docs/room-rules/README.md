@@ -23,7 +23,7 @@ Muilla pelihahmoilla ja irtoesineillä on vetovalinta. Ellaa ohjataan nuolilla, 
 | Y5 | Asu | Ihminen | Ei vaadi vapaata syliä. | Hahmo pukee uuden asun. Vanha asu jää hahmon viereen. |
 | Y6 | Kissa tai irtoesine | Ihminen | Yksi kannettava. Raaka-aineita, kissanruokaa ja valmiita annoksia ei kanneta. Ruokinta, pukeminen ja Ellan hygienia käsitellään ensin. | Kissa tai tavara kulkee hahmon mukana. Varattu syli hylkää uuden kannettavan. |
 | Y7 | Moppi tai siivousliina | Tahra tai muruset | Sotkun on oltava samassa huoneessa. Keittiössä moppi sopii lätäkköön ja siivousliina työtason muruihin. | Sotku poistuu. Keittiössä väline palaa kaappitasolle. Muissa huoneissa väline jää lähtöpaikkaansa. |
-| Y8 | Hammasharja tai pyyhe | Ella | Ei vaadi vapaata syliä. | Ella pesee hampaat tai pesee ja kuivaa kasvot. Väline jää lähtöpaikkaansa. |
+| Y8 | Hammasharja | Ella | Ellan käden pitää olla vapaa tai harja on jo hänen kädessään. | Ella pesee hampaat. Harja jää käteen ja hammastahna palaa kodin altaan viereen. |
 | Y9 | Kahvikannu tai muki | Muki tai kahvikannu | Mukin pitää olla tyhjä ja puhdas. | Muki täyttyy samassa kohdassa. Kannu säilyy lähtöpaikassaan. |
 | Y10 | Hattu, maski tai lasit | Ella | Yksi kutakin. | Asuste näkyy Ellalla ja kulkee mukana. Vaihdossa aiempi kappale laskeutuu Ellan viereen tai palaa keikkasalin vaaterekkiin. |
 | Y11 | Mikrofoni | Kissa | Yksi mikrofoni tassuihin. | Kissa laulaa ja mikrofoni kulkee sen mukana. Napauta kissaa kuullaksesi laulun uudelleen tai vedä mikrofoni takaisin lattialle. |
@@ -51,8 +51,7 @@ Lähtökohtana on uusi peli. Valmistelussa `@tunniste` tuo esineen huoneeseen, `
 | Y6 | @milk | milk > ella | ei | - |
 | Y7 | @mop | mop > spill | kyllä | {"spill":null,"mop":{"parent":null}} |
 | Y7 | täydennä vitriini | cup > spill | ei | - |
-| Y8 | @brush | brush > ella | kyllä | {"ella":{"pose":"teeth"},"brush":{"parent":null}} |
-| Y8 | @towel | towel > ella | kyllä | {"ella":{"pose":"wash"},"towel":{"parent":null}} |
+| Y8 | @brush | brush > ella | kyllä | {"ella":{"pose":"teeth"},"brush":{"parent":"ella","link":"carry"}} |
 | Y9 | täydennä vitriini; cup > ella | pot > cup | kyllä | {"cup":{"fill":"coffee","parent":"ella","link":"carry"},"pot":{"parent":"counter"}} |
 | Y9 | täydennä vitriini; cup > table | cup > pot | kyllä | {"cup":{"fill":"coffee","parent":"table","link":"surface"},"pot":{"parent":"counter"}} |
 | Y9 | täydennä vitriini; pot > cup | cup > pot | ei | - |

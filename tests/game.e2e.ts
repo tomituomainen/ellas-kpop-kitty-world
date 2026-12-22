@@ -159,93 +159,107 @@ test.beforeEach(async ({page}) => {
 const checks = new WeakMap<Page,string[]>();
 test.afterEach(async ({page}) => expect(checks.get(page)).toEqual([]));
 
-test('Kodin vapaa leikki · uni, kirja, kyläily ja temput', async ({page},info) => {
+test('Kodin pelipalaute · löydettävät leikit, ovi ja puhelu', async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
   await cafeOrientation(page,touch);
   const press = async (target: Locator) => { if (touch) await target.tap(); else await target.click(); };
+  await click(page,'guest');
   await room(page,'home');
-  await screenshot(page,info.outputPath('kodin-toiminnot.png'));
-  await press(item(page,'bed').locator('.name'));
+  await expect(page.locator('.home-board .device-command, [data-item="home-domino"], [data-item="towel"], [data-item="juice"]')).toHaveCount(0);
+  await expect(page.locator('.home-board .sprite-cat')).toHaveCount(2);
+  await expect(item(page,'home-phone')).toHaveClass(/home-discovery/);
+  await expect(item(page,'home-tic')).toHaveClass(/home-discovery/);
+  await screenshot(page,info.outputPath('kodin-kohteet.png'));
+  await press(item(page,'bed'));
   await expect(item(page,'ella')).toHaveAttribute('data-pose','sleep');
-  await press(item(page,'bed').locator('.name'));
+  await press(nearby(page,'bed'));
   expect((await save(page)).day).toBe(1);
-  await press(item(page,'bed').locator('.name'));
-  await click(page,'morning');
-  expect((await save(page)).day).toBe(2);
-  await press(item(page,'home-book').locator('.name'));
+  await useMark(page,'mochi','bed',touch);
+  await expect(item(page,'mochi')).toHaveAttribute('data-pose','sleep');
+  await screenshot(page,info.outputPath('kissa-sangyssa.png'));
+  await gesture(page,'mochi','home-door',touch);
+  expect((await savedItem(page,'mochi')).room).toBe('cafe');
+  await press(item(page,'home-book'));
   await expect(item(page,'home-book')).toHaveAttribute('data-page','1');
-  await press(item(page,'home-book').locator('.name'));
+  await press(item(page,'home-book'));
   await expect(item(page,'home-book')).toHaveAttribute('data-page','2');
-  await click(page,'home-read-stop');
-  await press(item(page,'home-phone').locator('.name'));
-  await press(control(page,'home-call'));
-  await expect(message(page)).toContainText('Aava tuli kylään');
-  await press(item(page,'home-phone').locator('.name'));
-  await press(control(page,'home-call'));
-  await expect(message(page)).toContainText('Aava on jo täällä');
-  await press(item(page,'home-door').locator('.name'));
+  const aava = await savedItem(page,'aava');
+  await press(item(page,'home-phone'));
+  await expect(page.locator('.home-speech')).toContainText('Aava');
+  expect(await savedItem(page,'aava')).toEqual(aava);
+  await click(page,'bring');
+  await press(page.getByRole('dialog').getByRole('button',{name:'Aava',exact:true}));
+  await expect(item(page,'home-phone')).toHaveAccessibleName('Soita Sumille');
+  await press(item(page,'home-phone'));
+  await expect(page.locator('.home-speech')).toContainText('Sumi');
+  expect((await savedItem(page,'sumi')).room).toBe('stage');
+  await screenshot(page,info.outputPath('puhelu.png'));
+  await useMark(page,'aava','home-door',touch);
   expect((await savedItem(page,'aava')).room).toBe('cafe');
   await stepDepth(page,'ArrowDown',touch);
-  await walkTo(page,49,touch);
-  if (touch) await nearby(page,'home-mat').tap();
-  else { await page.locator('#board').focus(); await page.keyboard.press('Enter'); }
-  await expect(item(page,'ella')).toHaveAttribute('data-pose','handstand');
-  await press(page.getByRole('button',{name:'Kävele oikealle'}));
-  await expect(item(page,'ella')).not.toHaveAttribute('data-pose','handstand');
-  await press(item(page,'home-rings').locator('.name'));
+  await walkTo(page,73,touch);
+  await expect(nearby(page,'home-rings')).toHaveCount(0);
+  await stepDepth(page,'ArrowUp',touch);
+  await expect(nearby(page,'home-rings')).toBeVisible();
+  await press(nearby(page,'home-rings'));
   const ring = item(page,'home-rings').locator('.ring-pendulum.with-rider');
-  await expect(ring).toBeVisible();
   const swings = await animationPositions(ring,'ring-swing',[275,825],true);
   expect(Math.abs(swings[0]-swings[1])).toBeGreaterThan(8);
-  await screenshot(page,info.outputPath('keinurenkaat.png'));
-  await press(item(page,'home-rings').locator('.name'));
+  await press(nearby(page,'home-rings'));
   await expect(ring).toHaveCount(0);
-  await room(page,'cafe');
-  await room(page,'home');
-  await press(item(page,'home-book').locator('.name'));
-  await expect(item(page,'home-book')).toHaveAttribute('data-page','2');
-  await press(item(page,'home-mat').locator('.name'));
+  await press(item(page,'home-mat'));
   await expect(item(page,'ella')).toHaveAttribute('data-pose','handstand');
 });
 
-test('Kodin vapaa leikki · dominorata säilyy offline-latauksessa', async ({page,context},info) => {
+test('Kodin pelipalaute · vaatekaappi ja hammasharja', async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
   await cafeOrientation(page,touch);
   const press = async (target: Locator) => { if (touch) await target.tap(); else await target.click(); };
-  const cell = (index: number) => control(page,'domino-cell:'+index);
+  await room(page,'home');
+  await press(item(page,'cabinet'));
+  for (const outfit of ['pajamas','gym','party']) {
+    await press(control(page,'home-wear:'+outfit));
+    await expect(control(page,'home-wear:'+outfit)).toHaveAttribute('aria-pressed','true');
+    expect((await savedItem(page,'ella')).outfit).toBe(outfit);
+    expect((await savedItem(page,outfit)).parent).toBe('cabinet');
+  }
+  await screenshot(page,info.outputPath('vaatekaappi.png'));
+  await press(page.getByRole('button',{name:'Sulje'}));
+  await useMark(page,'toothpaste','brush',touch);
+  expect((await savedItem(page,'brush')).pasted).toBe(true);
+  await useMark(page,'brush','ella',touch);
+  expect(await savedItem(page,'brush')).toMatchObject({parent:'ella',link:'carry'});
+  expect(await savedItem(page,'toothpaste')).toMatchObject({room:'home',x:89,y:58});
+  await page.reload();
+  expect((await savedItem(page,'ella')).outfit).toBe('party');
+  expect((await savedItem(page,'brush')).parent).toBe('ella');
+});
+
+test('Kodin pelipalaute · risti-nolla toimii offline-tilassa', async ({page,context},info) => {
+  const touch = info.project.name === 'android-emulaatio';
+  await cafeOrientation(page,touch);
+  const press = async (target: Locator) => { if (touch) await target.tap(); else await target.click(); };
+  const cell = (index: number) => control(page,'tic-cell:'+index);
   await room(page,'home');
   await ready(page);
-  await press(item(page,'home-domino').locator('.name'));
-  for (const index of [0,1,3,4,5,11]) await press(cell(index));
-  await press(cell(11));
-  await press(cell(3));
-  await expect(page.locator('.domino-status')).toHaveText('Valitse vapaa ruutu.');
-  await press(cell(7));
-  if (touch) {
-    const from = (await cell(7).boundingBox())!;
-    const to = (await cell(11).boundingBox())!;
-    const client = await context.newCDPSession(page);
-    await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:from.x+from.width/2,y:from.y+from.height/2}]});
-    await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:to.x+to.width/2,y:to.y+to.height/2}]});
-    await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-    await client.detach();
-  } else await cell(7).dragTo(cell(11));
-  await expect(cell(11).locator('.domino-piece')).toHaveCount(1);
-  await press(control(page,'domino-topple'));
-  await expect(page.locator('.domino-status')).toHaveText('Valitse aloituspala.');
-  await press(cell(0));
-  await expect(page.locator('.domino-piece.fallen')).toHaveCount(4);
-  await expect(cell(3).locator('.domino-piece.fallen')).toHaveCount(0);
-  await screenshot(page,info.outputPath('dominomatto.png'));
+  await press(item(page,'home-tic'));
+  await press(cell(4));
+  const board = (await save(page)).ticBoard;
+  expect(board[4]).toBe('X');
+  expect(board.filter((mark: string) => mark === 'O')).toHaveLength(1);
+  await expect(cell(4)).toHaveAttribute('aria-disabled','true');
+  await screenshot(page,info.outputPath('risti-nolla.png'));
   await context.setOffline(true);
   try {
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.reload();
-    await press(item(page,'home-domino').locator('.name'));
-    await expect(page.locator('.domino-piece.fallen')).toHaveCount(4);
-    await press(control(page,'domino-stand'));
-    await expect(page.locator('.domino-piece.fallen')).toHaveCount(0);
-    await expect(page.locator('.domino-piece')).toHaveCount(6);
+    await press(item(page,'home-tic'));
+    await expect(cell(4)).toHaveAccessibleName(/risti/);
+    expect((await save(page)).ticBoard).toEqual(board);
+    await press(control(page,'tic-reset'));
+    await expect(page.locator('.tic-cell[aria-disabled="false"]')).toHaveCount(9);
+    await press(cell(0));
+    await expect(cell(0)).toHaveAccessibleName(/risti/);
   } finally { await context.setOffline(false); }
 });
 
@@ -890,7 +904,9 @@ test('Iltatoimet, päivän vaihto, juhla ja turvallinen nollaus', async ({page},
   await click(page,'clock');
   await click(page,'phase:5');
   await expect(page.locator('#board')).toHaveClass(/night/);
-  await pair(page,'pajamas','ella');
+  await tap(page,'cabinet');
+  await click(page,'home-wear:pajamas');
+  await page.getByRole('button',{name:'Sulje',exact:true}).click();
   await pair(page,'brush','ella');
   await expect(message(page)).toContainText('hampaat');
   await walkTo(page,69);
@@ -903,8 +919,10 @@ test('Iltatoimet, päivän vaihto, juhla ja turvallinen nollaus', async ({page},
   await walkTo(page,34);
   await nearby(page,'bed').click();
   await expect(item(page,'ella')).toHaveClass(/sleeping/);
-  await page.getByRole('button',{name:'Aloita aamu',exact:true}).click();
-  await page.getByRole('button',{name:'Aloita aamu',exact:true}).click();
+  await click(page,'clock');
+  await click(page,'morning');
+  await click(page,'clock');
+  await click(page,'morning');
   await expect(control(page,'clock')).toContainText('Päivä 2');
   await expect(item(page,'crumbs')).toBeVisible();
   await tap(page,'secret');
@@ -1005,8 +1023,10 @@ test('Ella kävelee huonerajojen yli, käyttää tasoa ja pysähtyy keskeytyksee
   }
   await room(page,'home');
   await tap(page,'bed');
-  await expect(item(page,'ella')).not.toHaveClass(/sleeping/);
+  await expect(item(page,'ella')).toHaveClass(/sleeping/);
+  await nearby(page,'bed').click();
   await expect(nearby(page,'bath')).toHaveCount(0);
+  await walkTo(page,52,touch);
   const before = await playerX(page);
   await stepDepth(page,'ArrowUp',touch);
   await expect(depthControl(page,'Down')).toHaveClass(/ready/);

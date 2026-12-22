@@ -3,8 +3,10 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { art, birthdayCake, character, roomArt } from '../src/art.js';
 import { catalog, definition, floorWalk, recipes, rooms, spawns, walkRooms } from '../src/content.js';
-import { assessDrop, BACKUP, SAVE, changeWalkLevel, children, cook, costumeOnElla, decode, drop, enterRoom, find, homeVisit, invite, nearbyAction, newGame, nextDay, phase, placeDomino, playAtHome, readSave, recipeSupply, restock, returnCostume, standDominoes, storageItems, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, toppleDominoes, transfer, useNearbyAction, walk, walkLevel, writeSave } from '../src/state.js';
+import { assessDrop, BACKUP, SAVE, changeWalkLevel, children, cook, costumeOnElla, decode, drop, enterRoom, find, homeContact, invite, nearbyAction, newGame, nextDay, phase, playAtHome, readSave, recipeSupply, restock, returnCostume, storageItems, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useNearbyAction, walk, walkLevel, wearFromHomeCabinet, writeSave } from '../src/state.js';
 import type { Game } from '../src/state.js';
+import { chooseTicMove, emptyTicBoard, ticWin, validTicBoard } from '../src/tic.js';
+import type { TicCell } from '../src/tic.js';
 import { testRoomRules } from './room-rules.js';
 
 testRoomRules();
@@ -43,7 +45,7 @@ test('Kodin vapaa leikki säilyttää unipäivän ja kirjan sivun sekä lopettaa
   assert.equal(at(game,'ella').pose,undefined);
   for (const [id,x] of [['nova',72],['mochi',77]] as const) {
     transfer(game,id,'home');
-    Object.assign(at(game,id),{x,y:floorWalk.y});
+    Object.assign(at(game,id),{x,y:walkRooms.home.back.y});
   }
   assert.equal(playAtHome(game,'home-rings').text,'Tee vähän tilaa.');
   transfer(game,'nova','stage');
@@ -53,48 +55,81 @@ test('Kodin vapaa leikki säilyttää unipäivän ja kirjan sivun sekä lopettaa
   assert.equal(at(game,'ella').pose,undefined);
 });
 
-test('Soitto hakee saman Aavan ja oven huonesiirto säilyttää kannettavan', () => {
+test('Puhelin valitsee vapaan ystävän ja kotiovi siirtää vieraan ja kissan', () => {
   const game = newGame();
   enterRoom(game,'home');
-  assert.ok(homeVisit(game,true).changed);
+  assert.equal(homeContact(game),'aava');
+  walk(game,10);
+  assert.ok(changeWalkLevel(game,'back'));
+  assert.equal(nearbyAction(game)?.target,'home-phone');
+  invite(game,'aava');
+  assert.equal(homeContact(game),'sumi');
+  transfer(game,'sumi','home');
+  assert.equal(homeContact(game),undefined);
   assert.ok(drag(game,'mouse','aava').changed);
-  const position = {...at(game,'aava')};
-  assert.equal(homeVisit(game,true).changed,false);
-  assert.deepEqual(at(game,'aava'),position);
-  assert.ok(homeVisit(game,false).changed);
+  assert.ok(drag(game,'aava','home-door').changed);
   assert.equal(game.room,'home');
+  assert.equal(at(game,'mouse').parent,'aava');
   assert.equal(at(game,'mouse').room,'cafe');
-  assert.ok(homeVisit(game,true).changed);
-  const restored = decode(JSON.stringify(game))!;
-  assert.equal(restored.entities.filter(item => item.def === 'aava').length,1);
-  assert.equal(at(restored,'mouse').parent,'aava');
-  assert.equal(at(restored,'mouse').room,'home');
+  assert.ok(drag(game,'mochi','bed').changed);
+  assert.equal(game.slept,false);
+  assert.ok(drag(game,'mochi','home-door').changed);
+  assert.equal(at(game,'mochi').pose,undefined);
+  assert.equal(at(game,'mochi').room,'cafe');
+  assert.equal(homeContact(game),'aava');
 });
 
-test('Dominot kaatuvat sivuttaisissa yhteyksissä ja vanha koti saa uudet kohteet', () => {
+test('Vanha koti vaihtuu risti-nollaan ja vaatteet sekä hygieniavälineet toimivat', () => {
   const game = newGame();
-  const old = {...game, bookPage:undefined, dominoes:undefined,
-    entities:game.entities.filter(item => !item.id.startsWith('home-'))};
+  enterRoom(game,'home');
+  const removed = ['home-domino','towel','juice'].map((id,index) =>
+    ({id,def:index === 0 ? 'homeDomino' : id,room:'home',x:10,y:75}));
+  const survivors = game.entities.filter(item => !['home-tic','gym','toothpaste'].includes(item.id)).map(item =>
+    item.id === 'pajamas' ? {...item,def:'casual',parent:undefined,link:undefined} :
+      item.id === 'bed' ? {...item,size:30} :
+        item.id === 'pippuri' ? {...item,room:'home',x:41,y:76} :
+          item.id === 'helmi' ? {...item,room:'home',x:38,y:82} : item);
+  const old = {...game,homeLayout:undefined,ticBoard:undefined,dominoes:[1,2],entities:[...survivors,...removed]};
   const migrated = decode(JSON.stringify(old))!;
   assert.equal(migrated.bookPage,0);
-  assert.equal(migrated.dominoes.length,12);
-  assert.equal(migrated.entities.filter(item => item.id.startsWith('home-')).length,6);
-  for (const cell of [0,1,3,4,5,11]) assert.ok(placeDomino(game,cell));
-  assert.equal(placeDomino(game,3,5),false);
-  assert.equal(placeDomino(game,12,5),false);
-  assert.ok(placeDomino(game,7,11));
-  assert.deepEqual(toppleDominoes(game,0),[0,4,1,5]);
-  assert.deepEqual(toppleDominoes(game,0),[]);
-  assert.equal(game.dominoes[3],1);
-  assert.equal(game.dominoes[7],1);
-  assert.equal(game.dominoes[11],0);
-  assert.deepEqual(decode(JSON.stringify(game))?.dominoes,game.dominoes);
-  standDominoes(game);
-  assert.equal(game.dominoes.filter(piece => piece === 1).length,6);
-  assert.ok(placeDomino(game,null,4));
-  assert.equal(game.dominoes[4],0);
-  assert.ok(placeDomino(game,8));
-  assert.deepEqual(toppleDominoes(game,8),[8]);
+  assert.deepEqual(migrated.ticBoard,emptyTicBoard());
+  assert.equal(at(migrated,'bed').size,21);
+  assert.equal(at(migrated,'home-tic').room,'home');
+  assert.equal(at(migrated,'pippuri').room,'kitchen');
+  assert.equal(at(migrated,'helmi').room,'home');
+  for (const id of ['home-domino','towel','juice']) assert.equal(find(migrated,id),undefined);
+  for (const id of ['pajamas','gym','party']) {
+    assert.ok(wearFromHomeCabinet(migrated,at(migrated,id)).changed);
+    assert.equal(at(migrated,'ella').outfit,id);
+    assert.equal(at(migrated,id).parent,'cabinet');
+  }
+  assert.ok(drop(migrated,'toothpaste',30,75).changed);
+  assert.ok(drag(migrated,'toothpaste','brush').changed);
+  assert.equal(at(migrated,'brush').pasted,true);
+  assert.ok(drag(migrated,'brush','ella').changed);
+  const saved = decode(JSON.stringify(migrated))!;
+  assert.equal(at(saved,'brush').parent,'ella');
+  assert.equal(at(saved,'brush').pasted,undefined);
+  assert.deepEqual([at(saved,'toothpaste').x,at(saved,'toothpaste').y],[89,58]);
+});
+
+test('Risti-nollan tietokone ottaa voiton, torjuu uhan ja on voitettavissa', () => {
+  assert.equal(chooseTicMove(['O','O',null,'X','X',null,null,'X',null],() => 0),2);
+  assert.equal(chooseTicMove(['X','X',null,null,'O',null,null,null,null],() => 0),2);
+  const canWin = (board: TicCell[]): boolean => {
+    const line = ticWin(board);
+    if (line) return board[line[0]] === 'X';
+    return board.some((mark, index) => {
+      if (mark !== null) return false;
+      const next = [...board];
+      next[index] = 'X';
+      const answer = chooseTicMove(next,() => 0);
+      if (answer !== undefined) next[answer] = 'O';
+      return canWin(next);
+    });
+  };
+  assert.equal(canWin(emptyTicBoard()),true);
+  assert.equal(validTicBoard(['X','X','X','O','O','O',null,null,null]),false);
 });
 
 test('Katalogin tunnisteet, huoneet, reseptit ja instanssit ovat kelvollisia', () => {
@@ -287,7 +322,9 @@ test('Kissa leikkii, nukkuu ja siirtyy syliin, eikä Ellan uni riipu sotkusta', 
   assert.equal(at(game,'mango').pose,'sleep');
   assert.ok(drag(game,'mango','ella').changed);
   assert.ok(transfer(game,'ella','home').changed);
-  assert.ok(drag(game,'pajamas','ella').changed);
+  assert.ok(wearFromHomeCabinet(game,at(game,'pajamas')).changed);
+  assert.equal(drag(game,'brush','ella').changed,false);
+  assert.ok(drag(game,'mango','petbed2').changed);
   assert.equal(at(game,'ella').outfit,'pajamas');
   assert.ok(drag(game,'brush','ella').changed);
   assert.ok(drag(game,'ella','bath').changed);
@@ -363,7 +400,7 @@ test('Tasoa vaihdetaan samassa kohdassa ja esteet katkaisevat ylätason', () => 
   for (const [room, blockedX, openX, distance, edge] of [
     ['cafe',51,70,-100,62],
     ['stage',20,39,100,67],
-    ['home',25,52,-100,41],
+    ['home',25,52,-100,37],
   ] as const) {
     enterRoom(game,room);
     walk(game,blockedX - ella.x);
@@ -395,7 +432,7 @@ test('Lähitoiminto vaatii oikean tason, sijainnin ja vapaan paikan', () => {
   assert.equal(useNearbyAction(game,'bed').changed,false);
   assert.ok(walk(game,17));
   assert.ok(changeWalkLevel(game,'back'));
-  assert.equal(nearbyAction(game),undefined);
+  assert.equal(nearbyAction(game)?.target,'home-rings');
   assert.ok(walk(game,14));
   assert.equal(nearbyAction(game)?.target,'bath');
   assert.ok(useNearbyAction(game,'bath').changed);

@@ -45,7 +45,7 @@ export const walkRooms: Record<Room, RoomWalk> = {
   },
   home: {
     back: {
-      y: 66, spans: [{ left: 7, right: 11 }, { left: 41, right: 93 }],
+      y: 66, spans: [{ left: 7, right: 14 }, { left: 37, right: 93 }],
       blockedHint: 'Sänky on tiellä. Kokeile sen sivulta.',
     }, arrival: 52,
     actions: [
@@ -54,7 +54,9 @@ export const walkRooms: Record<Room, RoomWalk> = {
       { target: 'bed', level: 'front', label: 'Nukkumaan', x: 34, markerX: 34 },
       { target: 'home-book', level: 'back', label: 'Lue kirjaa', x: 44, reach: 5 },
       { target: 'home-mat', level: 'front', label: 'Seiso käsillä', x: 49, reach: 6 },
-      { target: 'home-rings', level: 'front', label: 'Keinu renkaissa', x: 72, reach: 7 },
+      { target: 'home-rings', level: 'back', label: 'Keinu renkaissa', x: 73, reach: 6, markerX: 78 },
+      { target: 'home-phone', level: 'back', label: 'Soita ystävälle', x: 62, reach: 5 },
+      { target: 'home-tic', level: 'back', label: 'Pelaa risti-nollaa', x: 10, reach: 5 },
     ],
   },
 };
@@ -98,9 +100,10 @@ export const catalog = {
   yarn: { name: 'Lankakerä', kind: 'toy', art: 'yarn', color: '#bd9eec' },
   mouse: { name: 'Leluhiiri', kind: 'toy', art: 'mouse', color: '#b8dcea' },
   apron: { name: 'Esiliina', kind: 'outfit', art: 'shirt', color: '#80d9be' },
-  pajamas: { name: 'Pyjama', kind: 'outfit', art: 'shirt', color: '#d7aff1' },
+  pajamas: { name: 'Pyjama', kind: 'outfit', art: 'moon-shirt', color: '#d7aff1' },
+  gym: { name: 'Jumppa-asu', kind: 'outfit', art: 'weight-shirt', color: '#8bdbd1' },
   glitter: { name: 'Lava-asu', kind: 'outfit', art: 'shirt', color: '#9070da' },
-  party: { name: 'Juhla-asu', kind: 'outfit', art: 'shirt', color: '#fc8cbc' },
+  party: { name: 'Mekko', kind: 'outfit', art: 'flower-dress', color: '#fc8cbc' },
   casual: { name: 'Arkiasu', kind: 'outfit', art: 'shirt', color: '#f3a3b8' },
   heartShow: { name: 'Punainen sydänasu', kind: 'outfit', art: 'heart-shirt', color: '#d93659' },
   starShow: { name: 'Sininen tähtiasu', kind: 'outfit', art: 'star-shirt', color: '#3989e2' },
@@ -140,7 +143,7 @@ export const catalog = {
   bed: { name: 'Ellan sänky', kind: 'bed', art: 'bed', color: '#e9aad5' },
   bath: { name: 'Pesunurkkaus', kind: 'bath', art: 'sink', color: '#a4ded1' },
   brush: { name: 'Hammasharja', kind: 'tool', art: 'brush', color: '#bda2ef' },
-  towel: { name: 'Pyyhe', kind: 'tool', art: 'cloth', color: '#f1a9cc' },
+  toothpaste: { name: 'Hammastahna', kind: 'tool', art: 'toothpaste', color: '#85daca' },
   gift: { name: 'Syntymäpäivälahja', kind: 'gift', art: 'gift', color: '#f497c0' },
   secret: { name: 'Yövalo', kind: 'secret', art: 'moon', color: '#ffe29d' },
   door: { name: 'WC', kind: 'door', art: 'door', color: '#cba3df' },
@@ -151,8 +154,8 @@ export const catalog = {
   homePhone: { name: 'Puhelin', kind: 'home-play', art: 'home-phone', color: '#f3a5bb' },
   homeMat: { name: 'Jumppamatto', kind: 'home-play', art: 'home-mat', color: '#85daca' },
   homeRings: { name: 'Renkaat', kind: 'home-play', art: 'home-rings', color: '#ffd17c' },
-  homeDoor: { name: 'Kotiovi', kind: 'home-play', art: 'exit-door', color: '#dfb0df' },
-  homeDomino: { name: 'Dominolaatikko', kind: 'home-play', art: 'home-domino', color: '#a4ccf2' },
+  homeDoor: { name: 'Kotiovi', kind: 'exit', art: 'home-door', color: '#dfb0df' },
+  homeTic: { name: 'Risti-nolla', kind: 'home-play', art: 'home-tic', color: '#a4ccf2' },
 } satisfies Record<string, Definition>;
 export type Def = keyof typeof catalog;
 export const definition = (id: Def): Definition => catalog[id];
@@ -168,8 +171,11 @@ export const homeFixtures: Spawn[] = [
   ['home-mat','homeMat','home',50,84,15],
   ['home-rings','homeRings','home',72,0,13],
   ['home-door','homeDoor','home',94,41,12],
-  ['home-domino','homeDomino','home',8,42,10],
+  ['home-tic','homeTic','home',9,44,12],
 ];
+export const homeClothes = ['pajamas','gym','party'] as const;
+export const toothpasteHome = {x:89,y:58};
+export const homeBed: Spawn = ['bed','bed','home',25,52,21];
 export const stageWardrobe: Spawn[] = [
   ['glitter','glitter','stage',90,69],
   ['starhat','starhat','stage',83,58,7],
@@ -203,7 +209,7 @@ export const spawns: Spawn[] = [
   ['table','table','cafe',51,62,20], ['chair','chair','cafe',39,65,13], ['chair2','chair','cafe',63,65,13],
   ['petbed','petbed','cafe',85,67,16], ['ella','ella','cafe',34,floorWalk.y,13], ['luna','luna','home',68,75,12],
   ['mango','mango','cafe',81,83,12], ['noki','noki','cafe',22,61,11],
-  ['yarn','yarn','cafe',72,86], ['apron','apron','home',11,63], ['spill','spill','cafe',45,86],
+  ['yarn','yarn','cafe',72,86], ['apron','apron','kitchen',9,63], ['spill','spill','cafe',45,86],
   ['fridge','fridge','kitchen',13,39,19], ['oven','oven','kitchen',37,45,21], ['blender','blender','kitchen',56,47,16],
   ['brewer','brewer','kitchen',72,45,16], ['sink','sink','kitchen',88,45,17], ['bin','bin','kitchen',90,75,13],
   ['milk','milk','kitchen',10,70], ['berry','berry','kitchen',23,72], ['dough','dough','kitchen',35,72],
@@ -218,12 +224,13 @@ export const spawns: Spawn[] = [
   ['bench','bench','stage',29,71,16], ['bench2','bench','stage',71,71,16],
   ['water','water','stage',11,78], ['mic','mic','stage',64,45],
   ['disco','disco','stage',51,79,12], ['tahti','tahti','stage',82,84,11], ['sumi','sumi','stage',39,83,13],
-  ['bed','bed','home',25,52,30], ['cabinet','cabinet','home',53,38,19], ['bath','bath','home',83,44,22],
-  ['pajamas','pajamas','home',50,66], ['party','party','home',61,67], ['brush','brush','home',83,61],
-  ['towel','towel','home',93,63], ['secret','secret','home',15,25,11], ['gift','gift','home',63,85,13],
+  homeBed, ['cabinet','cabinet','home',53,38,19], ['bath','bath','home',83,44,22],
+  ...homeClothes.map((def): Spawn => [def,def,'home',53,38]), ['brush','brush','home',80,60],
+  ['toothpaste','toothpaste','home',toothpasteHome.x,toothpasteHome.y,7],
+  ['secret','secret','home',17,23,11], ['gift','gift','home',63,85,13],
   ['petbed2','petbed','home',17,79,16], ['mochi','mochi','home',28,86,11],
-  ['pippuri','pippuri','home',41,76,11], ['helmi','helmi','home',83,83,11], ['mouse','mouse','home',8,88],
-  ['crumbs','crumbs','home',51,86], ['juice','juice','home',35,62],
+  ['pippuri','pippuri','kitchen',22,84,11], ['helmi','helmi','stage',67,83,11], ['mouse','mouse','home',8,88],
+  ['crumbs','crumbs','home',51,86],
   novaHome,
   ...homeFixtures,
 ];
