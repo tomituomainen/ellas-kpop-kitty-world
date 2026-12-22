@@ -1,18 +1,25 @@
-import { cafeDisplay, cafeExit, cafeFloor, cafeSlots, cafeWcReturn, catalog, definition, floorWalk, fridgePickup, kitchenCrumbs, kitchenDisplay, kitchenFixtures, kitchenPaper, kitchenSpill, kitchenToolShelf, novaHome, phases, recipes, rooms, spawns, stageLights, stageProps, stageWardrobe, supplies, walkRooms } from './content.js';
+import { cafeDisplay, cafeExit, cafeFloor, cafeSlots, cafeWcReturn, catalog, definition, floorWalk, fridgePickup, homeFixtures, kitchenCrumbs, kitchenDisplay, kitchenFixtures, kitchenPaper, kitchenSpill, kitchenToolShelf, novaHome, phases, recipes, rooms, spawns, stageLights, stageProps, stageWardrobe, supplies, walkRooms } from './content.js';
 import type { Def, Kind, KitchenMeal, Room, Spawn, StageLight, WalkLevel } from './content.js';
 
 export type Link = 'carry' | 'store' | 'seat' | 'input' | 'output' | 'surface' | 'display' | 'topping' | 'wear';
 type Fill = 'coffee' | 'catfood' | 'water' | KitchenMeal;
 const fills: Record<Fill, Def> = { coffee: 'cup', catfood: 'bowl', water: 'glass', smoothie: 'glass', cookies: 'plate', chocolate: 'cup' };
+type HomePose = 'read' | 'handstand' | 'swing';
+const homePoses: readonly HomePose[] = ['read','handstand','swing'];
 export type Entity = {
   id: string; def: Def; room: Room; x: number; y: number; size?: number;
   parent?: string; link?: Link; slot?: number; fill?: Fill;
-  outfit?: Def; dirty?: boolean; pose?: 'sleep' | 'sit' | 'play' | 'wash' | 'teeth';
+  outfit?: Def; dirty?: boolean; pose?: 'sleep' | 'sit' | 'play' | 'wash' | 'teeth' | HomePose;
 };
+type Domino = 0 | 1 | 2;
+export const dominoColumns = 4;
+const dominoCount = dominoColumns * 3;
+const emptyDominoes = (): Domino[] => Array<Domino>(dominoCount).fill(0);
 export type Game = {
   version: 1; room: Room; day: number; phase: number; serial: number; entities: Entity[];
   cafeOpen: boolean; concert: boolean; lights: StageLight; effect: boolean; muted: boolean;
   volume: number; slept: boolean; birthday: number; found: boolean;
+  bookPage: number; dominoes: Domino[];
 };
 export const SAVE = 'ellankittyworld-v1';
 export const BACKUP = SAVE + '-backup';
@@ -63,6 +70,7 @@ export function newGame(): Game {
   const game: Game = {
     version: 1, room: 'cafe', day: 1, phase: 0, serial: 0, cafeOpen: false, concert: false,
     lights: 'white', effect: false, muted: false, volume: .55, slept: false, birthday: 0, found: false,
+    bookPage: 0, dominoes: emptyDominoes(),
     entities: spawns.map(([id, def, room, x, y, size]) => ({
       id, def, room, x, y, size,
       ...(definition(def).kind === 'person' ? { outfit: outfitFor(def) } : {}),
@@ -210,6 +218,11 @@ export function changeWalkLevel(game: Game, level: WalkLevel) {
 
 export function nearbyAction(game: Game) {
   const ella = find(game, 'ella')!;
+  if (ella.room === 'home' && game.room === 'home') {
+    if (ella.parent === 'bed') return {target:'bed',label:'Herää',markerX:36};
+    if (ella.pose === 'read') return {target:'home-book',label:'Käännä sivua',markerX:45};
+    if (ella.pose === 'swing') return {target:'home-rings',label:'Lopeta keinuminen',markerX:78};
+  }
   if (ella.parent || ella.room !== game.room) return;
   const level = walkLevel(ella);
   return walkRooms[ella.room].actions
@@ -221,6 +234,9 @@ export function nearbyAction(game: Game) {
 
 export function useNearbyAction(game: Game, target: string): Result {
   if (nearbyAction(game)?.target !== target) return no('Kävele ensin lähemmäs.');
+  if (game.room === 'home' && (target === 'bed' || target === 'home-book' || target === 'home-mat' || target === 'home-rings')) {
+    return playAtHome(game,target);
+  }
   const item = find(game, target)!;
   return drop(game, 'ella', item.x, item.y, target);
 }
@@ -237,6 +253,98 @@ export function transfer(game: Game, id: string, room: Room): Result {
   [item.x,item.y] = slots[0];
   game.room = room;
   return okay(definition(item.def).name + ' saapui huoneeseen.', id);
+}
+
+const homeActivities = {
+  'home-book': { pose:'read', level:'back', spots:[44,49], message:'Ella lukee kuvakirjaa.' },
+  'home-mat': { pose:'handstand', level:'front', spots:[49,54], message:'Ella seisoo käsillään!' },
+  'home-rings': { pose:'swing', level:'front', spots:[72,77], message:'Huu, mikä keinu!' },
+} as const;
+
+function homeSpot(game: Game, x: number, y: number, except: string) {
+  return !game.entities.some(item => item.room === 'home' && item.id !== except && !item.parent &&
+    characters.has(itemKind(item)) && Math.abs(item.x-x) < 5 && Math.abs(item.y-y) < 7);
+}
+
+export function stopHomePlay(game: Game, pose: HomePose): Result {
+  const ella = find(game,'ella')!;
+  if (ella.pose !== pose) return no('');
+  delete ella.pose;
+  return okay(pose === 'read' ? 'Kirja kiinni.' : pose === 'swing' ? 'Ella laskeutui lattialle.' : '',pose === 'read' ? 'home-book' : undefined);
+}
+
+export function playAtHome(game: Game, id: 'bed' | keyof typeof homeActivities): Result {
+  const ella = find(game,'ella')!;
+  if (ella.room !== 'home' || game.room !== 'home') return no();
+  if (id === 'bed') {
+    if (ella.parent === 'bed') {
+      detach(ella);
+      placeOnWalk(ella,'front',homeSpot(game,34,floorWalk.y,'ella') ? 34 : 40);
+      return okay('Ella heräsi. Sama päivä jatkuu.','bed');
+    }
+    return drop(game,'ella',0,0,'bed');
+  }
+  const activity = homeActivities[id];
+  if (ella.pose === 'read' && id === 'home-book') {
+    game.bookPage = (game.bookPage + 1) % 3;
+    return okay('Sivu '+(game.bookPage+1)+' / 3',id);
+  }
+  if (ella.pose === 'swing' && id === 'home-rings') return stopHomePlay(game,'swing');
+  const y = activity.level === 'front' ? floorWalk.y : walkRooms.home.back.y;
+  const x = activity.spots.find(spot => homeSpot(game,spot,y,'ella'));
+  if (x === undefined) return { text:'Tee vähän tilaa.',changed:false,reaction:id };
+  detach(ella);
+  placeOnWalk(ella,activity.level,x);
+  ella.pose = activity.pose;
+  return okay(id === 'home-book' ? activity.message + ' Sivu '+(game.bookPage+1)+' / 3' : activity.message,id);
+}
+
+export function homeVisit(game: Game, arriving: boolean): Result {
+  if (game.room !== 'home') return no();
+  const aava = find(game,'aava');
+  if (!arriving) {
+    if (aava?.room !== 'home') return no('Aava ei ole kylässä.');
+    transfer(game,'aava','cafe');
+    game.room = 'home';
+    return okay('Heippa, Aava!', 'home-door','wave');
+  }
+  if (aava?.room === 'home') return { text:'Aava on jo täällä.',changed:false,reaction:'home-phone' };
+  const spot = [[91,74],[89,82],[93,88]].find(([x,y]) => homeSpot(game,x,y,'aava'));
+  if (!spot) return { text:'Tee vähän tilaa oven luona.',changed:false,reaction:'home-door' };
+  invite(game,'aava');
+  [find(game,'aava')!.x,find(game,'aava')!.y] = spot;
+  return okay('Aava tuli kylään!','aava','wave');
+}
+
+export function placeDomino(game: Game, to: number | null, from?: number) {
+  if (from !== undefined && !game.dominoes[from]) return false;
+  if (to !== null && (game.dominoes[to] !== 0 || !Number.isInteger(to))) return false;
+  if (to === null && from === undefined) return false;
+  if (to !== null) game.dominoes[to] = from === undefined ? 1 : game.dominoes[from];
+  if (from !== undefined) game.dominoes[from] = 0;
+  return true;
+}
+
+export function toppleDominoes(game: Game, start: number) {
+  if (game.dominoes[start] !== 1) return [];
+  const fallen = [start];
+  game.dominoes[start] = 2;
+  for (const cell of fallen) {
+    const column = cell % dominoColumns;
+    const adjacent = [cell-dominoColumns, cell+dominoColumns];
+    if (column > 0) adjacent.push(cell-1);
+    if (column < dominoColumns-1) adjacent.push(cell+1);
+    for (const next of adjacent) {
+      if (game.dominoes[next] !== 1) continue;
+      game.dominoes[next] = 2;
+      fallen.push(next);
+    }
+  }
+  return fallen;
+}
+
+export function standDominoes(game: Game) {
+  game.dominoes = game.dominoes.map(piece => piece === 2 ? 1 : piece);
 }
 
 type Placement = { allowed: true; hint: string; apply: () => Result; slot?: number } | { allowed: false; reason: string };
@@ -594,7 +702,8 @@ function planDrop(game: Game, id: string, x: number, y: number, targetId?: strin
     const tree = cafe && target.id === 'tree';
     const seatSlot = tree ? slotFor(game, 'tree', item, 'seat', slots) : undefined;
     if (tree ? seatSlot === undefined : children(game, target.id, 'seat').filter(child => child !== item).length >= (dest === 'stage' ? 5 : 1)) {
-      return reject(dest === 'stage' ? 'Lava on täynnä. Siirrä ensin yksi hahmo pois lavalta.' : 'Paikka on jo varattu.');
+      return reject(dest === 'stage' ? 'Lava on täynnä. Siirrä ensin yksi hahmo pois lavalta.' :
+        dest === 'bed' ? 'Sänky on varattu.' : 'Paikka on jo varattu.');
     }
     const sleeping = dest === 'bed' || dest === 'petbed';
     const hint = sleeping ? 'Nukkumaan' : dest === 'stage' ? 'Esiintymään' : dest === 'tree' ? 'Kiipeämään' : 'Istumaan';
@@ -608,7 +717,7 @@ function planDrop(game: Game, id: string, x: number, y: number, targetId?: strin
       if (cafe) return okay(sleeping ? 'Hyvää yötä!' : 'Istumaan!', item.id, sleeping ? 'sleep' : 'land');
       if (dest === 'bed' && item.def === 'ella') {
         game.slept = true;
-        return okay('Hyvää yötä, Ella! Aamun voi aloittaa kellosta.', item.id);
+        return okay('Hyvää yötä, Ella! Aamun voi aloittaa kellosta.', item.id, 'sleep');
       }
       return okay(dest === 'stage' ? definition(item.def).name + ' on valmiina esitykseen!' : name + ' sai oman paikan.', item.id);
     }, seatSlot);
@@ -821,12 +930,16 @@ export function decode(raw: string | null): Game | undefined {
         !Array.isArray(game.entities) || game.entities.length > 2000) return;
     if ((game.lights as unknown) === 'pink') game.lights = 'white';
     if (!stageLights.some(light => light.id === game.lights)) return;
+    if (game.bookPage === undefined) game.bookPage = 0;
+    if (game.dominoes === undefined) game.dominoes = emptyDominoes();
+    if (!isInt(game.bookPage) || game.bookPage > 2 || !Array.isArray(game.dominoes) ||
+        game.dominoes.length !== dominoCount || !game.dominoes.every(piece => piece === 0 || piece === 1 || piece === 2)) return;
     const ids = new Map<string, Entity>();
     for (const item of game.entities) {
       if (!item || typeof item.id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(item.id) || ids.has(item.id) || !Object.hasOwn(catalog, item.def) ||
           !roomExists(item.room) || !validCoordinate(item.x) || !validCoordinate(item.y) ||
           (item.size !== undefined && (!validCoordinate(item.size) || item.size < 5 || item.size > 55)) ||
-          (item.pose !== undefined && !['sleep','sit','play','wash','teeth'].includes(item.pose)) ||
+          (item.pose !== undefined && !['sleep','sit','play','wash','teeth',...homePoses].includes(item.pose)) ||
           (item.dirty !== undefined && (typeof item.dirty !== 'boolean' || definition(item.def).kind !== 'dish')) ||
           (item.outfit !== undefined && (!Object.hasOwn(catalog, item.outfit) || definition(item.outfit).kind !== 'outfit'))) return;
       if (item.id.startsWith('item-') && (!/^item-[1-9][0-9]*$/.test(item.id) || Number(item.id.slice(5)) > game.serial)) return;
@@ -834,6 +947,7 @@ export function decode(raw: string | null): Game | undefined {
       if (item.link && !['carry','store','seat','input','output','surface','display','topping','wear'].includes(item.link)) return;
       if (item.fill !== undefined && (item.dirty || !Object.hasOwn(fills,item.fill) || fills[item.fill] !== item.def)) return;
       if (item.slot !== undefined && (!item.parent || !isInt(item.slot))) return;
+      if (homePoses.some(pose => pose === item.pose)) delete item.pose;
       ids.set(item.id, item);
     }
     if (!ids.has('exit')) {
@@ -841,7 +955,7 @@ export function decode(raw: string | null): Game | undefined {
       ids.set(id, { id, def, room, x, y, size });
       game.entities.push(ids.get(id)!);
     }
-    for (const [id, def, room, x, y, size] of stageProps) {
+    for (const [id, def, room, x, y, size] of [...stageProps,...homeFixtures]) {
       if (ids.has(id)) continue;
       const item = { id, def, room, x, y, size };
       ids.set(id,item);

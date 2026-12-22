@@ -4,7 +4,7 @@ import type { Def, Room } from './content.js';
 const ink = '#62446f';
 const star = '50 10 60 36 88 37 66 54 74 82 50 66 26 82 34 54 12 37 40 36';
 const heart = 'M50 72C36 61 19 50 22 36c3-14 21-16 28-3 7-13 25-11 28 3 3 14-14 25-28 36Z';
-const wrap = (body: string, view = '0 0 100 100') => '<svg aria-hidden="true" focusable="false" viewBox="' + view + '" xmlns="http://www.w3.org/2000/svg"><g stroke="' + ink + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + body + '</g></svg>';
+const wrap = (body: string, view = '0 0 100 100', alignment = 'xMidYMid') => '<svg aria-hidden="true" focusable="false" viewBox="' + view + '" preserveAspectRatio="'+alignment+'" xmlns="http://www.w3.org/2000/svg"><g stroke="' + ink + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + body + '</g></svg>';
 const rect = (x: number,y: number,w: number,h: number,fill: string,r = 8) =>
   '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'"/>';
 const ellipse = (x: number,y: number,rx: number,ry: number,fill: string, stroke = '') =>
@@ -15,6 +15,16 @@ const badge = (x: number,y: number,sz: number,fill: string,shape = star) =>
 
 export function art(key: string, c = '#dbb1ec', filled = false) {
   switch(key) {
+    case 'home-book': return wrap(rect(18,16,63,69,c,7)+rect(23,20,53,60,'#fbebff',5)+
+      path('M17 25h11v55H17Z',c)+path('M39 54V38l10 8 11-8v16q-10 14-21 0Z','#f4bd86')+path('M43 52h1m11 0h1'));
+    case 'home-phone': return wrap(rect(25,7,50,86,c,10)+rect(31,15,38,61,'#fff5fb',6)+
+      path('M40 37q-8 9 2 19t19 3l-8-7-6 2-6-6 2-5Z','#8bdcbd')+ellipse(50,84,5,3,'#fff1f9'));
+    case 'home-mat': return wrap(path('M17 33h66l13 39H4Z',c)+
+      path('M10 73h79v6H10Z','#69b9ae')+path('M16 64h68M20 53h60M24 43h53')+badge(43,39,.14,'#fff1ab'));
+    case 'home-domino': return wrap(rect(7,28,86,52,'#7daedb',11)+rect(7,20,86,49,c,10)+
+      rect(38,25,24,39,'#fffdf3',4)+path('M38 43h24')+
+      ellipse(50,34,2,2,ink)+ellipse(45,50,2,2,ink)+ellipse(55,57,2,2,ink));
+    case 'home-rings': return homeRings(c,'');
     case 'cup': return wrap(path('M67 36h12c18 0 15 27-4 28h-9','#fff1ed')+path('M23 27h50l-5 43q-1 13-16 13H43q-15 0-16-13Z',c)+ellipse(48,27,25,7,filled?'#8f5043':'#fff0e4')+badge(37,44,.23,'#fff0a8',heart));
     case 'pot': return wrap(path('M71 37q24-9 22 17-2 17-20 14l-2-9q10 3 12-9 1-9-10-5Z','#fff1ed')+
       path('M17 39h13l6-12h29l8 13 6 24q0 17-16 19H38q-17-1-17-16l3-15Z',c)+
@@ -176,11 +186,13 @@ export function character(def: Def, outfit?: Def, pose?: string, accessories?: {
   const skin = ({ella:'#ffdcbd',aava:'#b77862',sumi:'#e6ab8c',nova:'#f4c8ad'} as Record<string,string>)[def] ?? '#ffdcbd';
   const clothes = outfit ? definition(outfit).color : '#f3a3b8';
   const eyes = closed ? path('M33 46q5 5 10 0m14 0q5 5 10 0') : ellipse(39,48,3,4.2,ink,'stroke="none"')+ellipse(61,48,3,4.2,ink,'stroke="none"');
-  return wrap(ellipse(50,93,33,6,'#8e63a6','stroke="none" opacity=".22"')+
+  const raised = pose === 'swing' || pose === 'handstand';
+  return wrap((raised ? '' : ellipse(50,93,33,6,'#8e63a6','stroke="none" opacity=".22"'))+
     (def === 'ella' ? ellipse(23,58,13,21,d.color)+ellipse(77,58,13,21,d.color)
       : def === 'nova' ? path('M69 25q20-18 25-1 2 10-7 23L72 42Z',d.color) : '')+
-    rect(35,79,12,14,skin,6)+rect(53,79,12,14,skin,6)+
-    path('M33 72q-11-1-12 10 0 5 7 4l10-7m29-7q11-1 12 10 0 5-7 4l-10-7',skin)+
+    (pose === 'read' ? ellipse(33,85,11,7,skin)+ellipse(67,85,11,7,skin) : rect(35,79,12,14,skin,6)+rect(53,79,12,14,skin,6))+
+    (raised ? path('M37 70Q17 56 13 26q0-8 6-7 5 0 6 8 4 25 17 36Zm26 0q20-14 24-44 0-8-6-7-5 0-6 8-4 25-17 36Z',skin)
+      : path('M33 72q-11-1-12 10 0 5 7 4l10-7m29-7q11-1 12 10 0 5-7 4l-10-7',skin))+
     path('M36 65h28l9 19q-22 8-46 0Z',clothes)+shirtDetail(outfit === 'pajamas' ? 'star-shirt' : outfit ? definition(outfit).art : 'shirt',43,69,.15)+
     ellipse(50,36,33,29,d.color)+ellipse(25,49,6,8,skin)+ellipse(75,49,6,8,skin)+
     path('M24 39q4-11 16-14 6 13 34 12l1 13q-2 17-25 18-21-1-25-17Z',skin)+
@@ -191,6 +203,21 @@ export function character(def: Def, outfit?: Def, pose?: string, accessories?: {
     (accessories?.mask ? faceMask(definition(accessories.mask).color) : '')+
     (accessories?.glasses ? darkGlasses(definition(accessories.glasses).color) : '')+
     (accessories?.hat ? '<g transform="translate(9 -1) scale(.82)">'+hatShape(definition(accessories.hat).art,definition(accessories.hat).color)+'</g>' : ''));
+}
+
+export function homeBookPage(page: number) {
+  const cat = (['luna','mochi','pippuri'] as const)[page];
+  return wrap(path('M4 23q24-9 46 3 22-12 46-3v53q-24-9-46 3-22-12-46-3Z','#fff8e6')+
+    path('M50 26v53M58 39h25m-25 9h30m-30 9h22m-22 9h26')+
+    '<g transform="translate(9 29) scale(.36)">'+character(cat)+'</g>'+badge(10,22,.12,'#ffc384'));
+}
+
+export function homeRings(color: string, rider: string) {
+  return wrap('<g class="ring-pendulum'+(rider ? ' with-rider' : '')+'">'+path('M27 5v58M73 5v58')+
+    ellipse(27,69,10,12,color)+ellipse(73,69,10,12,color)+
+    ellipse(27,69,5,7,'#fff4e8')+ellipse(73,69,5,7,'#fff4e8')+
+    (rider ? '<g transform="translate(14 65) scale(.72)">'+rider+'</g>' : '')+
+    '</g>'+rect(15,1,70,7,'#bc91c0',3),'0 0 100 140','xMidYMin');
 }
 
 const archedWindow = '<g transform="translate(347 59)"><path d="M0 153V64a73 73 0 0 1 146 0v89Z" fill="#fff3ef" stroke="#ad80b2" stroke-width="5"/><path d="M12 142V65a61 61 0 0 1 122 0v77Z" fill="#c6e8f7"/><path d="M12 117q29-21 58 0 37-30 64-5v30H12Z" fill="#aedcc6"/><path d="M26 66q8-11 17-2 10-7 14 3H26m62 14q10-13 19-1 11-8 16 3H88" fill="#fff7ed"/><path d="M73 9v134M13 90h120" stroke="#fff4ee" stroke-width="5"/><rect x="-7" y="146" width="160" height="10" rx="5" fill="#f3c5da"/></g>';

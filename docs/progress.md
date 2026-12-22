@@ -1,5 +1,17 @@
 # Edistyminen
 
+## 22.12.2026 · Kodin vapaa leikki
+
+Ellan kodissa voi nukkua ja herätä samana päivänä, lukea kolmisivuista kissakuvakirjaa, soittaa Aavalle ja hyvästellä hänet kotiovella, seistä käsillään, keinua renkaissa ja rakentaa 12 palan dominoratoja. Kirjan sivu, Aavan sijainti ja dominoradat palautuvat tallenteesta. Vanhoihin tallenteisiin lisätään kodin kiinteät leikkikohteet. [Story 15](stories/15-kodin-vapaa-leikki.md) · [Kodin säännöt](room-rules/home.md)
+
+`npm.cmd run lint`, `npm.cmd test` (150 testiä) ja `npm.cmd run build` läpäisivät. Viimeistellyn vaakanäkymän molemmat kotitestit sekä ruudulle mahtumisen testi läpäisivät. Vaakatestit kattavat kosketuksen, keinumisen, dominovedon, offline-latauksen ja vähennetyn liikkeen. Toista asettamalla `$env:KITTY_CAFE_LANDSCAPE='1'` ja ajamalla `npm.cmd run test:e2e -- --project=android-emulaatio --grep 'Kodin vapaa leikki|Androidin vaakasuunta' --output=test-results/story-15-vaaka`. Fyysisen Android-laitteen kokeilu on avoin.
+
+`npm.cmd run test:e2e -- --workers=2 --output=test-results/story-15-koonti` tuotti 44 läpäisyä ja kaksi selainprofiilin mukaista ohitusta. [Koti työpöydällä](../test-results/story-15-koonti/game.e2e.ts-Kodin-vapaa-leikki-·-uni-kirja-kyläily-ja-temput-työpöytä/kodin-toiminnot.png) · [Koti Androidin pystynäkymässä](../test-results/story-15-koonti/game.e2e.ts-Kodin-vapaa-leikki-·-uni-kirja-kyläily-ja-temput-android-emulaatio/kodin-toiminnot.png)
+
+[Koti Androidin vaakanäkymässä](../test-results/story-15-vaaka/game.e2e.ts-Kodin-vapaa-leikki-·-uni-kirja-kyläily-ja-temput-android-emulaatio/kodin-toiminnot.png) · [Dominomatto Androidin vaakanäkymässä](../test-results/story-15-vaaka/game.e2e.ts-Kodin-vapaa-le-635cf--säilyy-offline-latauksessa-android-emulaatio/dominomatto.png)
+
+`node scripts/package.mjs` loi [paikallisen ZIP-paketin](../release/ellas-kpop-kitty-world.zip). Sen yhdeksän tiedostoa täsmäävät tuotantokoosteeseen. SHA-256 `6cfb82ea0518b5032e541f317b8c27e82367a624716dfcb3c3d39aba09c4ea54`.
+
 ## 21.12.2026 · Lavavalot, kohoavat lieskat ja kissan mikrofoni
 
 Seinän katkaisin kierrättää sinisen, punaisen, keltaisen, vihreän ja valkean lavavalon. Vanhasta tallenteesta pinkki palautuu valkeana. Tuli-efektissä pehmeäreunaiset puna-keltaiset lieskat kohoavat lavan etureunassa. Kissa saa mikrofonin tassuihinsa, laulaa ja kantaa sitä mukanaan. Laulu toistuu kissaa napauttamalla. [Story 14](stories/14-keikkasalin-vapaa-leikki.md) · [Huonesäännöt](room-rules/stage.md)

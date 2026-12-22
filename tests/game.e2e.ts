@@ -159,6 +159,96 @@ test.beforeEach(async ({page}) => {
 const checks = new WeakMap<Page,string[]>();
 test.afterEach(async ({page}) => expect(checks.get(page)).toEqual([]));
 
+test('Kodin vapaa leikki · uni, kirja, kyläily ja temput', async ({page},info) => {
+  const touch = info.project.name === 'android-emulaatio';
+  await cafeOrientation(page,touch);
+  const press = async (target: Locator) => { if (touch) await target.tap(); else await target.click(); };
+  await room(page,'home');
+  await screenshot(page,info.outputPath('kodin-toiminnot.png'));
+  await press(item(page,'bed').locator('.name'));
+  await expect(item(page,'ella')).toHaveAttribute('data-pose','sleep');
+  await press(item(page,'bed').locator('.name'));
+  expect((await save(page)).day).toBe(1);
+  await press(item(page,'bed').locator('.name'));
+  await click(page,'morning');
+  expect((await save(page)).day).toBe(2);
+  await press(item(page,'home-book').locator('.name'));
+  await expect(item(page,'home-book')).toHaveAttribute('data-page','1');
+  await press(item(page,'home-book').locator('.name'));
+  await expect(item(page,'home-book')).toHaveAttribute('data-page','2');
+  await click(page,'home-read-stop');
+  await press(item(page,'home-phone').locator('.name'));
+  await press(control(page,'home-call'));
+  await expect(message(page)).toContainText('Aava tuli kylään');
+  await press(item(page,'home-phone').locator('.name'));
+  await press(control(page,'home-call'));
+  await expect(message(page)).toContainText('Aava on jo täällä');
+  await press(item(page,'home-door').locator('.name'));
+  expect((await savedItem(page,'aava')).room).toBe('cafe');
+  await stepDepth(page,'ArrowDown',touch);
+  await walkTo(page,49,touch);
+  if (touch) await nearby(page,'home-mat').tap();
+  else { await page.locator('#board').focus(); await page.keyboard.press('Enter'); }
+  await expect(item(page,'ella')).toHaveAttribute('data-pose','handstand');
+  await press(page.getByRole('button',{name:'Kävele oikealle'}));
+  await expect(item(page,'ella')).not.toHaveAttribute('data-pose','handstand');
+  await press(item(page,'home-rings').locator('.name'));
+  const ring = item(page,'home-rings').locator('.ring-pendulum.with-rider');
+  await expect(ring).toBeVisible();
+  const swings = await animationPositions(ring,'ring-swing',[275,825],true);
+  expect(Math.abs(swings[0]-swings[1])).toBeGreaterThan(8);
+  await screenshot(page,info.outputPath('keinurenkaat.png'));
+  await press(item(page,'home-rings').locator('.name'));
+  await expect(ring).toHaveCount(0);
+  await room(page,'cafe');
+  await room(page,'home');
+  await press(item(page,'home-book').locator('.name'));
+  await expect(item(page,'home-book')).toHaveAttribute('data-page','2');
+  await press(item(page,'home-mat').locator('.name'));
+  await expect(item(page,'ella')).toHaveAttribute('data-pose','handstand');
+});
+
+test('Kodin vapaa leikki · dominorata säilyy offline-latauksessa', async ({page,context},info) => {
+  const touch = info.project.name === 'android-emulaatio';
+  await cafeOrientation(page,touch);
+  const press = async (target: Locator) => { if (touch) await target.tap(); else await target.click(); };
+  const cell = (index: number) => control(page,'domino-cell:'+index);
+  await room(page,'home');
+  await ready(page);
+  await press(item(page,'home-domino').locator('.name'));
+  for (const index of [0,1,3,4,5,11]) await press(cell(index));
+  await press(cell(11));
+  await press(cell(3));
+  await expect(page.locator('.domino-status')).toHaveText('Valitse vapaa ruutu.');
+  await press(cell(7));
+  if (touch) {
+    const from = (await cell(7).boundingBox())!;
+    const to = (await cell(11).boundingBox())!;
+    const client = await context.newCDPSession(page);
+    await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:from.x+from.width/2,y:from.y+from.height/2}]});
+    await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:to.x+to.width/2,y:to.y+to.height/2}]});
+    await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await client.detach();
+  } else await cell(7).dragTo(cell(11));
+  await expect(cell(11).locator('.domino-piece')).toHaveCount(1);
+  await press(control(page,'domino-topple'));
+  await expect(page.locator('.domino-status')).toHaveText('Valitse aloituspala.');
+  await press(cell(0));
+  await expect(page.locator('.domino-piece.fallen')).toHaveCount(4);
+  await expect(cell(3).locator('.domino-piece.fallen')).toHaveCount(0);
+  await screenshot(page,info.outputPath('dominomatto.png'));
+  await context.setOffline(true);
+  try {
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.reload();
+    await press(item(page,'home-domino').locator('.name'));
+    await expect(page.locator('.domino-piece.fallen')).toHaveCount(4);
+    await press(control(page,'domino-stand'));
+    await expect(page.locator('.domino-piece.fallen')).toHaveCount(0);
+    await expect(page.locator('.domino-piece')).toHaveCount(6);
+  } finally { await context.setOffline(false); }
+});
+
 test('Vapaa leikki kahvilassa · pöytätaso, matto ja hylkäykset', async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
   await cafeOrientation(page,touch);

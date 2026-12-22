@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { art, birthdayCake, character, roomArt } from '../src/art.js';
 import { catalog, definition, floorWalk, recipes, rooms, spawns, walkRooms } from '../src/content.js';
-import { assessDrop, BACKUP, SAVE, changeWalkLevel, children, cook, costumeOnElla, decode, drop, enterRoom, find, invite, nearbyAction, newGame, nextDay, phase, readSave, recipeSupply, restock, returnCostume, storageItems, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useNearbyAction, walk, walkLevel, writeSave } from '../src/state.js';
+import { assessDrop, BACKUP, SAVE, changeWalkLevel, children, cook, costumeOnElla, decode, drop, enterRoom, find, homeVisit, invite, nearbyAction, newGame, nextDay, phase, placeDomino, playAtHome, readSave, recipeSupply, restock, returnCostume, standDominoes, storageItems, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, toppleDominoes, transfer, useNearbyAction, walk, walkLevel, writeSave } from '../src/state.js';
 import type { Game } from '../src/state.js';
 import { testRoomRules } from './room-rules.js';
 
@@ -15,6 +15,87 @@ const at = (game: Game, id: string) => {
   return item;
 };
 const drag = (game: Game, id: string, target: string) => drop(game,id,50,50,target);
+
+test('Kodin vapaa leikki säilyttää unipäivän ja kirjan sivun sekä lopettaa tempun liikuttaessa', () => {
+  const game = newGame();
+  enterRoom(game,'home');
+  assert.ok(drag(game,'nova','bed').changed);
+  const start = {...at(game,'ella')};
+  assert.equal(playAtHome(game,'bed').text,'Sänky on varattu.');
+  assert.deepEqual(at(game,'ella'),start);
+  transfer(game,'nova','stage');
+  enterRoom(game,'home');
+  assert.ok(playAtHome(game,'bed').changed);
+  assert.equal(at(decode(JSON.stringify(game))!,'ella').parent,'bed');
+  assert.equal(nearbyAction(game)?.label,'Herää');
+  assert.ok(useNearbyAction(game,'bed').changed);
+  assert.equal(game.day,1);
+  assert.ok(nextDay(game).changed);
+  assert.equal(game.day,2);
+  assert.ok(playAtHome(game,'home-book').changed);
+  assert.ok(useNearbyAction(game,'home-book').changed);
+  const restored = decode(JSON.stringify(game))!;
+  assert.equal(restored.bookPage,1);
+  assert.equal(at(restored,'ella').pose,undefined);
+  assert.ok(playAtHome(game,'home-mat').changed);
+  assert.equal(at(game,'ella').pose,'handstand');
+  walk(game,2);
+  assert.equal(at(game,'ella').pose,undefined);
+  for (const [id,x] of [['nova',72],['mochi',77]] as const) {
+    transfer(game,id,'home');
+    Object.assign(at(game,id),{x,y:floorWalk.y});
+  }
+  assert.equal(playAtHome(game,'home-rings').text,'Tee vähän tilaa.');
+  transfer(game,'nova','stage');
+  enterRoom(game,'home');
+  assert.ok(playAtHome(game,'home-rings').changed);
+  enterRoom(game,'stage');
+  assert.equal(at(game,'ella').pose,undefined);
+});
+
+test('Soitto hakee saman Aavan ja oven huonesiirto säilyttää kannettavan', () => {
+  const game = newGame();
+  enterRoom(game,'home');
+  assert.ok(homeVisit(game,true).changed);
+  assert.ok(drag(game,'mouse','aava').changed);
+  const position = {...at(game,'aava')};
+  assert.equal(homeVisit(game,true).changed,false);
+  assert.deepEqual(at(game,'aava'),position);
+  assert.ok(homeVisit(game,false).changed);
+  assert.equal(game.room,'home');
+  assert.equal(at(game,'mouse').room,'cafe');
+  assert.ok(homeVisit(game,true).changed);
+  const restored = decode(JSON.stringify(game))!;
+  assert.equal(restored.entities.filter(item => item.def === 'aava').length,1);
+  assert.equal(at(restored,'mouse').parent,'aava');
+  assert.equal(at(restored,'mouse').room,'home');
+});
+
+test('Dominot kaatuvat sivuttaisissa yhteyksissä ja vanha koti saa uudet kohteet', () => {
+  const game = newGame();
+  const old = {...game, bookPage:undefined, dominoes:undefined,
+    entities:game.entities.filter(item => !item.id.startsWith('home-'))};
+  const migrated = decode(JSON.stringify(old))!;
+  assert.equal(migrated.bookPage,0);
+  assert.equal(migrated.dominoes.length,12);
+  assert.equal(migrated.entities.filter(item => item.id.startsWith('home-')).length,6);
+  for (const cell of [0,1,3,4,5,11]) assert.ok(placeDomino(game,cell));
+  assert.equal(placeDomino(game,3,5),false);
+  assert.equal(placeDomino(game,12,5),false);
+  assert.ok(placeDomino(game,7,11));
+  assert.deepEqual(toppleDominoes(game,0),[0,4,1,5]);
+  assert.deepEqual(toppleDominoes(game,0),[]);
+  assert.equal(game.dominoes[3],1);
+  assert.equal(game.dominoes[7],1);
+  assert.equal(game.dominoes[11],0);
+  assert.deepEqual(decode(JSON.stringify(game))?.dominoes,game.dominoes);
+  standDominoes(game);
+  assert.equal(game.dominoes.filter(piece => piece === 1).length,6);
+  assert.ok(placeDomino(game,null,4));
+  assert.equal(game.dominoes[4],0);
+  assert.ok(placeDomino(game,8));
+  assert.deepEqual(toppleDominoes(game,8),[8]);
+});
 
 test('Katalogin tunnisteet, huoneet, reseptit ja instanssit ovat kelvollisia', () => {
   assert.ok(Object.keys(catalog).length >= 25);

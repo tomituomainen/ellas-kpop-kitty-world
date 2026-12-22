@@ -1,9 +1,9 @@
 import './style.css';
-import { art, birthdayCake, character, roomArt, stageEffectsArt } from './art';
+import { art, birthdayCake, character, homeBookPage, homeRings, roomArt, stageEffectsArt } from './art';
 import { Sounds } from './audio';
 import { cafeSlots, definition, kitchenCrumbs, kitchenShelfSlots, kitchenSpill, phases, recipes, rooms, stageLights, walkRooms } from './content';
 import type { Def, Room } from './content';
-import { assessDrop, canChangeWalkLevel, canMove, changeWalkLevel, children, cook, costumeKinds, costumeOnElla, drop, enterRoom, fillingPair, find, hasPerformer, invite, isCostume, isOnKitchenToolShelf, itemKind, nearbyAction, newGame, nextDay, phase, readSave, recipeState, recipeSupply, restock, returnCostume, serving, stageSeatX, storageItems, takeKitchenInput, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useNearbyAction, walk, walkLevel, wornCostume, writeSave } from './state';
+import { assessDrop, canChangeWalkLevel, canMove, changeWalkLevel, children, cook, costumeKinds, costumeOnElla, dominoColumns, drop, enterRoom, fillingPair, find, hasPerformer, homeVisit, invite, isCostume, isOnKitchenToolShelf, itemKind, nearbyAction, newGame, nextDay, phase, placeDomino, playAtHome, readSave, recipeState, recipeSupply, restock, returnCostume, serving, stageSeatX, standDominoes, stopHomePlay, storageItems, takeKitchenInput, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, toppleDominoes, transfer, useNearbyAction, walk, walkLevel, wornCostume, writeSave } from './state';
 import type { Effect, Entity, Result } from './state';
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -23,7 +23,7 @@ let renderedRoom: Room | undefined;
 let recipeDevice = '';
 let fridgeOpen = false;
 const floorRoom = () => game.room === 'cafe' || game.room === 'kitchen';
-const roomStatus = () => floorRoom() || game.room === 'stage';
+const roomStatus = () => floorRoom() || game.room === 'stage' || game.room === 'home';
 const sound = new Sounds();
 const currentStageLight = () => stageLights.find(light => light.id === game.lights)!;
 const kitchenWelcome = 'Valitse Tee herkkuja tai napauta aines tai laite.';
@@ -85,6 +85,7 @@ function persist(reset = false) {
   }
 }
 function draw(after?: Result) {
+  updateHomeTimer();
   const room = rooms.find(entry => entry.id === game.room)!;
   const night = game.phase >= 3;
   const activeConcert = game.room === 'stage' && game.concert && !quiet;
@@ -111,6 +112,7 @@ function draw(after?: Result) {
   board.classList.toggle('cafe-board', floorRoom());
   board.classList.toggle('kitchen-board', game.room === 'kitchen');
   board.classList.toggle('stage-board', game.room === 'stage');
+  board.classList.toggle('home-board', game.room === 'home');
   board.classList.toggle('fridge-open', fridgeOpen);
   board.classList.toggle('concert', activeConcert);
   if (game.room === 'stage') {
@@ -140,7 +142,7 @@ function draw(after?: Result) {
     kitchen: control('Tee herkkuja','recipes','cookie','primary')+
       control('Täydennä tarvikkeet','restock','berry')+control('Hae takaisin','recover','fridge'),
     stage: stageActions(),
-    home: control('Kutsu ystävä','guest','heart','primary')+
+    home: (ella().pose === 'read' ? control('Lopeta lukeminen','home-read-stop','home-book','primary') : '')+
       control('Aloita aamu','morning','sun')+control('Hae takaisin','recover','fridge'),
   };
   const kitchenPanel = game.room === 'kitchen' ? (fridgeOpen ? fridgePanel() : recipePanel()) : '';
@@ -332,6 +334,74 @@ function itemName(item: Entity) {
   return meal !== item.def ? name + ' · ' + definition(meal).name : name;
 }
 
+function homeCommand(id: string) {
+  switch (id) {
+    case 'bed': return ella().parent === 'bed' ? 'Herää' : 'Nukkumaan';
+    case 'home-book': return ella().pose === 'read' ? 'Käännä sivua' : 'Lue kirjaa';
+    case 'home-phone': return 'Soita Aavalle';
+    case 'home-mat': return 'Seiso käsillä';
+    case 'home-rings': return ella().pose === 'swing' ? 'Lopeta keinuminen' : 'Keinu renkaissa';
+    case 'home-domino': return 'Rakenna dominoilla';
+    case 'home-door': return find(game,'aava')?.room === 'home' ? 'Sano heipat Aavalle' : 'Kotiovi';
+    default: return '';
+  }
+}
+
+let homeTimer = 0;
+let timedPose: 'handstand' | 'swing' | undefined;
+function updateHomeTimer() {
+  const pose = ella().pose;
+  const active = game.room === 'home' && (pose === 'handstand' || pose === 'swing') ? pose : undefined;
+  if (active === timedPose) return;
+  window.clearTimeout(homeTimer);
+  timedPose = active;
+  if (active) homeTimer = window.setTimeout(() => {
+    const result = stopHomePlay(game,active);
+    if (result.changed) apply(result.text ? result : {...result,text:'Ella on taas jaloillaan.'});
+  }, active === 'handstand' ? 1550 : 3400);
+}
+
+function useHomeTarget(id: string) {
+  stopWalking();
+  switch (id) {
+    case 'bed':
+    case 'home-book':
+    case 'home-mat':
+    case 'home-rings': {
+      if (id === 'home-mat') timedPose = undefined;
+      const result = playAtHome(game,id);
+      if (!result.changed) result.reaction = id;
+      apply(result);
+      break;
+    }
+    case 'home-phone':
+      stopEllaForHomeDialog(id);
+      openDialog('Puhelin','<div class="home-contact">'+character('aava')+'<strong>Aava</strong></div>'+
+        control('Soita Aavalle','home-call','home-phone','primary'));
+      break;
+    case 'home-door':
+      if (find(game,'aava')?.room === 'home') apply(homeVisit(game,false));
+      else apply({text:'Aava ei ole kylässä. Voit soittaa hänelle puhelimesta.',changed:false,reaction:id});
+      break;
+    case 'home-domino':
+      stopEllaForHomeDialog(id);
+      dominoSelected = undefined;
+      dominoStarting = false;
+      renderDominoes();
+      break;
+  }
+}
+
+function stopEllaForHomeDialog(id: string) {
+  const pose = ella().pose;
+  if (ella().parent === 'bed') playAtHome(game,'bed');
+  else if (pose === 'read' || pose === 'handstand' || pose === 'swing') stopHomePlay(game,pose);
+  else return;
+  draw();
+  persist();
+  sprites.querySelector<HTMLElement>('[data-item="'+id+'"]')?.focus({preventScroll:true});
+}
+
 function sprite(item: Entity) {
   const d = definition(item.def);
   const kind = itemKind(item);
@@ -346,12 +416,13 @@ function sprite(item: Entity) {
     (isElla || item.id === selected ? ' selected' : '')+(item.id === reaction ? ' reaction' : '')+
     (item.pose === 'sleep' ? ' sleeping' : '');
   button.dataset.item = item.id;
+  if (item.pose) button.dataset.pose = item.pose;
   if (item.link) button.dataset.link = item.link;
   if (item.id === reaction && reactionEffect) button.dataset.effect = reactionEffect;
   const name = itemName(item);
   const state = kind === 'device' ? recipeState(game,item) : undefined;
   const command = state && !state.missing.length && !state.output ? state.recipe.action
-    : item.id === 'sink' ? 'Pese kädet' : '';
+    : item.id === 'sink' ? 'Pese kädet' : item.room === 'home' ? homeCommand(item.id) : '';
   button.setAttribute('aria-label', command || name);
   button.title = command || name;
   if (kind === 'switch') {
@@ -365,19 +436,29 @@ function sprite(item: Entity) {
   for (const [kind,def] of Object.entries(accessories ?? {})) {
     if (def) button.dataset[kind] = def;
   }
-  const visual = isCharacter ? character(item.def,isElla ? costumeOnElla(game,'outfit') : item.outfit,item.pose,accessories)
+  let visual = isCharacter ? character(item.def,isElla ? costumeOnElla(game,'outfit') : item.outfit,item.pose,accessories)
     : art(item.id === kitchenCrumbs[0] ? 'cookie-crumbs' : fridgeOpen && item.id === 'fridge' ? 'fridge-open' : d.art,
       kind === 'switch' ? currentStageLight().switchColor : item.dirty ? '#c8a9c5' : item.id === kitchenSpill[0] ? '#80c6e8' : item.fill === 'smoothie' || item.fill === 'water'
       ? definition(item.fill).color : d.color, item.fill !== undefined || d.kind === 'food') +
       (item.fill === 'cookies' ? '<span class="cookie-on-plate">'+art('cookie',definition('cookies').color)+'</span>' : '');
+  if (item.id === 'home-rings') {
+    visual = homeRings(d.color,ella().pose === 'swing' ? character('ella',costumeOnElla(game,'outfit'),'swing',ellaAccessories()) : '');
+  } else if (item.id === 'home-book' && ella().pose === 'read') {
+    visual = homeBookPage(game.bookPage);
+    button.dataset.page = String(game.bookPage + 1);
+  }
   const comment = item.pose === 'sleep' ? 'Zz' : item.pose === 'wash' ? '○' : item.pose === 'teeth' ? '✦'
     : kind === 'person' && ['aava','sumi'].includes(item.def) && item.link !== 'carry' ? '♡' : '';
   button.replaceChildren(shell('<span class="figure">'+visual+'</span>'+
+    (isElla && item.parent === 'bed' && item.pose === 'sleep' ? '<span class="home-blanket" aria-hidden="true"></span>' : '')+
     (isCharacter || ['device','gift','switch'].includes(kind) || item.link === 'output' || command ? '<span class="name"></span>' : '')+
     (comment ? '<span class="bubble" aria-hidden="true">'+comment+'</span>' : '')+
-    (item.id === reaction ? '<span class="reaction-heart" aria-hidden="true">'+(reactionEffect === 'sing' ? '♪ ♫' : '♥')+'</span>' : '')));
+    (item.id === reaction ? '<span class="reaction-heart" aria-hidden="true">'+(reactionEffect === 'sing' ? '♪ ♫' : '♥')+'</span>' : '')+
+    (item.id === 'aava' && item.room === 'home' && item.id === reaction && reactionEffect === 'wave' ?
+      '<span class="home-wave" aria-hidden="true">👋</span>' : '')));
   const label = button.querySelector('.name');
-  if (label) label.textContent = command || (kind === 'switch' ? 'Valot' : item.link === 'output' ? name : d.name);
+  if (label) label.textContent = item.id === 'home-domino' ? 'Dominot'
+    : command || (kind === 'switch' ? 'Valot' : item.link === 'output' ? name : d.name);
   if (command) label?.classList.add('device-command');
   if (state && (item.id === recipeDevice || command)) {
     button.classList.add('recipe-active');
@@ -393,7 +474,8 @@ function placeSprite(button: HTMLElement, item: Entity, x: number, y: number) {
     ((performer.parent === 'platform' && performer.link === 'seat') || (performer.id === 'ella' && walkLevel(performer) === 'back')));
   button.style.setProperty('--x', x+'%');
   button.style.setProperty('--y', y+'%');
-  const layer = ['stage-switch','stage-exit'].includes(item.id) ? 106 : item.id === kitchenCrumbs[0] ? 112 : item.id === 'ella' && !item.parent ? 117
+  const layer = item.id === 'home-mat' ? 100 : itemKind(item) === 'home-play' ? 215 :
+    ['stage-switch','stage-exit'].includes(item.id) ? 106 : item.id === kitchenCrumbs[0] ? 112 : item.id === 'ella' && !item.parent ? 117
     : canMove(item) ? 120+Math.round(y)+(item.link === 'carry' ? 100 : 0) : Math.round(y);
   button.style.zIndex = String(item.link === 'topping' ? 350 : ['display','store','input','output'].includes(item.link ?? '') ? 250 : layer);
   if (item.room === 'cafe' || item.room === 'kitchen') {
@@ -425,6 +507,18 @@ function showRoomFeedback(result: Result) {
   window.clearTimeout(feedbackTimer);
   roomFeedback.className = 'effect-' + (result.effect ?? (result.changed ? 'land' : 'return'));
   roomFeedback.replaceChildren();
+  if (game.room === 'home' && result.reaction && result.text) {
+    const item = find(game,result.reaction);
+    if (item) {
+      const [x,y] = position(item);
+      const caption = document.createElement('span');
+      caption.className = 'home-caption';
+      caption.textContent = result.text;
+      roomFeedback.style.setProperty('--fx','clamp(100px, '+x+'%, 100% - 100px)');
+      roomFeedback.style.setProperty('--fy',Math.max(14,y-20)+'%');
+      roomFeedback.append(caption);
+    }
+  }
   if (result.prop) {
     const prop = definition(result.prop);
     const figure = prop.kind === 'person' || prop.kind === 'cat'
@@ -554,6 +648,10 @@ function choose(item: Entity, fromMarker = false) {
   }
   if (previous && previous.id !== item.id && canMove(previous)) {
     applyPlacement(previous.id, [item.x, item.y], item.id);
+    return;
+  }
+  if (game.room === 'home' && homeCommand(item.id)) {
+    useHomeTarget(item.id);
     return;
   }
   if (item.id === 'ella') return;
@@ -879,7 +977,8 @@ function activateNearby(id: string) {
   const target = find(game, id)!;
   stopWalking();
   sound.unlock();
-  if (game.room === 'kitchen' && (id === 'fridge' || itemKind(target) === 'device')) choose(target);
+  if (game.room === 'home' && homeCommand(id)) useHomeTarget(id);
+  else if (game.room === 'kitchen' && (id === 'fridge' || itemKind(target) === 'device')) choose(target);
   else if (itemKind(target) === 'storage') openStorage(target);
   else apply(useNearbyAction(game, id));
 }
@@ -943,6 +1042,12 @@ function stopWalking(input?: string | number) {
 }
 function startWalking(key: string, input?: string | number) {
   if (drag || dialog.open || document.hidden) return;
+  const pose = ella().pose;
+  if (pose === 'handstand' || pose === 'swing' || pose === 'read') {
+    stopHomePlay(game,pose);
+    draw();
+    persist();
+  }
   if (key === 'ArrowUp' || key === 'ArrowDown') {
     const level = key === 'ArrowUp' ? 'back' : 'front';
     const hint = walkRooms[game.room].back.blockedHint;
@@ -1024,6 +1129,101 @@ function openStorage(item: Entity) {
     ? '<div class="dialog-actions">'+controls+'</div>'
     : '<p>Tyhjä. Vedä tavara kalusteeseen, niin se pysyy tallessa.</p>');
 }
+
+let dominoSelected: number | undefined;
+let dominoStarting = false;
+let dominoGesture: {command: string; from?: number; pointer: number; x: number; y: number; moved: boolean} | undefined;
+
+function renderDominoes(message = '', falling: number[] = [], focus?: number) {
+  const pieces = game.dominoes;
+  const remaining = pieces.filter(piece => piece === 0).length;
+  const cells = pieces.map((piece,index) => {
+    const delay = falling.indexOf(index);
+    const label = 'Rivi '+(Math.floor(index/dominoColumns)+1)+', paikka '+(index%dominoColumns+1)+
+      (piece ? piece === 2 ? ', kaatunut pala' : ', pala' : ', tyhjä');
+    return '<button type="button" class="domino-cell" data-action="domino-cell:'+index+'" data-cell="'+index+'" aria-label="'+label+
+      '" aria-pressed="'+(dominoSelected === index)+'">'+
+      (piece ? '<span class="domino-piece'+(piece === 2 ? ' fallen' : '')+(delay >= 0 ? ' toppling' : '')+
+        '" style="--fall-delay:'+Math.max(0,delay)*105+'ms" aria-hidden="true">•<br>••</span>' : '')+'</button>';
+  }).join('');
+  const hint = message || (remaining === pieces.length ? 'Napauta tyhjää ruutua ja aseta ensimmäinen pala.'
+    : 'Laatikossa '+remaining+(remaining === 1 ? ' pala.' : ' palaa.'));
+  openDialog('Dominot','<p class="domino-status" aria-live="polite">'+hint+'</p><div class="domino-grid">'+cells+
+    '</div><div class="dialog-actions domino-actions">'+
+    (pieces.some(piece => piece === 1) && !dominoStarting ? control('Kaada rata','domino-topple',undefined,'primary') : '')+
+    (pieces.includes(2) ? control('Nosta palat','domino-stand') : '')+
+    (dominoSelected !== undefined ? control('Palauta pala','domino-return') : '')+
+    (dominoStarting ? control('Peruuta','domino-cancel') : '')+'</div>','domino-dialog');
+  if (focus !== undefined && focus >= 0) dialog.querySelector<HTMLElement>('[data-cell="'+focus+'"]')?.focus({preventScroll:true});
+}
+
+function chooseDomino(cell: number) {
+  if (dominoStarting) {
+    const fallen = toppleDominoes(game,cell);
+    if (!fallen.length) {
+      renderDominoes('Valitse pystyssä oleva pala.',[],cell);
+      return;
+    }
+    dominoStarting = false;
+    persist();
+    renderDominoes(fallen.length === 1 ? 'Yksi pala kaatui!' : fallen.length+' palaa kaatui!',fallen,cell);
+  } else if (dominoSelected === cell) {
+    dominoSelected = undefined;
+    renderDominoes('',[],cell);
+  } else if (game.dominoes[cell] !== 0) {
+    if (dominoSelected !== undefined) {
+      renderDominoes('Valitse vapaa ruutu.',[],cell);
+      return;
+    }
+    dominoSelected = cell;
+    renderDominoes('Valitse vapaa ruutu tai palauta pala.',[],cell);
+  } else {
+    if (placeDomino(game,cell,dominoSelected)) persist();
+    dominoSelected = undefined;
+    renderDominoes('',[],cell);
+  }
+}
+
+dialog.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || !dialog.classList.contains('domino-dialog')) return;
+  const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-action^="domino-"]');
+  if (!button) return;
+  const cell = Number(button.dataset.cell);
+  dominoGesture = {command:button.dataset.action!,from:!dominoStarting && game.dominoes[cell] ? cell : undefined,
+    pointer:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
+});
+window.addEventListener('pointermove', event => {
+  const held = dominoGesture;
+  if (held?.pointer !== event.pointerId || held.moved || Math.hypot(event.clientX-held.x,event.clientY-held.y) < 7) return;
+  held.moved = true;
+  if (held.from !== undefined) {
+    dialog.setPointerCapture(event.pointerId);
+    dialog.querySelector('[data-cell="'+held.from+'"]')?.classList.add('domino-held');
+  }
+});
+window.addEventListener('pointerup', event => {
+  const held = dominoGesture;
+  if (held?.pointer !== event.pointerId) return;
+  dominoGesture = undefined;
+  const button = document.elementFromPoint(event.clientX,event.clientY)?.closest<HTMLElement>('[data-action^="domino-"]');
+  if (!held.moved) {
+    if (button?.dataset.action === held.command) action(held.command);
+    return;
+  }
+  if (held.from === undefined) return;
+  const to = Number(button?.dataset.cell);
+  dominoSelected = undefined;
+  if (placeDomino(game,to,held.from)) {
+    persist();
+    renderDominoes('',[],to);
+  } else renderDominoes('Valitse vapaa ruutu.',[],held.from);
+});
+window.addEventListener('pointercancel', event => {
+  if (dominoGesture?.pointer !== event.pointerId) return;
+  const wasDragging = dominoGesture.moved && dominoGesture.from !== undefined;
+  dominoGesture = undefined;
+  if (wasDragging) renderDominoes('Siirto peruttu.');
+});
 
 function ellaAccessories() {
   return {hat:costumeOnElla(game,'hat'), mask:costumeOnElla(game,'mask'), glasses:costumeOnElla(game,'glasses')};
@@ -1221,6 +1421,29 @@ function action(key: string) {
         control('Aloita seuraava aamu','morning','sun'));
       break;
     case 'phase': dialog.close(); apply(phase(game,Number(value))); break;
+    case 'home-call': dialog.close(); apply(homeVisit(game,true)); break;
+    case 'home-read-stop': apply(stopHomePlay(game,'read')); break;
+    case 'domino-cell': chooseDomino(Number(value)); break;
+    case 'domino-topple':
+      dominoSelected = undefined;
+      dominoStarting = true;
+      renderDominoes('Valitse aloituspala.',[],game.dominoes.findIndex(piece => piece === 1));
+      break;
+    case 'domino-cancel': dominoStarting = false; renderDominoes(); break;
+    case 'domino-return':
+      if (dominoSelected !== undefined && placeDomino(game,null,dominoSelected)) {
+        const from = dominoSelected;
+        dominoSelected = undefined;
+        persist();
+        renderDominoes('Pala palautettu laatikkoon.',[],from);
+      }
+      break;
+    case 'domino-stand':
+      standDominoes(game);
+      dominoStarting = false;
+      persist();
+      renderDominoes('Palat ovat taas pystyssä.',[],game.dominoes.findIndex(piece => piece === 1));
+      break;
     case 'morning': dialog.close(); apply(nextDay(game)); break;
     case 'mute': {
       game.muted = !game.muted;
@@ -1258,6 +1481,7 @@ function settings() {
 app.addEventListener('click',event => {
   const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button');
   if (!button) return;
+  if (event.detail && button.dataset.action?.startsWith('domino-')) return;
   const stageStep = game.room === 'stage' && tools.contains(button);
   sound.unlock();
   if (button.dataset.nearby) activateNearby(button.dataset.nearby);
@@ -1265,7 +1489,10 @@ app.addEventListener('click',event => {
   const itemId = button.dataset.placement ?? button.dataset.item;
   if (itemId) {
     const item = find(game,itemId);
-    if (item) choose(item,!!button.dataset.placement);
+    if (itemId === 'bed' && !selected && event.detail && nearbyAction(game)?.target !== 'bed' &&
+        !(event.target as HTMLElement).closest('.device-command')) {
+      apply({text:'Valitse sängyn kohdalta Nukkumaan.',changed:false,reaction:'bed'});
+    } else if (item) choose(item,!!button.dataset.placement);
   }
   if (event.detail === 0 && !dialog.open && !button.isConnected) {
     const current = Array.from(app.querySelectorAll<HTMLButtonElement>('button')).find(node =>
