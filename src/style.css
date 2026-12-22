@@ -232,6 +232,16 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 }
 #drop-preview.blocked { background: #ffe4ed; color: #822752; }
 #room-feedback { position: absolute; inset: 0; z-index: 550; pointer-events: none; }
+.soap-bubble {
+  position: absolute; width: clamp(12px,2.4vw,20px); aspect-ratio: 1; border-radius: 50%;
+  border: 1px solid #53a5b8; background: radial-gradient(circle at 30% 28%,#fff 0 15%,#ddfbff 25%,#a7dceaba 65%,#f3d9fa);
+  box-shadow: 0 0 0 1px #fff9; animation: soap-rise .95s ease-out both;
+}
+@keyframes soap-rise {
+  from { transform: translate(-50%,0) scale(.6); }
+  75% { opacity: 1; }
+  to { transform: translate(15%,-23px) scale(1.13); opacity: 0; }
+}
 .feedback-prop {
   position: absolute; left: var(--fx); top: var(--fy); width: clamp(24px,6%,55px); aspect-ratio: 1;
   transform: translate(-50%,-90%); opacity: 0; animation: cafe-prop .65s ease-out;
@@ -348,6 +358,7 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 }
 @media (max-width: 600px) { .home-caption { display: none; } }
 @media (prefers-reduced-motion: reduce) {
+  .soap-bubble { animation: none; transform: translate(-50%,-6px); }
   .ring-pendulum.with-rider { animation: none; transform: rotate(5deg); }
 }
 .reaction .figure { animation: bounce .52s ease-out; }

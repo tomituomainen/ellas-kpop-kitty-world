@@ -18,6 +18,25 @@ const at = (game: Game, id: string) => {
 };
 const drag = (game: Game, id: string, target: string) => drop(game,id,50,50,target);
 
+test('Lahja löytyy oikealta etualalta ja hiiren uusi paikka säilyy', () => {
+  const game = newGame();
+  enterRoom(game,'home');
+  Object.assign(at(game,'gift'),{x:63,y:85,size:13});
+  const restored = decode(JSON.stringify(game))!;
+  assert.equal(at(restored,'gift').x,89);
+  assert.equal(useNearbyAction(restored,'gift').changed,false);
+  walk(restored,37);
+  assert.equal(nearbyAction(restored)?.target,'gift');
+  assert.equal(useNearbyAction(restored,'gift').changed,true);
+  assert.equal(restored.birthday,1);
+  const cat = at(restored,'luna');
+  assert.ok(drag(restored,'mouse','ella').changed);
+  assert.equal(drag(restored,'mouse','luna').effect,'mouse-orbit');
+  const parked = at(decode(JSON.stringify(restored))!,'mouse');
+  assert.equal(parked.parent,undefined);
+  assert.ok(Math.hypot(parked.x-cat.x,parked.y-cat.y) < 12);
+});
+
 test('Kodin vapaa leikki säilyttää unipäivän ja kirjan sivun sekä lopettaa tempun liikuttaessa', () => {
   const game = newGame();
   enterRoom(game,'home');

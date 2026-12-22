@@ -11,3 +11,9 @@ Kodin esineet, korostus ja ✓ auttavat löytämään leikit. Toimintojen nimet 
 - Risti-nolla korvaa dominot. Avaa pelilauta sen kuvasta tai ✓-merkistä. Pelaaja käyttää ristiä, tietokone ympyrää. Tietokone torjuu välittömät uhkat ja käyttää yleensä parasta siirtoa. Osa aiemman pelivaiheen siirroista antaa pelaajalle mahdollisuuden rakentaa voitto. Kierroksen voi aloittaa uudelleen. Peli toimii offline-tilassa.
 
 Varmista tila- ja selaintesteillä puhelimen kontaktin valinta ja hahmojen sijainnit, ovelle ja sänkyyn sijoittaminen, pesuvälineiden paikat, suora asunvaihto, tallenteiden yhteensopivuus sekä risti-nollan siirrot, voitto ja uudelleenaloitus. Tarkista kodin kohdistus työpöydällä ja Androidin pysty- ja vaakasuunnassa.
+
+## Lahja, saippuakupla ja leluhiiri
+
+- Lahja on kodin oikeassa laidassa myös aiemmin tallennetussa pelissä. Lahja korostuu Ellan kävellessä sen kohdalle etualalla. ✓, Enter ja välilyönti avaavat juhlan kuten lahjan napautus.
+- Käsiä pestessä altaalta kohoaa pieni saippuakupla. Kupla näkyy kodin pesunurkkauksessa ja keittiön altaalla.
+- Kun pelaaja antaa leluhiiren kissalle, hiiri kiertää kissan ja jää tämän viereen. Uusi paikka säilyy tallenteessa. Vähennetyn liikkeen tilassa hiiri ilmestyy suoraan kissan viereen.

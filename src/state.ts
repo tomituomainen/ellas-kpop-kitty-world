@@ -1,4 +1,4 @@
-import { cafeDisplay, cafeExit, cafeFloor, cafeSlots, cafeWcReturn, catalog, definition, floorWalk, fridgePickup, homeBed, homeClothes, homeFixtures, kitchenCrumbs, kitchenDisplay, kitchenFixtures, kitchenPaper, kitchenSpill, kitchenToolShelf, novaHome, phases, recipes, rooms, spawns, stageLights, stageProps, stageWardrobe, supplies, toothpasteHome, walkRooms } from './content.js';
+import { cafeDisplay, cafeExit, cafeFloor, cafeSlots, cafeWcReturn, catalog, definition, floorWalk, fridgePickup, homeBed, homeClothes, homeFixtures, homeGift, kitchenCrumbs, kitchenDisplay, kitchenFixtures, kitchenPaper, kitchenSpill, kitchenToolShelf, novaHome, phases, recipes, rooms, spawns, stageLights, stageProps, stageWardrobe, supplies, toothpasteHome, walkRooms } from './content.js';
 import type { Def, Kind, KitchenMeal, Room, Spawn, StageLight, WalkLevel } from './content.js';
 import { emptyTicBoard, validTicBoard } from './tic.js';
 import type { TicCell } from './tic.js';
@@ -159,8 +159,8 @@ function attach(game: Game, item: Entity, target: Entity, link: Link) {
 }
 
 const invalid = 'Kokeile toista paikkaa. Tavara jäi talteen.';
-export type Effect = 'land' | 'return' | 'serve' | 'pour' | 'feed' | 'yarn' | 'climb' | 'case' | 'stock' | 'wave' | 'wc' | 'sleep' | 'pet' | 'sign' | 'cook' | 'wash' | 'sing' | 'call';
-export type Result = { text: string; changed: boolean; reaction?: string; effect?: Effect; prop?: Def };
+export type Effect = 'land' | 'return' | 'serve' | 'pour' | 'feed' | 'yarn' | 'climb' | 'case' | 'stock' | 'wave' | 'wc' | 'sleep' | 'pet' | 'sign' | 'cook' | 'wash' | 'sing' | 'call' | 'mouse-orbit';
+export type Result = { text: string; changed: boolean; reaction?: string; effect?: Effect; prop?: Def; toyId?: string };
 const okay = (text: string, reaction?: string, effect?: Effect, prop?: Def): Result => ({ text, changed: true, reaction, effect, prop });
 const no = (text = invalid): Result => ({ text, changed: false });
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -251,6 +251,7 @@ export function useNearbyAction(game: Game, target: string): Result {
     return playAtHome(game,target);
   }
   const item = find(game, target)!;
+  if (item.def === 'gift') return tap(game,item);
   return drop(game, 'ella', item.x, item.y, target);
 }
 
@@ -552,6 +553,13 @@ function planDrop(game: Game, id: string, x: number, y: number, targetId?: strin
   if (source === 'toy' && dest === 'cat') {
     return allow('Leiki kissan kanssa', () => {
       if (target.pose !== 'sleep' || !cafe) target.pose = 'play';
+      if (item.def === 'mouse') {
+        const perch = target.parent ? find(game,target.parent) : undefined;
+        const x = perch?.id === 'platform' ? stageSeatX(perch,children(game,perch.id,'seat').indexOf(target)) : perch?.x ?? target.x;
+        const y = perch?.y ?? target.y;
+        putOnCafeFloor(item,x + (x > 80 ? -9 : 9),y+5);
+        return {...okay(name + (kitchen ? ' nappasi lelun!' : ' nappasi hiiren!'),target.id,'mouse-orbit'),toyId:item.id};
+      }
       return kitchen ? okay(name + ' nappasi lelun!', target.id, 'yarn', item.def)
         : cafe && item.def === 'yarn' ? okay('Nappasin kerän!', target.id, 'yarn', 'yarn')
         : okay(name + ' innostui leikkimään!', target.id);
@@ -657,7 +665,7 @@ function planDrop(game: Game, id: string, x: number, y: number, targetId?: strin
   if (dest === 'bath' && item.def === 'ella') {
     return allow('Pese Ella', () => {
       item.pose = 'wash';
-      return okay('Ella peseytyi. Kuplia!', item.id);
+      return okay('Ella peseytyi. Kuplia!', target.id,'wash');
     });
   }
   if ((item.def === 'toothpaste' && target.def === 'brush') || (item.def === 'brush' && target.def === 'toothpaste')) {
@@ -1021,6 +1029,8 @@ export function decode(raw: string | null): Game | undefined {
         if (ids.get(id)?.def !== def) return;
       }
     }
+    const gift = ids.get('gift')!;
+    [, , gift.room,gift.x,gift.y,gift.size] = homeGift;
     const slots = new Set<string>();
     for (const item of ids.values()) {
       if (!item.parent) continue;

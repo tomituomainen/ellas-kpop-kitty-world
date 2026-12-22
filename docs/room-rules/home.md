@@ -7,8 +7,8 @@ Huoneen leikit löytyvät kuvista. Korostus ja ✓ näyttävät sopivat kohteet 
 | H1 | Ellan sänky `bed` | Ihminen tai kissa | Yksi nukkuja. Sotku ei estä nukkumista. | Hahmo nukkuu sängyssä. Sängyn napautus herättää Ellan samana päivänä. Kellosta voi aloittaa uuden aamun. Varattu sänky pitää hahmot paikoillaan. |
 | H2 | Kissanpeti `petbed2` | Kissa | Yksi kissa. | Kissa nukkuu pedissä. |
 | H3 | Vaatekaappi `cabinet` | Irtoesine | Kolme kodin asua ja kuusi muuta tavaraa. | Napauta pyjamaa, jumppa-asua tai mekkoa, niin Ella pukee sen ja asu pysyy valikoimassa. Muut tavarat voi noutaa. |
-| H4 | Pesunurkkaus `bath` | Ella | Muut hahmot ja esineet hylätään. | Ella peseytyy. Pesu muuttaa asentoa ja pitää sijainnin ennallaan. |
-| H5 | Syntymäpäivälahja `gift` | Ei sijoituksia | Napauta ilman valintaa. | Syntymäpäiväjuhla aukeaa ja sen voi toistaa. |
+| H4 | Pesunurkkaus `bath` | Ella | Muut hahmot ja esineet hylätään. | Ella peseytyy ja altaalta kohoaa pieni saippuakupla. Pesu muuttaa asentoa ja pitää sijainnin ennallaan. |
+| H5 | Syntymäpäivälahja `gift` | Ei sijoituksia | Napauta lahjaa huoneen oikeassa laidassa tai käytä ✓-merkkiä etualalla. | Syntymäpäiväjuhla aukeaa ja sen voi toistaa. |
 | H6 | Yövalo `secret` | Ei sijoituksia | Napauta ilman valintaa. | Tähtikissan salaisuus paljastuu. |
 | H7 | Kuvakirja `home-book` | Ei sijoituksia | Ella käyttää kirjaa yhdellä lukupaikalla. | Ella istuu lukemaan. Uusi napautus kääntää sivua, ja kävely tai huoneenvaihto sulkee kirjan. Katsottu sivu tallentuu. |
 | H8 | Jumppamatto `home-mat` ja renkaat `home-rings` | Ei sijoituksia | Yksi Ella kerrallaan. Varattu leikkipaikka antaa palautteen. | Ella käy käsillään tai keinuu. Kävely ja huoneenvaihto päättävät tempun. Ladattaessa Ella on jaloillaan. |

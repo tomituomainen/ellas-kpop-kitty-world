@@ -57,6 +57,7 @@ export const walkRooms: Record<Room, RoomWalk> = {
       { target: 'home-rings', level: 'back', label: 'Keinu renkaissa', x: 73, reach: 6, markerX: 78 },
       { target: 'home-phone', level: 'back', label: 'Soita ystävälle', x: 62, reach: 5 },
       { target: 'home-tic', level: 'back', label: 'Pelaa risti-nollaa', x: 10, reach: 5 },
+      { target: 'gift', level: 'front', label: 'Avaa lahja', x: 89 },
     ],
   },
 };
@@ -176,6 +177,7 @@ export const homeFixtures: Spawn[] = [
 export const homeClothes = ['pajamas','gym','party'] as const;
 export const toothpasteHome = {x:89,y:58};
 export const homeBed: Spawn = ['bed','bed','home',25,52,21];
+export const homeGift: Spawn = ['gift','gift','home',89,84,12];
 export const stageWardrobe: Spawn[] = [
   ['glitter','glitter','stage',90,69],
   ['starhat','starhat','stage',83,58,7],
@@ -227,7 +229,7 @@ export const spawns: Spawn[] = [
   homeBed, ['cabinet','cabinet','home',53,38,19], ['bath','bath','home',83,44,22],
   ...homeClothes.map((def): Spawn => [def,def,'home',53,38]), ['brush','brush','home',80,60],
   ['toothpaste','toothpaste','home',toothpasteHome.x,toothpasteHome.y,7],
-  ['secret','secret','home',17,23,11], ['gift','gift','home',63,85,13],
+  ['secret','secret','home',17,23,11], homeGift,
   ['petbed2','petbed','home',17,79,16], ['mochi','mochi','home',28,86,11],
   ['pippuri','pippuri','kitchen',22,84,11], ['helmi','helmi','stage',67,83,11], ['mouse','mouse','home',8,88],
   ['crumbs','crumbs','home',51,86],

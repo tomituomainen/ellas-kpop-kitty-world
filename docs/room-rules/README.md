@@ -19,7 +19,7 @@ Muilla pelihahmoilla ja irtoesineillä on vetovalinta. Ellaa ohjataan nuolilla, 
 | Y1 | Valmis ruoka tai juoma | Ihminen | Ei vaadi istumista tai vapaata syliä. | Annos kuluu. Sen tilalle jää likainen astia hahmon viereen. |
 | Y2 | Kissanruoka | Kissa | Ei paikkaehtoa. | Ruoka kuluu. Likainen ruokakuppi jää kissan viereen. |
 | Y3 | Kissanruoka tai ruokakuppi | Ruokakuppi tai kissanruoka | Kupin pitää olla tyhjä ja puhdas. | Kuppi täyttyy samassa kohdassa ja ruoka kuluu. Täysi tai likainen kuppi hylätään. |
-| Y4 | Lelu, kuten lankakerä tai leluhiiri | Kissa | Ei paikkaehtoa. | Kissa leikkii. Lelu jää lähtöpaikkaansa. |
+| Y4 | Lelu, kuten lankakerä tai leluhiiri | Kissa | Ei paikkaehtoa. | Kissa leikkii. Leikkihiiri kiertää kissan ja jää tämän viereen, muut lelut jäävät lähtöpaikkaansa. Hiiren paikka tallentuu. |
 | Y5 | Asu | Ihminen | Ei vaadi vapaata syliä. | Hahmo pukee uuden asun. Vanha asu jää hahmon viereen. |
 | Y6 | Kissa tai irtoesine | Ihminen | Yksi kannettava. Raaka-aineita, kissanruokaa ja valmiita annoksia ei kanneta. Ruokinta, pukeminen ja Ellan hygienia käsitellään ensin. | Kissa tai tavara kulkee hahmon mukana. Varattu syli hylkää uuden kannettavan. |
 | Y7 | Moppi tai siivousliina | Tahra tai muruset | Sotkun on oltava samassa huoneessa. Keittiössä moppi sopii lätäkköön ja siivousliina työtason muruihin. | Sotku poistuu. Keittiössä väline palaa kaappitasolle. Muissa huoneissa väline jää lähtöpaikkaansa. |
@@ -45,6 +45,7 @@ Lähtökohtana on uusi peli. Valmistelussa `@tunniste` tuo esineen huoneeseen, `
 | Y3 | täydennä vitriini; dirty bowl | catfood > bowl | ei | - |
 | Y3 | täydennä vitriini; dirty bowl | bowl > catfood | ei | - |
 | Y4 | - | yarn > mango | kyllä | {"mango":{"pose":"play"},"yarn":{"parent":null,"x":72,"y":86}} |
+| Y4 | @mouse | mouse > mango | kyllä | {"mango":{"pose":"play"},"mouse":{"parent":null}} |
 | Y5 | @apron | apron > ella | kyllä | {"ella":{"outfit":"apron"},"apron":{"def":"casual","parent":null}} |
 | Y6 | - | mango > ella | kyllä | {"mango":{"parent":"ella","link":"carry"}} |
 | Y6 | täydennä vitriini; cup > ella | mango > ella | ei | - |

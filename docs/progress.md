@@ -1,5 +1,15 @@
 # Edistyminen
 
+## 22.12.2026 · Lahja, saippuakupla ja hiirileikki
+
+Lahja löytyy kodin oikeasta laidasta myös vanhasta tallenteesta. Ellan lähimerkki avaa juhlan etualalta. Käsiä pestessä kodin ja keittiön altaalta kohoaa pieni saippuakupla. Leikkihiiri kiertää kissan ja jää tämän viereen, ja uusi paikka tallentuu. Vähennetyn liikkeen tilassa näkyy kupla paikallaan ja hiiri siirtyy suoraan kissan viereen. [Story 16](stories/16-kodin-pelipalautteen-muutokset.md#lahja-saippuakupla-ja-leluhiiri) · [Kodin säännöt](room-rules/home.md)
+
+`npm.cmd run lint`, `npm.cmd test` (155 testiä) ja `npm.cmd run build` läpäisivät. Androidin vaakanäkymässä läpäisivät sekä kodin että keittiön kohdennetut testit. Toista asettamalla `$env:KITTY_CAFE_LANDSCAPE='1'` ja ajamalla `npm.cmd run test:e2e -- --project=android-emulaatio --grep 'Kodin viimeistely|Keittiön testipalaute' --output=test-results/story-16-viimeistely-vaaka`. Fyysisen Android-laitteen kokeilu on avoin. [Lahjan korostus Androidin vaakanäkymässä](../test-results/story-16-viimeistely-vaaka/game.e2e.ts-Kodin-viimeist-37add-kki-kupla-ja-kiertävä-hiiri-android-emulaatio/lahja-oikeassa-laidassa.png)
+
+Koontiajossa läpäisi 47 selaintestiä ja kaksi ohitettiin selainprofiilin mukaan. Kodin pystynäkymän yhdessä testissä Lunan ja Novan pudotusmerkit peittivät toisensa. Kodin merkit siirtyvät nyt tarvittaessa erilleen kuten kahvilassa ja keittiössä. Korjauksen jälkeen 11 kohdennettua testiä läpäisi työpöydällä ja Androidin pystynäkymässä. Androidin kävelytesti läpäisi erillisessä yhden selaimen uusinnassa.
+
+`node scripts/package.mjs` loi [paikallisen ZIP-paketin](../release/ellas-kpop-kitty-world.zip). Sen yhdeksän tiedostoa täsmäävät tuotantokoosteeseen. SHA-256 `9a8e4d0bdfa44dfb3101df19398e01ae55c176d971ba696a19b52bbf4f5711b9`.
+
 ## 22.12.2026 · Kodin pelipalautteen muutokset
 
 Kodin leikit löytyvät kuvista ja korostuksista ilman näkyviä toimintotekstejä. Puhelin valitsee vapaan ystävän ja näyttää hetkeksi kasvot ja puhekuplan. Vieraan tai kissan voi viedä kodin ovesta kahvilaan ja kissan voi laittaa myös Ellan sänkyyn. Kodin vaatteet puetaan suoraan vaatekaapista. Pesun jälkeen harja jää Ellalle ja tahnatuubi palaa altaalle. Risti-nolla korvaa dominot. Vanhasta tallenteesta poistetaan kodin vanhat leikkikohteet ja oletuspaikoilla olevat ylimääräiset kissat siirretään muihin huoneisiin. [Story 16](stories/16-kodin-pelipalautteen-muutokset.md) · [Kodin säännöt](room-rules/home.md)

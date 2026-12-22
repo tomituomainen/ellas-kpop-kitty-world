@@ -501,10 +501,35 @@ function apply(result: Result, selection = '') {
   reactionEffect = result.effect;
   draw(result);
   if (roomStatus() && (!selection || result.effect)) showRoomFeedback(result);
+  if (result.toyId && result.reaction) orbitMouse(result.toyId,result.reaction);
   if (result.changed) persist();
   if (result.effect === 'sing') sound.chime('sing',game.muted);
   else if (result.reaction && result.effect !== 'return' && result.effect !== 'pet') sound.chime('happy', game.muted);
 }
+function orbitMouse(toyId: string, catId: string) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const toy = sprites.querySelector<HTMLElement>('[data-item="'+toyId+'"] .figure');
+  const cat = sprites.querySelector<HTMLElement>('[data-item="'+catId+'"] .figure');
+  if (!toy || !cat) return;
+  const toyRect = toy.getBoundingClientRect();
+  const catRect = cat.getBoundingClientRect();
+  const bounds = board.getBoundingClientRect();
+  const startX = toyRect.x + toyRect.width/2;
+  const startY = toyRect.y + toyRect.height/2;
+  const centerX = catRect.x + catRect.width/2;
+  const centerY = catRect.y + catRect.height*.65;
+  const radiusX = Math.max(catRect.width*.53,Math.abs(startX-centerX));
+  const radiusY = Math.max(9,catRect.height*.24);
+  const startAngle = startX >= centerX ? 0 : Math.PI;
+  const track = Array.from({length:17},(_,index) => {
+    const angle = startAngle + 2*Math.PI*index/16;
+    const x = Math.max(bounds.left+9,Math.min(bounds.right-9,centerX+radiusX*Math.cos(angle)));
+    const y = Math.max(bounds.top+9,Math.min(bounds.bottom-9,centerY+radiusY*Math.sin(angle)));
+    return {transform:'translate('+(x-startX)+'px,'+(y-startY)+'px)'};
+  });
+  toy.animate([{transform:'none'},...track,{transform:'none'}],{id:'mouse-orbit',duration:1050,easing:'ease-in-out'});
+}
+
 let feedbackTimer = 0;
 function showRoomFeedback(result: Result) {
   window.clearTimeout(feedbackTimer);
@@ -537,6 +562,15 @@ function showRoomFeedback(result: Result) {
       roomFeedback.style.setProperty('--fx', x+'%');
       roomFeedback.style.setProperty('--fy', y+'%');
     }
+  }
+  if (result.effect === 'wash' && (result.reaction === 'bath' || result.reaction === 'sink')) {
+    const sink = find(game,result.reaction)!;
+    const [x,y] = position(sink);
+    const bubble = document.createElement('span');
+    bubble.className = 'soap-bubble';
+    bubble.style.left = (x+3)+'%';
+    bubble.style.top = (y-7)+'%';
+    roomFeedback.append(bubble);
   }
   if (result.effect === 'sign') head.querySelector('.room-chip')?.classList.add('chip-flip');
   roomFeedback.hidden = false;
@@ -617,7 +651,7 @@ function showPlacements(source: string) {
     if (game.room === 'home') markerY = Math.max(22,id === 'home-rings' ? height * .41 : markerY);
     marker.style.setProperty('--marker-y', markerY+'px');
     if (id === 'ella') positionEllaMarker(marker, sprite);
-    if (source && (floorRoom() || fillAreas.length)) {
+    if (source && (floorRoom() || game.room === 'home' || fillAreas.length)) {
       const baseX = x * board.clientWidth / 100;
       const baseY = Number.parseFloat(marker.style.getPropertyValue('--marker-y'));
       const offsets = [[0,0],[0,-44],[44,0],[-44,0],[0,44],[44,-44],[-44,-44],[44,44],[-44,44],[0,-88]];
@@ -696,6 +730,11 @@ function choose(item: Entity, fromMarker = false) {
     inform('Valitse herkku tai astia suoraan hyllyltä.');
     return;
   }
+  if (kind === 'gift') {
+    apply(tap(game,item));
+    birthday();
+    return;
+  }
   if (nearbyAction(game)?.target === item.id) {
     activateNearby(item.id);
     return;
@@ -707,11 +746,6 @@ function choose(item: Entity, fromMarker = false) {
   }
   if (walkRooms[game.room].actions.some(action => action.target === item.id)) {
     inform('Kävele ensin lähemmäs.');
-    return;
-  }
-  if (kind === 'gift') {
-    apply(tap(game,item));
-    birthday();
     return;
   }
   const result = tap(game,item);
@@ -992,7 +1026,11 @@ function activateNearby(id: string) {
   if (game.room === 'home' && homeCommand(id)) useHomeTarget(id);
   else if (game.room === 'kitchen' && (id === 'fridge' || itemKind(target) === 'device')) choose(target);
   else if (itemKind(target) === 'storage') openStorage(target);
-  else apply(useNearbyAction(game, id));
+  else {
+    const result = useNearbyAction(game,id);
+    apply(result);
+    if (result.changed && itemKind(target) === 'gift') birthday();
+  }
 }
 
 function updateDepthControls() {

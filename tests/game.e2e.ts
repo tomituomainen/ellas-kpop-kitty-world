@@ -159,6 +159,49 @@ test.beforeEach(async ({page}) => {
 const checks = new WeakMap<Page,string[]>();
 test.afterEach(async ({page}) => expect(checks.get(page)).toEqual([]));
 
+test('Kodin viimeistely · lahjan lähimerkki, kupla ja kiertävä hiiri', async ({page},info) => {
+  const touch = info.project.name === 'android-emulaatio';
+  await cafeOrientation(page,touch);
+  await room(page,'home');
+  await expect(nearby(page,'gift')).toHaveCount(0);
+  await useMark(page,'mouse','luna',touch);
+  const track = await item(page,'mouse').locator('.figure').evaluate(node => {
+    const motion = node.getAnimations().find(animation => animation.id === 'mouse-orbit');
+    if (!motion) throw new Error('Hiiren kiertoliike puuttuu.');
+    motion.pause();
+    return [150,340,525,720,900].map(time => {
+      motion.currentTime = time;
+      const {x,y} = node.getBoundingClientRect();
+      return {x,y};
+    });
+  });
+  for (const axis of ['x','y'] as const) {
+    const values = track.map(point => point[axis]);
+    expect(Math.max(...values)-Math.min(...values)).toBeGreaterThan(12);
+  }
+  const parked = await savedItem(page,'mouse');
+  const cat = await savedItem(page,'luna');
+  expect(Math.hypot(parked.x-cat.x,parked.y-cat.y)).toBeLessThan(12);
+  await walkTo(page,83,touch);
+  await stepDepth(page,'ArrowUp',touch);
+  await expect(nearby(page,'gift')).toHaveCount(0);
+  if (touch) await nearby(page,'bath').tap();
+  else await nearby(page,'bath').click();
+  const bubble = page.locator('.soap-bubble');
+  const rise = await animationPositions(bubble,'soap-rise',[100,700],false);
+  expect(rise[0]-rise[1]).toBeGreaterThan(9);
+  await stepDepth(page,'ArrowDown',touch);
+  await walkTo(page,89,touch);
+  await expect(item(page,'gift')).toHaveClass(/placement-ready/);
+  await screenshot(page,info.outputPath('lahja-oikeassa-laidassa.png'));
+  if (touch) await nearby(page,'gift').tap();
+  else { await page.locator('#board').focus(); await page.keyboard.press('Enter'); }
+  await expect(page.getByRole('dialog')).toContainText('Hyvää 9-vuotissyntymäpäivää, Ella!');
+  await page.getByRole('button',{name:'Sulje'}).click();
+  await page.reload();
+  expect(await savedItem(page,'mouse')).toEqual(parked);
+});
+
 test('Kodin pelipalaute · löydettävät leikit, ovi ja puhelu', async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
   await cafeOrientation(page,touch);
@@ -688,6 +731,7 @@ test('Keittiön testipalaute · käsienpesu, siivous ja kissan herkku', async ({
   await useMark(page,'wrapper','bin',touch);
   await expect(item(page,'wrapper')).toHaveCount(0);
   await (touch ? wash.tap() : wash.click());
+  await expect(page.locator('.soap-bubble')).toBeVisible();
   await expect(message(page)).toHaveText('Ellan kädet ovat puhtaat!');
   expect(await savedItem(page,'ella')).toMatchObject({pose:'wash'});
   expect(await savedItem(page,'wrapper')).toEqual(paper);
