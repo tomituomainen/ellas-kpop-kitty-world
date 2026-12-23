@@ -14,7 +14,7 @@ P0 etenee siivuittain. Jokaisessa vaiheessa pelitila pysyy riippumattomana käyt
 
 ## Keikkasalin jatkotyö
 
-[Story 14 · Järjestä oma keikka](stories/14-keikkasalin-vapaa-leikki.md) kattaa sivupaneelin keikkaohjaimet, viisi lavavalon väriä, näyttämön tehosteet, laulavan kissan mikrofonin, poistumisoven ja vaaterekin. Seuraavat vaiheet käsittelevät salin sijoittelua ja yleisön tarjoilua.
+[Story 14 · Järjestä oma keikka](stories/14-keikkasalin-vapaa-leikki.md) kattaa sivupaneelin keikkaohjaimet, viisi lavavalon väriä, näyttämön tehosteet, laulavan kissan mikrofonin ja vaaterekin. [Story 17](stories/17-ellan-liikkuminen-ja-vierailut.md) yhdistää huoneiden kulkureitit ja vierailut sekä tuo Ellan puhelimen ylätunnisteeseen.
 
 ## Sijoittelun jatkotyö
 

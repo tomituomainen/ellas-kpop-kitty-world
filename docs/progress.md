@@ -1,5 +1,15 @@
 # Edistyminen
 
+## 23.12.2026 · Ellan puhelin, liikkuminen ja vierailut
+
+**Puhelin** on kellon vieressä kaikissa huoneissa. Ystävät ja kissat kutsutaan nimellä ja kuvalla. Kodin seinäpuhelin ja vanhat vierailuovet poistuvat myös tallenteista. Huoneen reunanuolilla voi kulkea naapurihuoneeseen tai lähettää vieraan sinne kannettavineen. Ella liikkuu lisäksi vetämällä ja valitsemalla kohteen. Huoneiden leikit avautuvat myös suoraan kohteesta. Vaatekaappi ja vaaterekki toimivat puhelimesta riippumatta. [Story 17](stories/17-ellan-liikkuminen-ja-vierailut.md) · [Yhteiset säännöt](room-rules/README.md)
+
+Lint, 149 tila- ja sääntötestiä sekä tuotantokooste läpäisivät. Työpöydän ja Android-emulaation selainajoissa tarkistettiin puhelin, vierailut, WC, vaatteet ja offline-uudelleenlataus. Ohjatulla selaimen kellolla tarkistettiin, että vierailukierto odottaa puhelimen sulkemista ja ohittaa taustalla vietetyn ajan. Fyysisen Android-laitteen kokeilu on avoin. [Puhelin työpöydällä](../test-results/story17-toimitus/game.e2e.ts-Story-17-·-Ell-6ab80-imivat-myös-offline-tilassa-työpöytä/puhelin-offline.png) · [Android pystyssä](../test-results/story17-toimitus/game.e2e.ts-Story-17-·-Ell-6ab80-imivat-myös-offline-tilassa-android-emulaatio/puhelin-offline.png) · [Android vaakana](../test-results/story17-toimitus-vaaka/game.e2e.ts-Story-17-·-Ell-6ab80-imivat-myös-offline-tilassa-android-emulaatio/puhelin-offline.png)
+
+[Paikallisen ZIP-paketin](../release/ellas-kpop-kitty-world.zip) kaikki yhdeksän tiedostoa täsmäävät tuotantokoosteeseen. SHA-256 `8dec3fbbb5ce9794c700f5ebb9da18d817969a4ca12c75e39d2ac252fe444e52`.
+
+Lopullinen selaintestien koontiajo `npm.cmd run test:e2e -- --workers=2 --output=test-results/story17-lopullinen` läpäisi 54 testiä. Kaksi testiä ohitettiin selainprofiilin perusteella. Vaakanäkymän kohdennettu ajo käyttää asetusta `$env:KITTY_ANDROID_LANDSCAPE='1'` ja komentoa `npm.cmd run test:e2e -- --project=android-emulaatio --grep 'Story 17|vaakasuunta' --output=test-results/story17-lopullinen-vaaka`.
+
 ## 22.12.2026 · Lahja, saippuakupla ja hiirileikki
 
 Lahja löytyy kodin oikeasta laidasta myös vanhasta tallenteesta. Ellan lähimerkki avaa juhlan etualalta. Käsiä pestessä kodin ja keittiön altaalta kohoaa pieni saippuakupla. Leikkihiiri kiertää kissan ja jää tämän viereen, ja uusi paikka tallentuu. Vähennetyn liikkeen tilassa näkyy kupla paikallaan ja hiiri siirtyy suoraan kissan viereen. [Story 16](stories/16-kodin-pelipalautteen-muutokset.md#lahja-saippuakupla-ja-leluhiiri) · [Kodin säännöt](room-rules/home.md)

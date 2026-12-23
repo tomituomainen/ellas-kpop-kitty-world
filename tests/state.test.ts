@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { art, birthdayCake, character, roomArt } from '../src/art.js';
 import { catalog, definition, floorWalk, recipes, rooms, spawns, walkRooms } from '../src/content.js';
-import { assessDrop, BACKUP, SAVE, changeWalkLevel, children, cook, costumeOnElla, decode, drop, enterRoom, find, homeContact, invite, nearbyAction, newGame, nextDay, phase, playAtHome, readSave, recipeSupply, restock, returnCostume, storageItems, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useNearbyAction, walk, walkLevel, wearFromHomeCabinet, writeSave } from '../src/state.js';
+import { assessDrop, BACKUP, SAVE, changeWalkLevel, children, cook, costumeOnElla, decode, drop, enterRoom, find, followRoute, invite, nearbyAction, newGame, nextDay, phase, playAtHome, readSave, recipeSupply, restock, returnCostume, sayGoodbye, storageItems, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useNearbyAction, useRoomAction, visitorTurn, visitors, walk, walkLevel, wearFromHomeCabinet, writeSave } from '../src/state.js';
 import type { Game } from '../src/state.js';
 import { chooseTicMove, emptyTicBoard, ticWin, validTicBoard } from '../src/tic.js';
 import type { TicCell } from '../src/tic.js';
@@ -74,28 +74,74 @@ test('Kodin vapaa leikki säilyttää unipäivän ja kirjan sivun sekä lopettaa
   assert.equal(at(game,'ella').pose,undefined);
 });
 
-test('Puhelin valitsee vapaan ystävän ja kotiovi siirtää vieraan ja kissan', () => {
+test('Puhelin kutsuu pysyvällä tunnisteella ja reunanuoli vie kannettavan mukana kaikissa huoneissa', () => {
+  const game = newGame();
+  for (const [index,room] of rooms.entries()) {
+    enterRoom(game,room.id);
+    if (at(game,'aava').room !== room.id) assert.ok(invite(game,'aava').changed);
+    const snapshot = structuredClone(game);
+    assert.match(invite(game,'aava').text,/jo täällä/);
+    assert.deepEqual(game,snapshot);
+    if (!at(game,'yarn').parent) assert.ok(drag(game,'yarn','aava').changed);
+    const side = index === 3 ? 'left' : 'right';
+    const destination = rooms[index + (side === 'left' ? -1 : 1)].id;
+    assert.ok(sayGoodbye(game,'aava',side).changed);
+    assert.equal(game.room,room.id);
+    assert.equal(at(game,'yarn').room,destination);
+    assert.equal(at(game,'yarn').parent,'aava');
+  }
+  assert.equal(game.entities.filter(item => item.def === 'aava').length,1);
+  assert.equal(sayGoodbye(game,'ella','left').changed,false);
+  assert.ok(invite(game,'mango').changed);
+});
+
+test('Ella siirtyy kävelytasolle, kantaa tavaraa ja vapauttaa varatun paikan', () => {
+  const game = newGame();
+  assert.ok(useRoomAction(game,'chair').changed);
+  assert.ok(drag(game,'yarn','ella').changed);
+  const seated = structuredClone(game);
+  assert.equal(drop(game,'ella',30,20).changed,false);
+  assert.deepEqual(game,seated);
+  assert.ok(drop(game,'ella',30,72).changed);
+  assert.equal(walkLevel(at(game,'ella')),'back');
+  assert.ok(invite(game,'aava').changed);
+  assert.ok(drag(game,'aava','chair').changed);
+  assert.ok(followRoute(game,'right','yarn'));
+  assert.equal(at(game,'yarn').parent,'ella');
+  assert.equal(at(game,'yarn').room,'kitchen');
+  assert.ok(useRoomAction(game,'sink').changed);
+  assert.equal(at(game,'ella').x,at(game,'sink').x);
+});
+
+test('Vierailukierto on deterministinen ja suojaa varatut paikat', () => {
   const game = newGame();
   enterRoom(game,'home');
-  assert.equal(homeContact(game),'aava');
-  walk(game,10);
-  assert.ok(changeWalkLevel(game,'back'));
-  assert.equal(nearbyAction(game)?.target,'home-phone');
-  invite(game,'aava');
-  assert.equal(homeContact(game),'sumi');
-  transfer(game,'sumi','home');
-  assert.equal(homeContact(game),undefined);
-  assert.ok(drag(game,'mouse','aava').changed);
-  assert.ok(drag(game,'aava','home-door').changed);
-  assert.equal(game.room,'home');
-  assert.equal(at(game,'mouse').parent,'aava');
-  assert.equal(at(game,'mouse').room,'cafe');
   assert.ok(drag(game,'mochi','bed').changed);
-  assert.equal(game.slept,false);
-  assert.ok(drag(game,'mochi','home-door').changed);
-  assert.equal(at(game,'mochi').pose,undefined);
-  assert.equal(at(game,'mochi').room,'cafe');
-  assert.equal(homeContact(game),'aava');
+  const sleeping = {...at(game,'mochi')};
+  const twin = structuredClone(game);
+  for (let turn = 0; turn < 16; turn++) {
+    const kind = turn % 2 ? 'visit' : 'step';
+    assert.deepEqual(visitorTurn(game,kind,turn),visitorTurn(twin,kind,turn));
+    assert.deepEqual(game,twin);
+    assert.deepEqual(at(game,'mochi'),sleeping);
+    assert.ok(visitors(game).filter(item => item.room === 'home').length <= 4);
+  }
+  for (const item of visitors(game)) invite(game,item.id);
+  assert.ok(visitors(game).filter(item => item.room === 'home').length > 4);
+});
+
+test('Tallennemigraatio poistaa seinäpuhelimen ja vierailuovet', () => {
+  const game = newGame();
+  enterRoom(game,'home');
+  assert.ok(drag(game,'mouse','aava').changed);
+  const legacy = [
+    {id:'exit',def:'exit',room:'cafe',x:8,y:68},
+    {id:'stage-exit',def:'stageExit',room:'stage',x:12,y:42},
+    {id:'home-door',def:'homeDoor',room:'home',x:94,y:41},
+    {id:'home-phone',def:'homePhone',room:'home',x:62,y:19},
+  ];
+  const restored = decode(JSON.stringify({...game,entities:[...game.entities,...legacy]}));
+  assert.deepEqual(restored,JSON.parse(JSON.stringify(game)));
 });
 
 test('Vanha koti vaihtuu risti-nollaan ja vaatteet sekä hygieniavälineet toimivat', () => {
@@ -539,7 +585,7 @@ test('Mikrofoni tarttuu kissaan, kulkee mukana ja irtoaa vedettäessä', () => {
   const saved = decode(JSON.stringify(game))!;
   assert.equal(at(saved,'mic').parent,'disco');
   assert.equal(tap(saved,at(saved,'disco')).effect,'sing');
-  assert.ok(drag(saved,'disco','stage-exit').changed);
+  assert.ok(sayGoodbye(saved,'disco','right').changed);
   assert.equal(at(saved,'mic').room,'home');
   enterRoom(saved,'home');
   assert.ok(drop(saved,'mic',60,75).changed);
@@ -555,7 +601,7 @@ test('Vanha tallenne saa keikkasalin varusteet ja hattu seuraa Ellaa huoneesta t
   const game = decode(JSON.stringify(legacy))!;
   enterRoom(game,'stage');
   assert.equal(at(game,'stage-switch').def,'stageSwitch');
-  assert.equal(at(game,'stage-exit').def,'stageExit');
+  assert.equal(find(game,'stage-exit'),undefined);
   assert.equal(at(game,'nova').room,'home');
   assert.equal(at(game,'heart-show').parent,'rack');
   assert.ok(returnCostume(game,'outfit').changed);
@@ -625,7 +671,7 @@ test('Kahvilan vanha tallenne palauttaa seinäesineet ja säilyttää kalustepai
   const restored = readSave({getItem: () => JSON.stringify(game)}).game;
   assert.equal(at(restored,'luna').x,21);
   assert.ok(at(restored,'luna').y >= 51);
-  assert.equal(at(restored,'exit').def,'exit');
+  assert.equal(find(restored,'exit'),undefined);
   assert.equal(at(restored,'mango').slot,0);
   assert.equal(at(restored,'cup').slot,0);
   assert.equal(at(restored,'coffee').fill,'coffee');

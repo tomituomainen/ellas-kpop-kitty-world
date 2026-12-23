@@ -10,7 +10,15 @@ Valitse esine tai hahmo napauttamalla tai aloita veto. Korostus ja ✓ näyttäv
 
 Esinettä voi vetää myös vapaaseen kohtaan pelialueella. Tämä irrottaa sen paikasta tai kantajasta ja rajaa sijainnin pelialueelle. Näkyvän lattian ja kalusteiden tarkemmat säännöt löytyvät [kissakahvilan](cafe.md) ja [keittiön](kitchen.md) sivuilta. **Siirrä huoneeseen** irrottaa valinnan aiemmasta paikasta ja siirtää sen sekä mukana kulkevat esineet. Ella seuraa huoneen vaihtuessa. Eri huoneissa olevia olioita, oliota itseensä tai kantajaa omaan kannettavaansa ei voi yhdistää.
 
-Muilla pelihahmoilla ja irtoesineillä on vetovalinta. Ellaa ohjataan nuolilla, ja Ellan oma toiminto, kuten istuminen tai nukkuminen, avataan lähietäisyydellä näkyvästä ✓-merkistä. Samat taulukoissa dokumentoidut kalusteiden ehdot ja kapasiteetit pätevät. Taulukoiden Ellan sijoitustestit tarkistavat yhteistä tilalogiikkaa. Kalusteet, tahrat ja muut ympäristökohteet ovat kiinteitä. Kalustetaulukoissa **irtoesine** tarkoittaa kaikkia siirrettäviä esineitä, myös likaisia astioita, mutta ei ihmisiä eikä kissoja. Kapasiteetti lasketaan muista jo paikan käyttävistä olioista. Onnistunut muutos tallentuu paikallisesti. Hylätty sijoitus ei muuta pelitilaa. Testit tarkistavat myös onnistuneen tilan luettavuuden tallenteesta.
+Ellaa ohjataan nuolilla, vetämällä tai valitsemalla Ella ja napauttamalla lattiaa tai kalustetta. Lattialle sijoitus valitsee läheisen sallitun kävelytason. Voit napauttaa istuinta, allasta tai sänkyä myös kauempaa. Ella siirtyy kohteelle, jos toiminnon ehdot täyttyvät. Lähietäisyydellä näkyvä ✓, Enter ja välilyönti käyttävät samaa toimintoa. Varattu paikka hylkää siirron ennen kuin Ella vaihtaa paikkaa. Onnistunut siirto vapauttaa aiemman paikan ja vie kannettavan mukana. Lattian reittinuoli ja reunan yli kävely siirtävät Ellan sekä valitun irtoesineen viereiseen huoneeseen.
+
+Kalusteet, tahrat ja muut ympäristökohteet ovat kiinteitä. Kalustetaulukoissa **irtoesine** tarkoittaa kaikkia siirrettäviä esineitä, myös likaisia astioita, mutta ei ihmisiä eikä kissoja. Kapasiteetti lasketaan muista jo paikan käyttävistä olioista. Onnistunut muutos tallentuu paikallisesti. Hylätty sijoitus ei muuta pelitilaa. Testit tarkistavat myös onnistuneen tilan luettavuuden tallenteesta.
+
+## Puhelin ja vierailut
+
+Kellon vieressä oleva **Puhelin** avaa **Soita kaverille** -valikon kaikissa huoneissa. Ystävät ja kissat löytyvät nimellä ja kuvalla. Kutsuttu saapuu sivureunasta kannettavineen. Jos hahmo on jo paikalla, valikko kertoo siitä ja hahmo pysyy paikallaan. Valitse vieras tai kissa ja napauta **Heippa** tai vedä hahmo reunanuolelle. Hahmo siirtyy kannettavineen nuolen osoittamaan naapurihuoneeseen. Ella jää paikalleen. Kahvilan WC-ovi toimii edelleen vessana.
+
+Vapaa hahmo liikkuu näkyvässä huoneessa noin 30 sekunnin välein. Noin kolmen minuutin välein yksi hahmo saapuu tai lähtee. Automaattinen saapuminen tuo huoneeseen enintään neljä vierasta. Pelaaja voi kutsua lisää. Kierros odottaa vedon, valinnan ja avoimen valikon ajan. Istuvat, nukkuvat, kannettavat ja lavalle sijoitetut hahmot pysyvät automaattisessa kierrossa paikoillaan. Taustalta palattaessa ohitetaan väliin jääneet vuorot. Vähennetyn liikkeen tilassa hahmo siirtyy heti ja saapumisesta tai lähdöstä näkyy teksti.
 
 ## Yhteiset kohteet
 

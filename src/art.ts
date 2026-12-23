@@ -17,7 +17,7 @@ export function art(key: string, c = '#dbb1ec', filled = false) {
   switch(key) {
     case 'home-book': return wrap(rect(18,16,63,69,c,7)+rect(23,20,53,60,'#fbebff',5)+
       path('M17 25h11v55H17Z',c)+path('M39 54V38l10 8 11-8v16q-10 14-21 0Z','#f4bd86')+path('M43 52h1m11 0h1'));
-    case 'home-phone': return wrap(rect(25,7,50,86,c,10)+rect(31,15,38,61,'#fff5fb',6)+
+    case 'phone': return wrap(rect(25,7,50,86,c,10)+rect(31,15,38,61,'#fff5fb',6)+
       path('M40 37q-8 9 2 19t19 3l-8-7-6 2-6-6 2-5Z','#8bdcbd')+ellipse(50,84,5,3,'#fff1f9'));
     case 'home-mat': return wrap(path('M17 33h66l13 39H4Z',c)+
       path('M10 73h79v6H10Z','#69b9ae')+path('M16 64h68M20 53h60M24 43h53')+badge(43,39,.14,'#fff1ab'));
@@ -25,8 +25,6 @@ export function art(key: string, c = '#dbb1ec', filled = false) {
       rect(20,16,60,59,'#fff5fb',6)+path('M40 17v57M60 17v57M21 36h58M21 55h58')+
       '<path d="m25 21 10 10m0-10-10 10m21 10 9 10m0-10-9 10" stroke="#984577" stroke-width="4"/>'+
       '<circle cx="69" cy="27" r="6" fill="none" stroke="#387c86" stroke-width="4"/><circle cx="70" cy="65" r="6" fill="none" stroke="#387c86" stroke-width="4"/>');
-    case 'home-door': return wrap(rect(14,8,72,86,'#fff4fc',9)+rect(23,16,54,75,c,5)+ellipse(66,63,4,4,'#ffe59c')+
-      rect(31,26,38,22,'#fff6eb',5)+path('M42 37h15m-6-5 6 5-6 5'));
     case 'toothpaste': return wrap(path('M29 15h40l-8 59H38Z',c)+path('M29 15h40v8H29Z','#fff2ef')+
       rect(36,72,28,17,'#f1bcda',4)+path('M37 50q11-10 24-1-11 10-24 1Z','#fff4ec'));
     case 'home-rings': return homeRings(c,'');
@@ -97,11 +95,6 @@ export function art(key: string, c = '#dbb1ec', filled = false) {
     case 'door': return wrap(path('M22 88V36a28 28 0 0 1 56 0v52Z',c)+path('M32 79V37a18 18 0 0 1 36 0v42Z','#80518b')+
       '<g class="wc-panel">'+path('M32 79V37a18 18 0 0 1 36 0v42Z','#fbe4f3')+ellipse(61,68,4,4,'#efad72')+
       '<text x="50" y="52" text-anchor="middle" fill="#62446f" stroke="none" font-family="system-ui" font-weight="900" font-size="16">WC</text></g>');
-    case 'exit': return wrap(rect(8,27,84,47,c,13)+path('M29 40 18 50l11 10')+
-      '<text x="58" y="56" text-anchor="middle" fill="#62446f" stroke="none" font-family="system-ui" font-weight="900" font-size="17">ULOS</text>');
-    case 'exit-door': return wrap(rect(14,8,72,86,'#fff4fc',9)+rect(23,16,54,75,c,5)+ellipse(66,63,4,4,'#ffe59c')+
-      rect(28,27,44,20,'#fff9e6',4)+
-      '<text x="50" y="41" text-anchor="middle" fill="#62446f" stroke="none" font-family="system-ui" font-weight="900" font-size="13">ULOS</text>');
     case 'light-switch': return wrap(rect(21,8,58,84,'#fff4fb',11)+rect(32,23,36,52,c,7)+
       path('M33 53h34v15a5 5 0 0 1-5 5H38a5 5 0 0 1-5-5Z','#fff2dd')+ellipse(49,37,5,5,'#fff4b4'));
     case 'starhat': case 'bowhat': return wrap('<g transform="translate(-14 23) scale(1.28)">'+hatShape(key,c)+'</g>');

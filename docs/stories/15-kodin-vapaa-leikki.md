@@ -1,5 +1,7 @@
 # Story 15 · Vapaa leikki Ellan kodissa
 
+> [Story 17](17-ellan-liikkuminen-ja-vierailut.md) Kodin puhelin ja vierailuovi korvattiin yhteisellä puhelimella ja Heippa-reunanuolilla.
+
 **Tila** · Alkuperäinen toteutus. [Story 16](16-kodin-pelipalautteen-muutokset.md) kuvaa pelipalautteen muutokset. [Kodin nykyiset säännöt](../room-rules/home.md) · [Varmennukset ja pelipaketti](../progress.md)
 
 ## Tavoite

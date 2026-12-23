@@ -55,7 +55,6 @@ export const walkRooms: Record<Room, RoomWalk> = {
       { target: 'home-book', level: 'back', label: 'Lue kirjaa', x: 44, reach: 5 },
       { target: 'home-mat', level: 'front', label: 'Seiso käsillä', x: 49, reach: 6 },
       { target: 'home-rings', level: 'back', label: 'Keinu renkaissa', x: 73, reach: 6, markerX: 78 },
-      { target: 'home-phone', level: 'back', label: 'Soita ystävälle', x: 62, reach: 5 },
       { target: 'home-tic', level: 'back', label: 'Pelaa risti-nollaa', x: 10, reach: 5 },
       { target: 'gift', level: 'front', label: 'Avaa lahja', x: 89 },
     ],
@@ -69,7 +68,7 @@ export const phases = [
 export type Kind = 'person' | 'cat' | 'food' | 'ingredient' | 'catfood' | 'toy' | 'outfit' | 'hat' | 'mask' | 'glasses' |
   'dish' | 'dirty' | 'tool' | 'mess' | 'trash' | 'seat' | 'petbed' | 'tree' |
   'table' | 'storage' | 'device' | 'sink' | 'bin' | 'stage' | 'bed' | 'bath' |
-  'gift' | 'secret' | 'door' | 'exit' | 'window' | 'switch' | 'home-play';
+  'gift' | 'secret' | 'door' | 'window' | 'switch' | 'home-play';
 type Definition = { name: string; kind: Kind; art: string; color: string; dish?: string; pattern?: string };
 export const catalog = {
   ella: { name: 'Ella', kind: 'person', art: 'person', color: '#563155', pattern: 'ella' },
@@ -148,30 +147,22 @@ export const catalog = {
   gift: { name: 'Syntymäpäivälahja', kind: 'gift', art: 'gift', color: '#f497c0' },
   secret: { name: 'Yövalo', kind: 'secret', art: 'moon', color: '#ffe29d' },
   door: { name: 'WC', kind: 'door', art: 'door', color: '#cba3df' },
-  exit: { name: 'Ulos', kind: 'exit', art: 'exit', color: '#d3b6ea' },
-  stageExit: { name: 'Poistumisovi', kind: 'exit', art: 'exit-door', color: '#bda3df' },
   stageSwitch: { name: 'Valokatkaisin', kind: 'switch', art: 'light-switch', color: '#f7d8ed' },
   homeBook: { name: 'Kissan kuvakirja', kind: 'home-play', art: 'home-book', color: '#bf9be8' },
-  homePhone: { name: 'Puhelin', kind: 'home-play', art: 'home-phone', color: '#f3a5bb' },
   homeMat: { name: 'Jumppamatto', kind: 'home-play', art: 'home-mat', color: '#85daca' },
   homeRings: { name: 'Renkaat', kind: 'home-play', art: 'home-rings', color: '#ffd17c' },
-  homeDoor: { name: 'Kotiovi', kind: 'exit', art: 'home-door', color: '#dfb0df' },
   homeTic: { name: 'Risti-nolla', kind: 'home-play', art: 'home-tic', color: '#a4ccf2' },
 } satisfies Record<string, Definition>;
 export type Def = keyof typeof catalog;
 export const definition = (id: Def): Definition => catalog[id];
 export type Spawn = [id: string, def: Def, room: Room, x: number, y: number, size?: number];
-export const cafeExit: Spawn = ['exit', 'exit', 'cafe', 8, 68, 11];
 export const stageProps: Spawn[] = [
-  ['stage-exit','stageExit','stage',12,42,15],
   ['stage-switch','stageSwitch','stage',19,19,7],
 ];
 export const homeFixtures: Spawn[] = [
   ['home-book','homeBook','home',43,35,11],
-  ['home-phone','homePhone','home',62,19,9],
   ['home-mat','homeMat','home',50,84,15],
   ['home-rings','homeRings','home',72,0,13],
-  ['home-door','homeDoor','home',94,41,12],
   ['home-tic','homeTic','home',9,44,12],
 ];
 export const homeClothes = ['pajamas','gym','party'] as const;
@@ -188,6 +179,7 @@ export const stageWardrobe: Spawn[] = [
   ['felicia-mask','feliciaMask','stage',87,46],
   ['felicia-glasses','feliciaGlasses','stage',87,46],
 ];
+export const aavaHome: Spawn = ['aava','aava','home',64,92,13];
 export const novaHome: Spawn = ['nova','nova','home',73,72,13];
 export const stageLights = [
   { id:'white', label:'Valkeat', beams:['#fff8e9b5','#fffdf4bc'], wash:'#a694ba50', switchColor:'#fff9e6' },
@@ -207,7 +199,7 @@ export const kitchenCrumbs: Spawn = ['kitchen-crumbs','crumbs','kitchen',51,75,7
 export const kitchenPaper: Spawn = ['wrapper','wrapper','kitchen',54,87];
 export const kitchenToolShelf = { mop: [94.5,19.5], cloth: [85,19.5] } as const;
 export const spawns: Spawn[] = [
-  ['door','door','cafe',10,35,15], cafeExit, ['tree','tree','cafe',26,44,21], ['counter','counter','cafe',70,38,33],
+  ['door','door','cafe',10,35,15], ['tree','tree','cafe',26,44,21], ['counter','counter','cafe',70,38,33],
   ['table','table','cafe',51,62,20], ['chair','chair','cafe',39,65,13], ['chair2','chair','cafe',63,65,13],
   ['petbed','petbed','cafe',85,67,16], ['ella','ella','cafe',34,floorWalk.y,13], ['luna','luna','home',68,75,12],
   ['mango','mango','cafe',81,83,12], ['noki','noki','cafe',22,61,11],
@@ -233,7 +225,7 @@ export const spawns: Spawn[] = [
   ['petbed2','petbed','home',17,79,16], ['mochi','mochi','home',28,86,11],
   ['pippuri','pippuri','kitchen',22,84,11], ['helmi','helmi','stage',67,83,11], ['mouse','mouse','home',8,88],
   ['crumbs','crumbs','home',51,86],
-  novaHome,
+  aavaHome, novaHome,
   ...homeFixtures,
 ];
 export const cafeFloor = { left: 6, right: 94, top: 290 / 5.6, bottom: 94 };

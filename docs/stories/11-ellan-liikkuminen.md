@@ -1,5 +1,7 @@
 # Ellan liikkuminen huoneissa
 
+> [Story 17](17-ellan-liikkuminen-ja-vierailut.md) Huonevälilehdet korvattiin lattian reittinuolilla. Lähitoiminnon rinnalle lisättiin kohteen suora napautus ja Ellan vetäminen.
+
 ## Tavoite
 
 Pelaajana haluan ohjata Ellaa suoraan huoneesta toiseen ja saada toiminnon näkyviin, kun kävelen sen luo. Ella on aina valittuna päähenkilönä. Voin esimerkiksi kävellä kotiin, siirtyä sängyn kohdalle ja napauttaa **Nukkumaan**-merkkiä.

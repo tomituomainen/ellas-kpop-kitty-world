@@ -1,6 +1,6 @@
 # Kissakahvila
 
-[Yhteiset säännöt](README.md) kattavat tarjoilun, kissan ruokinnan ja leikin sekä sotkun siivoamisen. **Avaa kahvila** ja **Kutsu vieras** löytyvät huoneen ohjaimista. Vie likainen astia keittiön pesualtaalle pestäväksi.
+[Yhteiset säännöt](README.md) kattavat tarjoilun, kissan ruokinnan ja leikin sekä sotkun siivoamisen. **Avaa kahvila** löytyy huoneen ohjaimista. Vie likainen astia keittiön pesualtaalle pestäväksi.
 
 Ella istuu tuoliin etualan ✓-merkistä. Taaemmalle tasolle pääsee pöydän kummaltakin puolelta. Ylätasolla pöytä katkaisee kävelyreitin. Kävele WC:n kohdalle saadaksesi Ellan toimintomerkin. Leikki alkaa Mangon ja Nokin kanssa. Lunan voi tuoda Ellan kodista.
 
@@ -14,7 +14,6 @@ Irtoesineen, vieraan tai kissan voi laskea näkyvälle lattialle, myös maton re
 | C4 | Kiipeilypuu `tree` | Kissa | Kolme kissaa, yksi kullakin tasolla. | Kissa asettuu lähimpään vapaaseen paikkaan. Täysi puu hylkää pudotuksen. |
 | C5 | Kissanpeti `petbed` | Kissa | Yksi kissa. | Kissa nukkuu pedissä. Ihmiset ja irtoesineet hylätään. |
 | C6 | WC `door` | Ella, vieras tai kissa | Ellan lähitoiminto, vieraan tai kissan ✓ tai veto ovelle. | Hahmo palaa hetkessä oven viereen, ja paluupaikka tallentuu. |
-| C7 | Ulos `exit` | Vieras | Valitse vieras ja **Ulos**, käytä ✓-merkkiä tai vedä vieras merkille. | Vieras siirtyy kotiin kannettavineen. Ella jää kahvilaan. |
 | C8 | Lautanen tai maistaja | Kakkupala, muffinssi tai jälkiruokalautanen | Yksi herkku puhtaalle lautaselle. Kakku käy kissalle ja ihmiselle. Muffinssi käy ihmiselle. | Herkku ja lautanen kulkevat yhdessä tai herkun voi irrottaa. Annos kuluu kerran ja jäljelle jää likainen lautanen. |
 | C9 | Muki tai juoja | Kahvikannu tai täysi muki | Täytä tyhjä ja puhdas muki [yhteisen täyttösäännön](README.md) mukaan. | Ihminen juo täydestä mukista. Muki jää tarjoilun jälkeen likaiseksi pöydälle tai juojan vierelle. |
 | C10 | Kissan ruokakuppi | Kissa | Täytä kuppi [yhteisen täyttösäännön](README.md) mukaan. Kissa voi syödä lattialla olevasta täydestä kupista. | Kissa asettuu kupin viereen ja sama kuppi jää tyhjänä ja likaisena. Täyden kupin voi myös tarjota kissalle. |
@@ -42,8 +41,6 @@ Irtoesineen, vieraan tai kissan voi laskea näkyvälle lattialle, myös maton re
 | C6 | aava saapuu | aava > door | kyllä | {"aava":{"x":12,"y":72}} |
 | C6 | mango > petbed | mango > door | kyllä | {"mango":{"x":19,"y":78,"parent":null,"pose":null}} |
 | C6 | - | yarn > door | ei | - |
-| C7 | aava saapuu; mango > aava | aava > exit | kyllä | {"aava":{"room":"home"},"mango":{"room":"home","parent":"aava"},"ella":{"room":"cafe"},"$":{"room":"cafe"}} |
-| C7 | - | ella > exit | ei | - |
 | C8 | täydennä vitriini | cake > plate | kyllä | {"cake":{"parent":"plate","link":"topping"}} |
 | C8 | täydennä vitriini | muffin > plate | kyllä | {"muffin":{"parent":"plate","link":"topping"}} |
 | C8 | täydennä vitriini; muffin > plate | plate > ella | kyllä | {"muffin":null,"plate":{"dirty":true}} |

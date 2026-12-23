@@ -1,5 +1,7 @@
 # Story 14 · Järjestä oma keikka
 
+> [Story 17](17-ellan-liikkuminen-ja-vierailut.md) Poistumisovi ja hahmojen tuontivalikko korvattiin yhteisellä puhelimella ja Heippa-reunanuolilla.
+
 **Tila:** Keikkaohjaimet, liikkuvat tehosteet, poistumisovi ja Ellan vaaterekki toteutettu paikalliseen peliin. [Keikkasalin säännöt](../room-rules/stage.md)
 
 ## Tavoite

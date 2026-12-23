@@ -18,17 +18,17 @@ Avaa http://localhost:5173. VS Codessa voit käynnistää pelin Chromessa myös 
 
 ## Leiki
 
-Kävele Ellalla nuolinäppäimillä tai pelialueen alla olevilla nuolipainikkeilla. Etualan lattiaan piirretyt nuolet näyttävät reitit huoneesta toiseen. Ylös vaihtaa taaemmalle tasolle samasta kohdasta, kun siinä on kulkutilaa. Kahvilan pöytä ja kodin sänky ovat tiellä omalla kohdallaan. Keikkasalissa ylös pääsee lavan kohdalla. Alas vie takaisin etualalle. Kun Ella pääsee toiminnon kohdalle, napauta ✓ tai paina Enteriä tai välilyöntiä. Huonevälilehdestä pääset suoraan huoneeseen Ellan kanssa.
+Kävele Ellalla nuolinäppäimillä tai pelialueen alla olevilla nuolipainikkeilla. Viereiseen huoneeseen pääset kävelemällä etualan reunan yli tai napauttamalla lattian reittinuolta. Ylös vaihtaa taaemmalle tasolle, kun siinä on kulkutilaa. Kahvilan pöytä ja kodin sänky ovat tiellä omalla kohdallaan. Keikkasalissa ylös pääsee lavan kohdalla. Alas vie takaisin etualalle. Voit myös vetää Ellaa lattialle tai kalusteelle. Napauta toimintokohdetta suoraan tai käytä läheltä löytyvää ✓-merkkiä, Enteriä tai välilyöntiä.
 
-Vedä esine hahmolle, huonekalulle tai vapaaseen kohtaan. Voit myös napauttaa ensin esinettä ja sitten kohdetta. Korostus ja ✓ näyttävät sopivat pudotuskohteet heti valinnan tai vedon alussa. Napauta kissaa silittääksesi. Kun esine tai toinen hahmo on valittu, **Siirrä huoneeseen** avaa huonevalikon. Kello vaihtaa päivän vaihetta. Peli tallentaa toiminnan selaimeen.
+Vedä esine hahmolle, huonekalulle tai vapaaseen kohtaan. Voit myös napauttaa ensin esinettä ja sitten kohdetta. Korostus ja ✓ näyttävät sopivat pudotuskohteet heti valinnan tai vedon alussa. Napauta kissaa silittääksesi. Valittu esine kulkee Ellan mukana, kun käytät reittinuolta. **Puhelin** löytyy kellon vierestä jokaisessa huoneessa. Valitse **Soita kaverille** -näkymästä ystävä tai kissa. Valitse huoneessa oleva vieras ja napauta **Heippa** tai vedä vieras reunanuolelle. Kello vaihtaa päivän vaihetta. Peli tallentaa toiminnan selaimeen.
 
 Kissakahvilassa voit laskea esineen tai kissan lattialle ja nostaa mukin pöydälle. Valitse **Täydennä vitriini** saadaksesi astiat hyllyille. Vedä kannu mukille, kakku tai muffinssi lautaselle ja kissanruokapussi ruokakuppiin. Vedä kissa WC-ovelle tai käytä ✓-merkkiä. Ellan WC-merkki löytyy taaemmalta tasolta vasemman oven kohdalta.
 
 Keittiössä valitse **Tee herkkuja** tai napauta laitetta. Lisää ohjeen ainekset ja astia painikkeilla tai siirtämällä. Käynnistä valmistus napauttamalla valmista laitetta tai sen toimintotekstiä. Tarjoa herkku Ellalle, vie se kahvilaan tai anna tähtikeksi kissalle. Hyllyltä saa lisää tavaroita painikkeella **Täydennä tarvikkeet**. Altaalla voi pestä kädet ja astiat sekä täyttää tyhjän lasin vedellä.
 
-Keikkasalissa valitse sivupaneelista **Ella lavalle** tai vedä ystävä lavalle. Käynnistä keikka painikkeella **Aloita keikka**. Keikan aikana voit tanssia, pomppia ja kokeilla konfettia, savua ja kohoavia lieskoja. Seinän **Valot**-katkaisimesta voi vaihtaa viiden värin välillä. Vedä mikrofoni kissalle ja napauta kissaa, jos haluat sen laulavan uudelleen. Poistumisovesta voi lähettää vieraan tai kissan kotiin. Napauta vaaterekkiä ja valitse **Pue** tai **Palauta** vaihtaaksesi Ellan asuja ja asusteita.
+Keikkasalissa valitse sivupaneelista **Ella lavalle** tai vedä ystävä lavalle. Käynnistä keikka painikkeella **Aloita keikka**. Keikan aikana voit tanssia, pomppia ja kokeilla konfettia, savua ja kohoavia lieskoja. Seinän **Valot**-katkaisimesta voi vaihtaa viiden värin välillä. Vedä mikrofoni kissalle ja napauta kissaa, jos haluat sen laulavan uudelleen. Napauta vaaterekkiä ja valitse **Pue** tai **Palauta** vaihtaaksesi Ellan asuja ja asusteita.
 
-Ellan kotona voi kokeilla huoneen kuvia napauttamalla. Puhelimella voi jutella ystävän kanssa, sänkyyn mahtuu myös kissa ja kotiovelle voi viedä kissan tai vieraan. Napauta vaatetta kaapissa vaihtaaksesi Ellan asun. Risti-nollalauta avaa pelin tietokonetta vastaan.
+Ellan kotona voi kokeilla huoneen kuvia napauttamalla. Sänkyyn mahtuu myös kissa. Napauta vaatetta kaapissa vaihtaaksesi Ellan asun. Risti-nollalauta avaa pelin tietokonetta vastaan.
 
 ## Määrittely ja jatkaminen
 

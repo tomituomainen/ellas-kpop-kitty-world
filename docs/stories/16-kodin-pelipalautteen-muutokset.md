@@ -1,5 +1,7 @@
 # Story 16 · Ellan kodin pelipalautteen muutokset
 
+> [Story 17](17-ellan-liikkuminen-ja-vierailut.md) Kodin seinäpuhelin, puhekuplapuhelu ja kotioven vierailutoiminto korvattiin yhteisellä puhelimella ja Heippa-reunanuolilla.
+
 **Tila** · Toteutettu paikalliseen peliin. [Kodin nykyiset säännöt](../room-rules/home.md) · [Varmennukset ja pelipaketti](../progress.md)
 
 Kodin esineet, korostus ja ✓ auttavat löytämään leikit. Toimintojen nimet jäävät näppäimistön ja ruudunlukijan käyttöön. Puhelin ja risti-nolla tunnistaa kuvasta myös ennen kuin Ella kävelee niiden luo. Renkaiden ✓ tulee näkyviin taaemmalla kävelylinjalla.
