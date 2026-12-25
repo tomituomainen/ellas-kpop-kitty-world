@@ -210,7 +210,7 @@ export const spawns: Spawn[] = [
   ['table','table','cafe',51,62,20], ['chair','chair','cafe',39,65,13], ['chair2','chair','cafe',63,65,13],
   ['petbed','petbed','cafe',85,67,16], ['ella','ella','cafe',34,floorWalk.y,13], ['luna','luna','home',68,75,12],
   ['mango','mango','cafe',81,83,12], ['noki','noki','cafe',22,61,11],
-  ['yarn','yarn','cafe',72,86], ['apron','apron','kitchen',9,63], ['spill','spill','cafe',45,86],
+  ['floor-bowl','bowl','cafe',9,91], ['yarn','yarn','cafe',72,86], ['apron','apron','kitchen',9,63], ['spill','spill','cafe',45,86],
   ['fridge','fridge','kitchen',13,39,19], ['oven','oven','kitchen',37,45,21], ['blender','blender','kitchen',56,47,16],
   ['brewer','brewer','kitchen',72,45,16], ['sink','sink','kitchen',88,45,17], ['bin','bin','kitchen',90,75,13],
   ['milk','milk','kitchen',10,70], ['berry','berry','kitchen',23,72], ['dough','dough','kitchen',35,72],

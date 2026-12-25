@@ -1,5 +1,13 @@
 # Edistyminen
 
+## 25.12.2026 · Äänien ja kahvilan alkutilan korjaus
+
+Uuden pelin vitriinissä on koko seitsemän tavaran valikoima. Kahvilan lattian vasemmassa laidassa on erillinen tyhjä ruokakuppi. Onnistuneeseen toimintaan ilman omaa ääntä lisättiin kilahdus. Ellan pelkkä siirtyminen säilyi hiljaisena. Uusi naukaisu kestää 2,04 s, uniääni 2,65 s ja ruokailuääni 1,52 s. [Story 19](stories/19-huonetoiminnot-ja-aanipalaute.md)
+
+`npm.cmd run lint`, `npm.cmd test` (154 testiä) ja `npm.cmd run build` läpäisivät. Kohdennetuissa Playwright-ajoissa läpäisi 14 työpöytä- ja pystynäkymän testiä sekä kaksi Androidin vaakanäkymän testiä. Selain purki yhdeksän paikallista tehostetta offline-tilassa. Käyttöliittymätesti varmisti kilahduksen toiston, Ellan äänettömän siirron ja lattialla olevan ruokakupin täytön. Kuuntelu ja fyysinen Android-laite ovat avoimia. [Työpöytä ja pystynäkymä](../test-results/story19-aanet-lopullinen/) · [Vaakanäkymä](../test-results/story19-aanet-vaaka/)
+
+[Paikallisen ZIP-paketin](../release/ellas-kpop-kitty-world.zip) kaikki 18 tiedostoa täsmäävät tuotantokoosteeseen. SHA-256 `f3ed419d92c24c17b25b771dbdbf915ec821c6d094cc9d456233870d8027190e`.
+
 ## 25.12.2026 · Huonetoiminnot ja äänipalaute
 
 Kahvilan ovi ohjaa aukioloa, vitriini ja keittiön hylly täydentävät valikoimaa ja baaritiskiltä saa vettä. Lava käynnistää keikan ja avaa keikkaohjaimet pelialueelle. Uusi peli alkaa ruokakupilla vitriinissä. Hahmo hyvästelee Ellan ennen lähtöä, ja automaattisen vierailukierron väli on viisi minuuttia. Toimintokohtaiset paikalliset äänet korvaavat yleisen piippauksen. [Story 19](stories/19-huonetoiminnot-ja-aanipalaute.md)

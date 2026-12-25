@@ -222,7 +222,7 @@
     "id": "aani-naukaisu",
     "path": "public/assets/sounds/naukaisu.wav",
     "type": "ääni",
-    "prompt": "Yksi lyhyt pehmeä kissan naukaisu.",
+    "prompt": "Yksi pitkä luonnollinen kotikissan miau.",
     "source": "OpenAI Sound, luotu tätä peliä varten ja rajattu pelitehosteeksi.",
     "rights": "Tarkoitettu tämän pelin käyttöön."
   },
@@ -230,7 +230,7 @@
     "id": "aani-nam",
     "path": "public/assets/sounds/nam.wav",
     "type": "ääni",
-    "prompt": "Pieni sanaton maiskaus ja tyytyväinen maiskuttelu.",
+    "prompt": "Pitkä tyytyväinen ruokailun mumina ja maiskuttelu.",
     "source": "OpenAI Sound, luotu tätä peliä varten ja rajattu pelitehosteeksi.",
     "rights": "Tarkoitettu tämän pelin käyttöön."
   },
@@ -270,7 +270,15 @@
     "id": "aani-uni",
     "path": "public/assets/sounds/uni.wav",
     "type": "ääni",
-    "prompt": "Lyhyt lempeä unen tuhahdus.",
+    "prompt": "Kaksi rauhallista värisevää zzz-surinaa.",
+    "source": "OpenAI Sound, luotu tätä peliä varten ja rajattu pelitehosteeksi.",
+    "rights": "Tarkoitettu tämän pelin käyttöön."
+  },
+  {
+    "id": "aani-kilahdus",
+    "path": "public/assets/sounds/kilahdus.wav",
+    "type": "ääni",
+    "prompt": "Iloinen lasinen kilahdus onnistuneelle toiminnolle.",
     "source": "OpenAI Sound, luotu tätä peliä varten ja rajattu pelitehosteeksi.",
     "rights": "Tarkoitettu tämän pelin käyttöön."
   }

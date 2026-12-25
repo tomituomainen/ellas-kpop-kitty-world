@@ -265,7 +265,6 @@ test('Ruokinta toimii ja väärä pudotus pitää tuotteen tallessa', () => {
 
 test('Kantaminen, säilytys ja huonesiirrot pitävät yksikäsitteiset sijainnit', () => {
   const game = newGame();
-  assert.ok(restock(game).changed);
   assert.ok(drag(game,'cup','counter').changed);
   assert.equal(children(game,'counter','display').length,7);
   assert.ok(drop(game,'cup',49,76).changed);
@@ -367,7 +366,6 @@ test('Vieras istuu, saa juoman ja astia säilyy tiskaamisessa', () => {
   const game = newGame();
   assert.ok(invite(game,'aava').changed);
   assert.ok(drag(game,'aava','chair').changed);
-  assert.ok(restock(game).changed);
   assert.ok(drag(game,'pot','cup').changed);
   assert.ok(drag(game,'cup','aava').changed);
   assert.equal(at(game,'cup').dirty,true);
@@ -659,7 +657,6 @@ test('Kahvilan lattian arviointi ja pudotus käyttävät samaa rajaa', () => {
 
 test('Kahvilan vanha tallenne palauttaa seinäesineet ja säilyttää kalustepaikat', () => {
   const game = newGame();
-  assert.ok(restock(game).changed);
   game.entities = game.entities.filter(item => !['exit','pot','bowl'].includes(item.id));
   Object.assign(at(game,'luna'),{room:'cafe',x:21,y:16});
   game.entities.push({id:'coffee',def:'coffee',room:'cafe',x:60,y:41});
@@ -684,12 +681,14 @@ test('Kahvilan vanha tallenne palauttaa seinäesineet ja säilyttää kalustepai
 
 test('Vitriini näyttää täydennetyt ja sinne laitetut tavarat samoilla hyllyillä', () => {
   const game = newGame();
-  assert.ok(['cup','plate','coffee'].every(id => !find(game,id)));
+  assert.equal(find(game,'coffee'),undefined);
+  assert.deepEqual(children(game,'counter','display').map(item => item.def),
+    ['cake','muffin','catfood','pot','cup','plate','bowl']);
+  assert.deepEqual(at(game,'floor-bowl'), {id:'floor-bowl',def:'bowl',room:'cafe',x:9,y:91,size:undefined});
   assert.equal(game.entities.filter(item => item.room === 'cafe' && catalog[item.def].kind === 'cat').length,2);
   assert.notEqual(at(game,'apron').room,'cafe');
   assert.equal(at(game,'bowl').parent,'counter');
   assert.ok(drag(game,'yarn','counter').changed);
-  assert.ok(restock(game).changed);
   assert.equal(restock(game).changed,false);
   assert.equal(children(game,'counter','store').length,0);
   assert.equal(children(game,'counter','display').length,8);
@@ -702,7 +701,6 @@ test('Vitriini näyttää täydennetyt ja sinne laitetut tavarat samoilla hyllyi
 
 test('Kakku, astiat ja kolme kiipeilypaikkaa selviävät huonevaihdosta ja tallennuksesta', () => {
   const game = newGame();
-  assert.ok(restock(game).changed);
   assert.ok(drag(game,'cake','plate').changed);
   assert.ok(transfer(game,'plate','kitchen').changed);
   assert.equal(at(game,'cake').room,'kitchen');

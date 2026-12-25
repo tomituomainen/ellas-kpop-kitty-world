@@ -87,13 +87,8 @@ export function newGame(): Game {
       ...(definition(def).kind === 'person' ? { outfit: outfitFor(def) } : {}),
     })),
   };
-  const counter = find(game, 'counter')!;
-  for (const id of ['muffin', 'cake', 'pot', 'catfood', 'bowl'] as const) {
-    const item = add(game, id, 'cafe', counter.x, counter.y, id);
-    attach(game, item, counter, 'display');
-    item.slot = cafeDisplay.indexOf(id);
-  }
   stockKitchen(game, true);
+  restock(game);
   const rack = find(game,'rack')!;
   for (const [id] of stageWardrobe) attach(game,find(game,id)!,rack,'store');
   const cabinet = find(game,'cabinet')!;
@@ -159,7 +154,7 @@ function attach(game: Game, item: Entity, target: Entity, link: Link) {
 }
 
 const invalid = 'Kokeile toista paikkaa. Tavara jäi talteen.';
-export type Effect = 'land' | 'return' | 'serve' | 'pour' | 'feed' | 'yarn' | 'climb' | 'case' | 'stock' | 'wc' | 'sleep' | 'pet' | 'sign' | 'cook' | 'wash' | 'sing' | 'mouse-orbit' | 'sweep' | 'whoosh' | 'murmur';
+export type Effect = 'land' | 'return' | 'serve' | 'pour' | 'feed' | 'yarn' | 'climb' | 'case' | 'stock' | 'wc' | 'sleep' | 'pet' | 'sign' | 'cook' | 'wash' | 'sing' | 'mouse-orbit' | 'sweep' | 'whoosh' | 'murmur' | 'case-eat';
 export type Side = 'left' | 'right';
 export type Motion = { id: string; edge?: Side; leaves?: true };
 export type Result = { text: string; changed: boolean; reaction?: string; effect?: Effect; prop?: Def; toyId?: string; motion?: Motion };
@@ -425,7 +420,7 @@ function eatDisplay(game: Game, counter: Entity, cat: Entity) {
     eaten = true;
   }
   putOnCafeFloor(cat, 89, 58);
-  return okay(eaten ? 'Voi ei, kaikki herkut menivät!' : 'Ei täällä ollutkaan herkkuja!', cat.id, 'case', cat.def);
+  return okay(eaten ? 'Voi ei, kaikki herkut menivät!' : 'Ei täällä ollutkaan herkkuja!', cat.id, eaten ? 'case-eat' : 'case', cat.def);
 }
 
 function planDrop(game: Game, id: string, x: number, y: number, targetId?: string, slots?: number[]): Placement {

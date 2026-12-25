@@ -19,7 +19,7 @@ Irtoesineen, vieraan tai kissan voi laskea näkyvälle lattialle, myös maton re
 | C9 | Muki tai juoja | Kahvikannu tai täysi muki | Täytä tyhjä ja puhdas muki [yhteisen täyttösäännön](README.md) mukaan. | Ihminen juo täydestä mukista. Muki jää tarjoilun jälkeen likaiseksi pöydälle tai juojan vierelle. |
 | C10 | Kissan ruokakuppi | Kissa | Täytä kuppi [yhteisen täyttösäännön](README.md) mukaan. Kissa voi syödä lattialla olevasta täydestä kupista. | Kissa asettuu kupin viereen ja sama kuppi jää tyhjänä ja likaisena. Täyden kupin voi myös tarjota kissalle. |
 
-**Täydennä vitriini** tuo kakkupalan, muffinssin, kissanruokapussin, kahvikannun, mukin, lautasen ja ruokakupin vapaille tarjoilupaikoille. Napauta vitriinin korostettua toimintoa. Tyhjä ruokakuppi on hyllyllä heti leikin alussa. Muki ja lautanen tulevat ensimmäisellä täydennyksellä. Yläosan palaute kertoo, mitä leikkitoiminnossa tapahtui. Vitriinissä käyvä kissa syö hyllyjen herkut ja jättää pöydällä ja lattialla olevat herkut rauhaan.
+**Täydennä vitriini** tuo kakkupalan, muffinssin, kissanruokapussin, kahvikannun, mukin, lautasen ja ruokakupin vapaille tarjoilupaikoille. Napauta vitriinin korostettua toimintoa. Uuden pelin alussa koko valikoima on vitriinissä ja lattialla on erillinen tyhjä ruokakuppi. Yläosan palaute kertoo, mitä leikkitoiminnossa tapahtui. Vitriinissä käyvä kissa syö hyllyjen herkut ja jättää pöydällä ja lattialla olevat herkut rauhaan.
 
 ## Testitapaukset
 
@@ -29,10 +29,10 @@ Irtoesineen, vieraan tai kissan voi laskea näkyvälle lattialle, myös maton re
 | C1 | - | ella > chair2 | kyllä | {"ella":{"parent":"chair2","pose":"sit"}} |
 | C1 | - | mango > chair | ei | - |
 | C1 | aava saapuu; aava > chair | ella > chair | ei | - |
-| C2 | täydennä vitriini | cup > table | kyllä | {"cup":{"parent":"table","link":"surface"}} |
-| C2 | täydennä vitriini; muffin > table; cup > table; plate > table; pot > table | cake > table | ei | - |
+| C2 | - | cup > table | kyllä | {"cup":{"parent":"table","link":"surface"}} |
+| C2 | muffin > table; cup > table; plate > table; pot > table | cake > table | ei | - |
 | C3 | - | yarn > counter | kyllä | {"yarn":{"parent":"counter","link":"display","slot":7}} |
-| C3 | täydennä vitriini; muffin > table; cake > plate; yarn > counter | mango > counter | kyllä | {"cake":null,"plate":{"dirty":true,"parent":"counter"},"yarn":{"parent":"counter"},"muffin":{"parent":"table"},"mango":{"parent":null,"x":89,"y":58}} |
+| C3 | muffin > table; cake > plate; yarn > counter | mango > counter | kyllä | {"cake":null,"plate":{"dirty":true,"parent":"counter"},"yarn":{"parent":"counter"},"muffin":{"parent":"table"},"mango":{"parent":null,"x":89,"y":58}} |
 | C4 | - | mango > tree | kyllä | {"mango":{"parent":"tree","pose":"sit"}} |
 | C4 | mango > tree | noki > tree | kyllä | {"noki":{"parent":"tree","pose":"sit","slot":1}} |
 | C4 | @luna; @mochi; luna > tree; mango > tree; noki > tree | mochi > tree | ei | - |
@@ -43,16 +43,18 @@ Irtoesineen, vieraan tai kissan voi laskea näkyvälle lattialle, myös maton re
 | C6 | mango > petbed | mango > door | kyllä | {"mango":{"x":19,"y":78,"parent":null,"pose":null}} |
 | C6 | - | yarn > door | ei | - |
 | C11 | - | mango > cafe-entrance | ei | - |
-| C8 | täydennä vitriini | cake > plate | kyllä | {"cake":{"parent":"plate","link":"topping"}} |
-| C8 | täydennä vitriini | muffin > plate | kyllä | {"muffin":{"parent":"plate","link":"topping"}} |
-| C8 | täydennä vitriini; muffin > plate | plate > ella | kyllä | {"muffin":null,"plate":{"dirty":true}} |
-| C8 | täydennä vitriini; cake > plate; plate > table | plate > mango | kyllä | {"cake":null,"plate":{"parent":"table","dirty":true}} |
-| C8 | täydennä vitriini; dirty plate | cake > plate | ei | - |
-| C9 | täydennä vitriini | pot > cup | kyllä | {"cup":{"fill":"coffee"},"pot":{"parent":"counter"}} |
-| C9 | täydennä vitriini; cup > table; pot > cup | cup > ella | kyllä | {"cup":{"fill":null,"dirty":true,"parent":"table"}} |
-| C9 | täydennä vitriini; pot > cup | pot > cup | ei | - |
-| C9 | täydennä vitriini; dirty cup | pot > cup | ei | - |
+| C8 | - | cake > plate | kyllä | {"cake":{"parent":"plate","link":"topping"}} |
+| C8 | - | muffin > plate | kyllä | {"muffin":{"parent":"plate","link":"topping"}} |
+| C8 | muffin > plate | plate > ella | kyllä | {"muffin":null,"plate":{"dirty":true}} |
+| C8 | cake > plate; plate > table | plate > mango | kyllä | {"cake":null,"plate":{"parent":"table","dirty":true}} |
+| C8 | dirty plate | cake > plate | ei | - |
+| C9 | - | pot > cup | kyllä | {"cup":{"fill":"coffee"},"pot":{"parent":"counter"}} |
+| C9 | cup > table; pot > cup | cup > ella | kyllä | {"cup":{"fill":null,"dirty":true,"parent":"table"}} |
+| C9 | pot > cup | pot > cup | ei | - |
+| C9 | dirty cup | pot > cup | ei | - |
 | C10 | - | catfood > bowl | kyllä | {"catfood":null,"bowl":{"fill":"catfood","parent":"counter"}} |
 | C10 | catfood > bowl | mango > bowl | ei | - |
-| C10 | täydennä vitriini; @bowl; catfood > bowl | mango > bowl | kyllä | {"bowl":{"fill":null,"dirty":true},"mango":{"x":6,"y":72}} |
-| C10 | täydennä vitriini; catfood > bowl | bowl > mango | kyllä | {"bowl":{"fill":null,"dirty":true}} |
+| C10 | @bowl; catfood > bowl | mango > bowl | kyllä | {"bowl":{"fill":null,"dirty":true},"mango":{"x":6,"y":72}} |
+| C10 | catfood > bowl | bowl > mango | kyllä | {"bowl":{"fill":null,"dirty":true}} |
+| C10 | - | catfood > floor-bowl | kyllä | {"catfood":null,"floor-bowl":{"fill":"catfood","parent":null}} |
+| C10 | catfood > floor-bowl | mango > floor-bowl | kyllä | {"floor-bowl":{"fill":null,"dirty":true},"mango":{"x":6,"y":93}} |

@@ -1,8 +1,8 @@
 import type { Effect } from './state';
 
-const cues: Partial<Record<Effect, string>> = {
+const cues: Partial<Record<Effect | 'chime', string>> = {
   wc:'huuhtelu', pet:'naukaisu', yarn:'naukaisu', climb:'naukaisu', 'mouse-orbit':'naukaisu',
-  serve:'nam', sweep:'lakaisu', wash:'pulputus', whoosh:'viuh', murmur:'mumina', sleep:'uni',
+  chime:'kilahdus', serve:'nam', 'case-eat':'nam', sweep:'lakaisu', wash:'pulputus', whoosh:'viuh', murmur:'mumina', sleep:'uni',
 };
 
 export class Sounds {
@@ -54,8 +54,8 @@ export class Sounds {
     if (current % 4 === 2) this.tone(83, .045, .045, 'square');
   }
 
-  playEffect(effect: Effect | undefined, muted: boolean) {
-    const name = effect && cues[effect];
+  playEffect(effect: Effect | 'chime' | undefined, muted: boolean, successSound = false) {
+    const name = (effect && cues[effect]) ?? (successSound ? cues.chime : undefined);
     const context = this.context;
     const bus = this.bus;
     if (!name || muted || !context || !bus) return;

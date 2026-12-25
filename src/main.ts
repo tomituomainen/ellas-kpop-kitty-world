@@ -207,7 +207,7 @@ function playStageCue(name: string) {
   if (game.room !== 'stage' || !game.concert || !Object.hasOwn(stageCues,name)) return;
   const cue = stageCues[name as keyof typeof stageCues];
   window.clearTimeout(cueTimers.get(cue.channel));
-  apply({text:cue.text,changed:false});
+  apply({text:cue.text,changed:false},'',true);
   delete board.dataset[cue.channel];
   void board.offsetWidth;
   board.dataset[cue.channel] = name;
@@ -263,6 +263,7 @@ function openKitchenPanel(id: string) {
   recipeDevice = fridgeOpen ? '' : id;
   draw();
   kitchenControls.querySelector<HTMLElement>('.kitchen-panel h3')?.focus();
+  sound.playEffect('chime',game.muted);
   if (fridgeOpen) showRoomFeedback({ text: '', changed: false, reaction: 'fridge', effect: 'land' });
 }
 
@@ -370,7 +371,7 @@ function updateHomeTimer() {
   timedPose = active;
   if (active) homeTimer = window.setTimeout(() => {
     const result = stopHomePlay(game,active);
-    if (result.changed) apply(result.text ? result : {...result,text:'Ella on taas jaloillaan.'});
+    if (result.changed) apply(result.text ? result : {...result,text:'Ella on taas jaloillaan.'},'',false);
   }, active === 'handstand' ? 1550 : 3400);
 }
 
@@ -495,7 +496,7 @@ function positionEllaMarker(marker: HTMLElement, node: HTMLElement) {
   marker.style.setProperty('--marker-y', (node.offsetTop - height * anchor - 15)+'px');
 }
 
-function apply(result: Result, selection = '') {
+function apply(result: Result, selection = '', successSound = result.changed) {
   const { motion } = result;
   const actors = motion ? [motion.id,...children(game,motion.id,'carry').map(item => item.id)] : [];
   const oldActors = new Map(actors.map(id => [id, sprites.querySelector<HTMLElement>('[data-item="'+id+'"]')]));
@@ -533,7 +534,7 @@ function apply(result: Result, selection = '') {
   else {
     const actor = result.reaction && find(game,result.reaction);
     const effect = result.effect === 'sleep' && actor && itemKind(actor) === 'cat' ? 'pet' : result.effect;
-    sound.playEffect(effect,game.muted);
+    sound.playEffect(effect,game.muted,successSound);
   }
 }
 function orbitMouse(toyId: string, catId: string) {
@@ -563,7 +564,8 @@ function orbitMouse(toyId: string, catId: string) {
 let feedbackTimer = 0;
 function showRoomFeedback(result: Result) {
   window.clearTimeout(feedbackTimer);
-  roomFeedback.className = 'effect-' + (result.effect ?? (result.changed ? 'land' : 'return'));
+  const visualEffect = result.effect === 'case-eat' ? 'case' : result.effect;
+  roomFeedback.className = 'effect-' + (visualEffect ?? (result.changed ? 'land' : 'return'));
   roomFeedback.replaceChildren();
   if ((game.room === 'home' || !result.changed) && result.reaction && result.text) {
     const item = find(game,result.reaction);
@@ -584,7 +586,7 @@ function showRoomFeedback(result: Result) {
     roomFeedback.append(shell('<span class="feedback-prop">'+figure+'</span>'));
     const anchor = result.reaction && find(game, result.reaction);
     if (anchor) {
-      const [x,y] = result.effect === 'case' ? [70,38] : position(anchor);
+      const [x,y] = visualEffect === 'case' ? [70,38] : position(anchor);
       roomFeedback.style.setProperty('--fx', x+'%');
       roomFeedback.style.setProperty('--fy', y+'%');
     }
@@ -748,7 +750,7 @@ function choose(item: Entity) {
   if (item.id === 'fridge') {
     if (item.id === 'fridge' && fridgeOpen) {
       fridgeOpen = false;
-      apply({ text: 'Jääkaappi kiinni.', changed: false });
+      apply({ text: 'Jääkaappi kiinni.', changed: false },'',true);
     } else openKitchenPanel(item.id);
     return;
   }
@@ -914,7 +916,7 @@ function applyPlacement(source: string, point: [number, number], target?: string
     result.effect = 'return';
     result.reaction = source;
   }
-  apply(result);
+  apply(result,'',result.changed && (source !== 'ella' || target !== undefined));
 }
 board.addEventListener('pointerdown', event => {
   tapPoint = undefined;
@@ -1278,6 +1280,7 @@ function playTicCell(index: number) {
   if (computer !== undefined) game.ticBoard[computer] = 'O';
   persist();
   openTic(index,computer);
+  sound.playEffect('chime',game.muted);
 }
 
 function ellaAccessories() {
@@ -1385,7 +1388,7 @@ function action(key: string) {
       const fixtureId = fridgeOpen ? 'fridge' : recipeDevice;
       fridgeOpen = false;
       recipeDevice = '';
-      apply({text:'Voit jatkaa leikkiä.',changed:false});
+      apply({text:'Voit jatkaa leikkiä.',changed:false},'',true);
       sprites.querySelector<HTMLElement>('[data-item="'+fixtureId+'"]')?.focus({preventScroll:true});
       break;
     }
@@ -1462,7 +1465,7 @@ function action(key: string) {
     case 'morning': dialog.close(); apply(nextDay(game)); break;
     case 'mute': {
       game.muted = !game.muted;
-      apply({text:game.muted ? 'Äänet pois.' : 'Äänet päällä.',changed:true},selected);
+      apply({text:game.muted ? 'Äänet pois.' : 'Äänet päällä.',changed:true},selected,false);
       if (dialog.open) settings();
       break;
     }
@@ -1577,7 +1580,7 @@ window.setInterval(() => {
   if (visiting) nextVisit = now + visitInterval;
   nextStep = now + 30_000;
   const result = visitorTurn(game,visiting ? 'visit' : 'step',turn++);
-  if (result.changed) apply(result.text ? result : {...result,text:feedback.textContent ?? ''});
+  if (result.changed) apply(result.text ? result : {...result,text:feedback.textContent ?? ''},'',false);
 },1000);
 document.addEventListener('visibilitychange', () => {
   quiet = document.hidden;
