@@ -28,7 +28,9 @@ Napauta keittiössä laitetta. Lisää ohjeen ainekset ja astia painikkeilla tai
 
 Keikkasalissa napauta lavan **Aloita keikka** -toimintoa tai vedä ensin ystävä lavalle. Keikan ohjaimet avautuvat pelialueelle. Niillä voit tanssia, pomppia ja kokeilla konfettia, savua ja kohoavia lieskoja. Lisää vettä saa baaritiskiltä. Seinän **Valot**-katkaisimesta voi vaihtaa viiden värin välillä. Vedä mikrofoni kissalle ja napauta kissaa, jos haluat sen laulavan uudelleen. Napauta vaaterekkiä ja valitse **Pue** tai **Palauta** vaihtaaksesi Ellan asuja ja asusteita.
 
-Ellan kotona voi kokeilla huoneen kuvia napauttamalla. Sänkyyn mahtuu myös kissa. Napauta vaatetta kaapissa vaihtaaksesi Ellan asun. Risti-nollalauta avaa pelin tietokonetta vastaan.
+Keikkamusiikki voi jatkua muissa huoneissa. Voit mykistää sen yläpalkista tai lopettaa keikan keikkasalissa.
+
+Ellan kotona voi kokeilla huoneen kuvia napauttamalla. Lahjan avaaminen käynnistää syntymäpäiväkappaleen. Sänkyyn mahtuu myös kissa. Napauta vaatetta kaapissa vaihtaaksesi Ellan asun. Risti-nollalauta avaa pelin tietokonetta vastaan.
 
 ## Määrittely ja jatkaminen
 

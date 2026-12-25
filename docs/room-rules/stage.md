@@ -8,6 +8,8 @@ Napauta lavan **Aloita keikka** -toimintoa. Jos lavalla ei vielä ole ihmistä, 
 
 Kutsu esiintyjä tai kissa yläpalkin **Puhelimesta**. Vierailujen [yhteiset säännöt](README.md#puhelin-ja-vierailut) koskevat myös keikkasalia.
 
+Keikalla soi satunnainen kappale neljän kappaleen valikoimasta. Seuraava kappale on eri kuin edellinen. Musiikki jatkuu huoneesta toiseen niin kauan kuin keikka on käynnissä. Syntymäpäiväkappale saa etusijan, kun Ella avaa lahjan. Kun syntymäpäiväkappale päättyy, vielä käynnissä oleva keikka jatkuu toisella kappaleella. Mykistys ja piilotettu välilehti keskeyttävät toiston.
+
 Napauta vaaterekkiä. **Pue** pukee valitun asun tai asusteen Ellalle ja **Palauta** siirtää päällä olevan kappaleen takaisin rekkiin. Asun palautus pukee Ellalle arkiasun. Ella voi käyttää yhtä asua, hattua, maskia ja laseja yhtä aikaa. Vaihto palauttaa saman lajin edellisen kappaleen rekkiin. Rekissä on lava-asu, punainen sydänasu, sininen tähtiasu, valkea K-Pop-asu, kaksi hattua, musta pitsinen Felicia-maski ja suuret mustat Felicia-aurinkolasit.
 
 | Sääntö | Kohde | Siirrettävä | Ehto ja kapasiteetti | Tulos tai hylkäys |

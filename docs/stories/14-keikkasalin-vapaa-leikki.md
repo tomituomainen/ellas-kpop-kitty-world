@@ -2,6 +2,7 @@
 
 > [Story 17](17-ellan-liikkuminen-ja-vierailut.md) Poistumisovi ja hahmojen tuontivalikko korvattiin yhteisellä puhelimella ja Heippa-reunanuolilla.
 > [Story 19](19-huonetoiminnot-ja-aanipalaute.md) siirtää aloituksen lavalle ja keikkaohjaimet pelialueelle.
+> [Story 20](20-lahjan-ja-keikan-musiikki.md) päivittää keikan musiikin ja kuvaa sen jatkumisen muissa huoneissa.
 
 **Tila:** Keikkaohjaimet, liikkuvat tehosteet, poistumisovi ja Ellan vaaterekki toteutettu paikalliseen peliin. [Keikkasalin säännöt](../room-rules/stage.md)
 

@@ -1,6 +1,6 @@
 # Materiaalit
 
-Kuvallinen ilme kertoo neljästä huoneesta värein ja muodoilla. Kahvila käyttää vaaleanpunaista ja liilaa, keittiö minttua, keikkasali violettia sekä koti persikkaa. Kaikki piirrokset ja sävelet tehtiin tätä peliä varten.
+Kuvallinen ilme kertoo neljästä huoneesta värein ja muodoilla. Kahvila käyttää vaaleanpunaista ja liilaa, keittiö minttua, keikkasali violettia sekä koti persikkaa. Piirrokset ja äänitehosteet tehtiin tätä peliä varten. Lahjan antaja toimitti pelissä soivat kappaleet.
 
 | Tärkeys | Erä | Lähde ja kohdistus |
 |---|---|---|
@@ -12,9 +12,12 @@ Kuvallinen ilme kertoo neljästä huoneesta värein ja muodoilla. Kahvila käytt
 | 2 | Keikkasalin asut, hatut, Felicia-maski ja -lasit, poistumisovi, katkaisin ja tehosteet | `src/art.ts` ja `src/style.css`, omat SVG-piirrokset, konfettisade sekä savu-, liekki- ja hahmoanimaatiot. |
 | 2 | Kodin kuvakirja, puhelin, jumppamatto, renkaat ja risti-nolla | `src/art.ts` ja `src/style.css`, omat SVG-piirrokset ja CSS-animaatiot. Puhelu ja kuvakirja käyttävät pelin omia hahmoja. |
 | 2 | Kodin vaatteet, hammastahna ja kotiovi | `src/art.ts`, peliä varten piirretyt asujen merkit (kuu, paino ja kukka), tahnatuubi ja oven nuoli. |
-| 2 | Kuunvalon pop, kissan mikrofonilaulu ja äänitehosteet | `src/audio.ts`, paikallinen Web Audio -synteesi. |
+| 2 | Kissan mikrofonilaulu | `src/audio.ts`, paikallinen Web Audio -synteesi. |
+| 2 | Syntymäpäiväkappale ja neljä keikkakappaletta | `public/assets/music/`, lahjan antajan toimittamat Suno-kappaleet. |
 | 3 | Sovelluskuvakkeet | `public/assets/icon.svg`, PNG-versiot 192 ja 512 pikseliä. Uusinta tarvittaessa `python scripts/icons.py` Pillow-asennuksella. |
 
 Koneellinen luettelo ja suomenkieliset kuvapromptit ovat tiedostossa `public/assets/manifest.json`. Jos jokin erä vaihdetaan, käytä saman ryhmän referenssinä nykyistä piirrosta tai selaimen kuvakaappausta. Säilytä kuvasuhde, läpinäkyvyys ja kiinnityspiste. Sovita uusi väri huoneen palettiin ja testaa pudotuskohde myös puhelinkoossa. Materiaali on julkaisuehdokkaan omaperäinen kuvitus. Lopullisen ilmeen hyväksyntä kuuluu lahjan antajalle.
 
 Toimintokohtaiset äänitehosteet ovat paikallisia WAV-tiedostoja. OpenAI Soundilla luodut leikkeet rajattiin pelikäyttöön ja tasattiin. Tehosteet kuuluvat tuotantoversion offline-välimuistiin. [Äänikohtaiset lähdetiedot](../public/assets/manifest.json)
+
+Lahjan musiikki on `synttari-mid.mp3`. Keikan valikoima sisältää tiedostot `halloween-mid.mp3`, `kesäloma-mid.mp3`, `kultaa-mid.mp3` ja `meow-mid.mp3`. Pelissä käytetään toimitettuja MP3-tiedostoja sellaisinaan. Julkisen jakelun ehdot tarkistetaan julkaisustoryssa. [Sunon käyttöehdot](https://suno.com/terms)

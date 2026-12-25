@@ -231,6 +231,7 @@ test('Kodin viimeistely · lahjan lähimerkki, kupla ja kiertävä hiiri', async
   await expect(page.getByRole('dialog')).toContainText('Hyvää 9-vuotissyntymäpäivää, Ella!');
   await page.getByRole('button',{name:'Sulje'}).click();
   await page.reload();
+  await expect(page.locator('audio')).toHaveAttribute('src', /synttari-mid\.mp3$/);
   expect(await savedItem(page,'mouse')).toEqual(parked);
 });
 
@@ -1103,28 +1104,37 @@ test('Keikkasalin vierailut ja vaaterekki toimivat suoraan huoneesta', async ({p
 });
 
 test('Keikka ja kuultavan musiikin elinkaari', async ({page},info) => {
-  await page.addInitScript(() => {
-    const original = OscillatorNode.prototype.start;
-    const instrument = { started:0 };
-    Object.defineProperty(window,'__testAudio',{value:instrument});
-    OscillatorNode.prototype.start = function(when = 0) {
-      instrument.started++;
-      return original.call(this,when);
-    };
-  });
-  await page.reload();
-  const started = () => page.evaluate(() => (window as unknown as {__testAudio:{started:number}}).__testAudio.started);
-  await room(page,'stage');
+  const touch = info.project.name === 'android-emulaatio';
+  await applyAndroidOrientation(page,touch);
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  await page.context().setOffline(true);
+  const tracks = ['halloween', 'kesäloma', 'kultaa', 'meow', 'synttari'];
+  const ranges = await page.evaluate(names => Promise.all(names.map(async name => {
+    const response = await fetch('./assets/music/'+encodeURIComponent(name)+'-mid.mp3', {
+      headers: {Range:'bytes=0-1'},
+    });
+    return [response.status, response.headers.get('Content-Range'), (await response.arrayBuffer()).byteLength];
+  })),tracks);
+  for (const range of ranges) expect(range).toEqual([206, expect.stringMatching(/^bytes 0-1\/[0-9]+$/), 2]);
+  const audio = page.locator('audio');
+  const currentTime = () => audio.evaluate((node: HTMLAudioElement) => node.currentTime);
+  const concertTrack = /(?:halloween|kes%C3%A4loma|kultaa|meow)-mid\.mp3$/;
+  const finishTrack = () => audio.evaluate((node: HTMLAudioElement) => { node.currentTime = node.duration - .2; });
+  await control(page,'route:right').press('Enter');
+  await control(page,'route:right').press('Enter');
+  if (touch) await fixture(page,'platform').tap();
+  else await fixture(page,'platform').click();
+  await expect(page.locator('#board')).toHaveClass(/concert/);
+  await expect(audio).toHaveAttribute('src',concertTrack);
+  await expect.poll(currentTime).toBeGreaterThan(.1);
+  const firstTrack = await audio.getAttribute('src');
+  await finishTrack();
+  await screenshot(page,info.outputPath('ella-lavalla.png'));
   await call(page,'nova');
   await pair(page,'nova','platform');
-  await stepDepth(page,'ArrowUp');
-  await screenshot(page,info.outputPath('ella-lavalla.png'));
-  await nearby(page,'platform').click();
   await pair(page,'disco','platform');
-  await fixture(page,'platform').click();
-  await expect(page.locator('#board')).toHaveClass(/concert/);
-  const initial = await started();
-  await expect.poll(started).toBeGreaterThan(initial);
+  await expect(audio).not.toHaveAttribute('src',firstTrack!);
+  await expect(audio).toHaveAttribute('src',concertTrack);
   await tap(page,'stage-switch');
   await click(page,'effect');
   await expect(page.locator('#board')).toHaveAttribute('data-light','blue');
@@ -1135,16 +1145,44 @@ test('Keikka ja kuultavan musiikin elinkaari', async ({page},info) => {
   await expect(message(page)).toHaveText('Baaritiskillä on vettä!');
   await screenshot(page,info.outputPath('konsertti.png'));
   await click(page,'mute');
-  const muted = await started();
-  await page.waitForTimeout(550);
-  expect(await started()).toBe(muted);
+  await expect(audio).toHaveJSProperty('paused',true);
+  const pausedAt = await currentTime();
   await click(page,'mute');
-  await expect.poll(started).toBeGreaterThan(muted);
+  await expect.poll(currentTime).toBeGreaterThan(pausedAt);
+  await page.evaluate(() => {
+    Object.defineProperty(document,'hidden',{configurable:true,value:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(audio).toHaveJSProperty('paused',true);
+  const hiddenAt = await currentTime();
+  await page.evaluate(() => {
+    Reflect.deleteProperty(document,'hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect.poll(currentTime).toBeGreaterThan(hiddenAt);
+  const backgroundTrack = await audio.getAttribute('src');
+  await control(page,'route:right').press('Enter');
+  await expect(audio).toHaveAttribute('src',backgroundTrack!);
+  await expect(audio).toHaveJSProperty('paused',false);
+  if (touch) await item(page,'gift').tap();
+  else await tap(page,'gift');
+  await expect(audio).toHaveAttribute('src',/synttari-mid\.mp3$/);
+  await expect.poll(currentTime).toBeGreaterThan(.1);
+  await audio.evaluate((node: HTMLAudioElement) => { node.currentTime = 8; });
+  await expect.poll(currentTime).toBeGreaterThanOrEqual(8);
+  await click(page,'party');
+  await expect.poll(currentTime).toBeLessThan(3);
+  await expect.poll(currentTime).toBeGreaterThan(.1);
+  await screenshot(page,info.outputPath('syntymapaivalahja.png'));
+  await page.getByRole('button',{name:'Jatka leikkiä'}).click();
+  await finishTrack();
+  await expect(audio).toHaveAttribute('src',concertTrack);
+  await expect.poll(currentTime).toBeGreaterThan(.1);
+  await control(page,'route:left').press('Enter');
   await click(page,'concert');
   await expect(page.locator('.stage-confetti')).toBeHidden();
-  const stopped = await started();
-  await page.waitForTimeout(550);
-  expect(await started()).toBe(stopped);
+  await expect(audio).toHaveJSProperty('paused',true);
+  await expect(audio).not.toHaveAttribute('src',/.+/);
 });
 
 test('Iltatoimet, päivän vaihto, juhla ja turvallinen nollaus', async ({page},info) => {
@@ -1211,14 +1249,6 @@ test('Tuotantoversio ja äänet toimivat ilman verkkoa', async ({page,context},i
   await click(page,'settings');
   await expect(page.getByRole('status')).toContainText('Valmis offline-leikkiin');
   await page.getByRole('button',{name:'Sulje',exact:true}).click();
-  await page.addInitScript(() => {
-    const original = OscillatorNode.prototype.start;
-    Object.defineProperty(window,'__testOfflineAudio',{value:{started:0}});
-    OscillatorNode.prototype.start = function(when = 0) {
-      (window as unknown as {__testOfflineAudio:{started:number}}).__testOfflineAudio.started++;
-      return original.call(this,when);
-    };
-  });
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByRole('heading',{name:'Kissakahvila',exact:true})).toBeVisible();
@@ -1252,7 +1282,7 @@ test('Tuotantoversio ja äänet toimivat ilman verkkoa', async ({page,context},i
   await expect(page.locator('#board')).toHaveClass(/concert/);
   const audio = await page.evaluate(() => ({ secure: isSecureContext, worker: Boolean(navigator.serviceWorker.controller), webAudio: Boolean(window.AudioContext) }));
   expect(audio).toEqual({ secure:true, worker:true, webAudio:true });
-  await expect.poll(() => page.evaluate(() => (window as unknown as {__testOfflineAudio:{started:number}}).__testOfflineAudio.started)).toBeGreaterThan(8);
+  await expect.poll(() => page.locator('audio').evaluate((node: HTMLAudioElement) => node.currentTime)).toBeGreaterThan(.1);
   expect(external).toEqual([]);
 });
 

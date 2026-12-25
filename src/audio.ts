@@ -5,18 +5,36 @@ const cues: Partial<Record<Effect | 'chime', string>> = {
   chime:'kilahdus', serve:'nam', 'case-eat':'nam', sweep:'lakaisu', wash:'pulputus', whoosh:'viuh', murmur:'mumina', sleep:'uni',
 };
 
+const birthdayTrack = 'synttari-mid.mp3';
+const concertTracks = ['halloween-mid.mp3', 'kesäloma-mid.mp3', 'kultaa-mid.mp3', 'meow-mid.mp3'];
+
 export class Sounds {
   private context?: AudioContext;
-  private music?: number;
+  private readonly music = new Audio();
   private bus?: GainNode;
-  private voices = new Set<OscillatorNode>();
-  private step = 0;
+  private musicGain?: GainNode;
+  private track?: string;
+  private lastConcertTrack?: string;
+  private concert = false;
+  private silent = false;
+  private unlocked = false;
+  private volume = 0;
   private clips = new Map<string,Promise<AudioBuffer>>();
-  private readonly melody = [69, 72, 76, 72, 67, 71, 74, 79, 65, 69, 72, 76, 67, 71, 74, 71];
-  private readonly bass = [45, 43, 41, 43];
-  private enabled = false;
+
+  constructor() {
+    this.music.hidden = true;
+    this.music.preload = 'none';
+    document.body.append(this.music);
+    this.music.addEventListener('ended', () => {
+      this.track = undefined;
+      if (this.concert) this.updateMusic();
+      else this.clearTrack();
+    });
+  }
 
   unlock() {
+    const first = !this.unlocked;
+    this.unlocked = true;
     try {
       this.context ??= new AudioContext();
       if (!this.bus) {
@@ -24,34 +42,63 @@ export class Sounds {
         this.bus.connect(this.context.destination);
       }
       if (this.context.state === 'suspended') void this.context.resume().catch(() => undefined);
-      this.enabled = true;
+      if (!this.musicGain) {
+        const source = this.context.createMediaElementSource(this.music);
+        this.musicGain = this.context.createGain();
+        this.musicGain.gain.value = this.volume;
+        this.music.volume = 1;
+        source.connect(this.musicGain).connect(this.context.destination);
+      }
     } catch { /* Peli toimii myös asennetun äänituen puuttuessa. */ }
+    if (first) this.updateMusic();
   }
 
-  update(playing: boolean, muted: boolean, volume: number) {
-    if (!this.context || !this.bus) return;
-    this.bus.gain.setTargetAtTime(muted ? 0 : volume * .24, this.context.currentTime, .02);
-    if (!playing || muted) this.stop();
-    else if (this.enabled && this.music === undefined) {
-      this.step = 0;
-      this.beat();
-      this.music = window.setInterval(() => this.beat(), 235);
+  update(concert: boolean, muted: boolean, volume: number, hidden: boolean) {
+    this.concert = concert;
+    this.silent = muted || hidden;
+    this.volume = volume * .65;
+    const time = this.context?.currentTime ?? 0;
+    this.bus?.gain.setTargetAtTime(this.silent ? 0 : volume * .24, time, .02);
+    if (this.musicGain) this.musicGain.gain.setTargetAtTime(this.volume, time, .02);
+    else this.music.volume = this.volume;
+    if (!concert && this.track !== birthdayTrack) this.clearTrack();
+    this.updateMusic();
+  }
+
+  playBirthday() {
+    this.selectTrack(birthdayTrack);
+    this.updateMusic();
+  }
+
+  pause() {
+    this.music.pause();
+  }
+
+  clearTrack() {
+    if (!this.music.hasAttribute('src')) return;
+    this.pause();
+    this.track = undefined;
+    this.music.removeAttribute('src');
+    this.music.load();
+  }
+
+  private selectTrack(track: string) {
+    this.track = track;
+    this.music.src = import.meta.env.BASE_URL+'assets/music/'+encodeURIComponent(track);
+  }
+
+  private updateMusic() {
+    if (!this.unlocked) return;
+    if (this.silent) {
+      this.pause();
+      return;
     }
-  }
-
-  stop() {
-    if (this.music === undefined) return;
-    clearInterval(this.music);
-    this.music = undefined;
-    for (const voice of this.voices) voice.stop();
-    this.voices.clear();
-  }
-
-  private beat() {
-    const current = this.step++ % 16;
-    this.tone(this.melody[current], .19, .23, 'triangle');
-    if (current % 2 === 0) this.tone(this.bass[Math.floor(current / 4)], .22, .21, 'sine');
-    if (current % 4 === 2) this.tone(83, .045, .045, 'square');
+    if (!this.track && this.concert) {
+      const choices = concertTracks.filter(track => track !== this.lastConcertTrack);
+      this.lastConcertTrack = choices[Math.floor(Math.random() * choices.length)];
+      this.selectTrack(this.lastConcertTrack);
+    }
+    if (this.track && this.music.paused) void this.music.play().catch(() => undefined);
   }
 
   playEffect(effect: Effect | 'chime' | undefined, muted: boolean, successSound = false) {
@@ -77,17 +124,13 @@ export class Sounds {
     }).catch(() => this.clips.delete(name));
   }
 
-  chime(type: 'party' | 'sing', muted: boolean) {
+  sing(muted: boolean) {
     if (muted || !this.context) return;
-    if (type === 'sing') {
-      [76,72,74,67].forEach((note,index) => this.tone(note,.24,.22,'triangle',index*.14));
-    } else {
-      [60,64,67,72,76,79,84].forEach((note,index) => this.tone(note,.28,.15,'sine',index*.095));
-    }
+    [76,72,74,67].forEach((note,index) => this.tone(note,.24,.22,'triangle',index*.14));
   }
 
   private tone(note: number, duration: number, volume: number, wave: OscillatorType, delay = 0) {
-    if (!this.context || !this.bus || !this.enabled) return;
+    if (!this.context || !this.bus) return;
     const time = this.context.currentTime + delay;
     const voice = this.context.createOscillator();
     const envelope = this.context.createGain();
@@ -98,9 +141,7 @@ export class Sounds {
     envelope.gain.exponentialRampToValueAtTime(.001, time + duration);
     voice.connect(envelope);
     envelope.connect(this.bus);
-    this.voices.add(voice);
     voice.onended = () => {
-      this.voices.delete(voice);
       voice.disconnect();
       envelope.disconnect();
     };

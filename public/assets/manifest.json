@@ -281,5 +281,45 @@
     "prompt": "Iloinen lasinen kilahdus onnistuneelle toiminnolle.",
     "source": "OpenAI Sound, luotu tätä peliä varten ja rajattu pelitehosteeksi.",
     "rights": "Tarkoitettu tämän pelin käyttöön."
+  },
+  {
+    "id": "musiikki-halloween",
+    "path": "public/assets/music/halloween-mid.mp3",
+    "type": "ääni",
+    "prompt": "Alkuperäinen Suno-prompti ei ole tiedossa.",
+    "source": "Lahjan antajan toimittama Sunolla tehty keikkakappale.",
+    "rights": "Paikallinen pelikäyttö lahjan antajan pyynnöstä. Julkinen jakelu tarkistetaan julkaisustoryssa."
+  },
+  {
+    "id": "musiikki-kesaloma",
+    "path": "public/assets/music/kesäloma-mid.mp3",
+    "type": "ääni",
+    "prompt": "Alkuperäinen Suno-prompti ei ole tiedossa.",
+    "source": "Lahjan antajan toimittama Sunolla tehty keikkakappale.",
+    "rights": "Paikallinen pelikäyttö lahjan antajan pyynnöstä. Julkinen jakelu tarkistetaan julkaisustoryssa."
+  },
+  {
+    "id": "musiikki-kultaa",
+    "path": "public/assets/music/kultaa-mid.mp3",
+    "type": "ääni",
+    "prompt": "Alkuperäinen Suno-prompti ei ole tiedossa.",
+    "source": "Lahjan antajan toimittama Sunolla tehty keikkakappale.",
+    "rights": "Paikallinen pelikäyttö lahjan antajan pyynnöstä. Julkinen jakelu tarkistetaan julkaisustoryssa."
+  },
+  {
+    "id": "musiikki-meow",
+    "path": "public/assets/music/meow-mid.mp3",
+    "type": "ääni",
+    "prompt": "Alkuperäinen Suno-prompti ei ole tiedossa.",
+    "source": "Lahjan antajan toimittama Sunolla tehty keikkakappale.",
+    "rights": "Paikallinen pelikäyttö lahjan antajan pyynnöstä. Julkinen jakelu tarkistetaan julkaisustoryssa."
+  },
+  {
+    "id": "musiikki-synttari",
+    "path": "public/assets/music/synttari-mid.mp3",
+    "type": "ääni",
+    "prompt": "Alkuperäinen Suno-prompti ei ole tiedossa.",
+    "source": "Lahjan antajan toimittama Sunolla tehty lahjakappale.",
+    "rights": "Paikallinen pelikäyttö lahjan antajan pyynnöstä. Julkinen jakelu tarkistetaan julkaisustoryssa."
   }
 ]

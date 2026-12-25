@@ -23,7 +23,7 @@ let resetPending = false;
 let selected = '';
 let reaction = '';
 let reactionEffect: Effect | undefined;
-let quiet = false;
+let quiet = document.hidden;
 let offlineReady = false;
 let offlineFailed = false;
 let renderedRoom: Room | undefined;
@@ -165,7 +165,7 @@ function draw(after?: Result) {
     const hint = localSelection && !(floorRoom() && after?.effect) ? placementHint(targets, selected) : '';
     inform([after?.text, hint].filter(Boolean).join(' '));
   }
-  sound.update(game.concert && !quiet, game.muted, game.volume);
+  sound.update(game.concert, game.muted, game.volume, quiet);
 }
 
 function stageActions() {
@@ -196,6 +196,7 @@ function startConcert() {
       return;
     }
   }
+  sound.clearTrack();
   apply(toggleConcert(game));
   concertControls.querySelector('button')?.focus({preventScroll:true});
 }
@@ -546,7 +547,7 @@ function apply(result: Result, selection = '', successSound = result.changed) {
   if (roomStatus() && (!selection || result.effect)) showRoomFeedback(result);
   if (result.toyId && result.reaction) orbitMouse(result.toyId,result.reaction);
   if (result.changed) persist();
-  if (result.effect === 'sing') sound.chime('sing',game.muted);
+  if (result.effect === 'sing') sound.sing(game.muted);
   else {
     const actor = result.reaction && find(game,result.reaction);
     const effect = result.effect === 'sleep' && actor && itemKind(actor) === 'cat' ? 'pet' : result.effect;
@@ -1351,7 +1352,7 @@ function birthday() {
     '<div class="party-art">'+character('nova','glitter')+character('luna')+birthdayCake()+character('mango')+character('ella','party')+'</div>'+
     '<p>Yhdeksän kynttilää ja kokonainen maailma omaa leikkiä.</p>'+
     '<div class="dialog-actions">'+control('Juhli uudestaan','party','gift','primary')+control('Jatka leikkiä','close')+'</div>','birthday');
-  sound.chime('party',game.muted);
+  sound.playBirthday();
 }
 function action(key: string) {
   const [name,value,location] = key.split(':');
@@ -1495,6 +1496,7 @@ function action(key: string) {
       openDialog('Aloita alusta?','<p>Huoneet ja leikit palaavat alkutilaan.</p><div class="dialog-actions">'+control('Peruuta','close','heart','primary')+control('Aloita alusta','reset-confirm')+'</div>');
       break;
     case 'reset-confirm':
+      sound.clearTrack();
       game = newGame();
       dialog.close();
       apply({text:'Tervetuloa takaisin kissakahvilaan!',changed:false});
@@ -1585,7 +1587,7 @@ dialog.addEventListener('input',event => {
   const input = event.target as HTMLInputElement;
   if (input.id === 'volume') {
     game.volume = Number(input.value)/100;
-    sound.update(game.concert && !quiet,game.muted,game.volume);
+    sound.update(game.concert,game.muted,game.volume,quiet);
     persist();
   }
 });
@@ -1647,7 +1649,10 @@ document.addEventListener('visibilitychange', () => {
   nextVisit = performance.now() + visitInterval;
   draw();
 });
-window.addEventListener('pagehide', () => { sound.stop(); saveOnLeave(); });
+window.addEventListener('pagehide', () => { sound.pause(); saveOnLeave(); });
+window.addEventListener('pageshow', event => {
+  if (event.persisted) sound.update(game.concert,game.muted,game.volume,document.hidden);
+});
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   const refreshOffline = () => {
     offlineReady = Boolean(navigator.serviceWorker.controller);

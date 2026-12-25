@@ -1,5 +1,15 @@
 # Edistyminen
 
+## 25.12.2026 · Lahjan ja keikan musiikki
+
+[Story 20](stories/20-lahjan-ja-keikan-musiikki.md) liitti viisi toimitettua MP3-tiedostoa paikalliseen peliin. Lahja käynnistää syntymäpäiväkappaleen. Keikan satunnaisvalikoima jatkuu huoneesta toiseen. Mykistys ja välilehden piilottaminen keskeyttävät musiikin.
+
+`npm.cmd run lint`, `npm.cmd test` (156 testiä) ja `npm.cmd run build` läpäisivät. Kohdennetussa Playwright-ajossa läpäisi kahdeksan työpöydän ja Android-emulaation testiä. Androidin vaakanäkymässä lahjan lähitoiminto ja musiikin elinkaari läpäisivät. Testit varmennettiin tuotantokoosteella, myös verkko katkaistuna. [Työpöytä ja pystynäkymä](../test-results/story20-musiikki-lopullinen/) · [Vaakanäkymä](../test-results/story20-musiikki-vaaka-lopullinen/)
+
+[Paikallinen ZIP](../release/ellas-kpop-kitty-world.zip) sisältää kaikki 23 tuotantokoosteen tiedostoa. Viisi MP3-tiedostoa täsmäävät tavutasolla toimitettuihin tiedostoihin.
+
+Vaakatestin ensimmäisessä ajossa lavalla oleva Nova peitti aloitustekstin. Uusinnassa keikka käynnistettiin ennen vieraiden siirtämistä lavalle. Fyysisen Android-laitteen kuuntelu on avoin. GitHub Pages -julkaisu kuuluu myöhempään storyyn.
+
 ## 25.12.2026 · Vieraiden liike ja saapumispaikat
 
 Vieraat jatkavat rauhallista kävelyä valinnan, avoimen keittiöohjeen ja selaimen vähennetyn liikkeen tilan aikana. Kohdemerkit seuraavat vieraita. Puhelu etsii vapaata paikkaa ensin tuloreunalta ja sitten koko lattialta. Täydessä huoneessa käytetään väljintä löydettyä paikkaa. [Story 17](stories/17-ellan-liikkuminen-ja-vierailut.md)
