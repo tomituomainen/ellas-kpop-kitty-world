@@ -165,6 +165,17 @@ test('Vieraiden liike jakautuu, kääntyy ja suojaa varatut paikat', () => {
   assert.equal(at(restored,'mango').pose,'sleep');
 });
 
+test('Puhelinkutsu etsii vapaan paikan myös huoneen toiselta puolelta', () => {
+  const game = newGame();
+  for (const id of ['aava','sumi','nova','luna','disco','helmi','mochi']) {
+    assert.ok(invite(game,id).changed);
+    const guest = at(game,id);
+    const others = [...visitors(game),at(game,'ella')].filter(item => item.room === 'cafe' && item !== guest);
+    assert.ok(others.every(item => Math.abs(item.x-guest.x) >= 15 || Math.abs(item.y-guest.y) >= 14));
+  }
+  assert.ok(visitors(game).some(item => item.room === 'cafe' && item.x < 45 && item.id !== 'noki'));
+});
+
 test('Tallennemigraatio poistaa seinäpuhelimen ja vierailuovet', () => {
   const game = newGame();
   enterRoom(game,'home');

@@ -870,14 +870,29 @@ function initializeRoaming(game: Game) {
 export const canSayGoodbye = (game: Game, item: Entity | undefined) =>
   !!item && item.room === game.room && item.id !== 'ella' && characters.has(itemKind(item));
 
-function freeVisitPoint(game: Game, item: Entity, room: Room, points: readonly (readonly [number, number])[]) {
-  return points.find(([x,y]) => !game.entities.some(other => other !== item && other.room === room &&
-    !other.parent && canMove(other) && Math.abs(x-other.x) < 15 && Math.abs(y-other.y) < 14));
-}
-
 function visitPoint(game: Game, item: Entity, room: Room, side: Side, allowCrowd: boolean) {
-  const points = [87,92,79].flatMap(y => [18,28,37,44].map(x => [side === 'left' ? x : 100-x,y] as const));
-  return freeVisitPoint(game,item,room,points) ?? (allowCrowd ? points[0] : undefined);
+  const edgeX = (x: number) => side === 'left' ? x : 100-x;
+  const preferred = [87,92,79].flatMap(y => [18,28,37,44].map(x => [edgeX(x),y] as const));
+  const openFloor = [90,78,94,83,70,64,58].flatMap(y =>
+    Array.from({length:floorWalk.right-floorWalk.left+1},(_,index) => [edgeX(index+floorWalk.left),y] as const));
+  const occupants = game.entities.filter(other => other !== item && other.room === room &&
+    ((!other.parent && canMove(other)) || other.link === 'seat')).map(other => ({
+    x: other.x, y: other.y, character: characters.has(itemKind(other)),
+  }));
+  let best: readonly [number,number] | undefined;
+  let bestClearance = 0;
+  for (const point of [...preferred,...openFloor]) {
+    const [x,y] = point;
+    const clearance = Math.min(...occupants.map(other =>
+      Math.max(Math.abs(x-other.x)/(other.character ? 15 : 8),
+        Math.abs(y-other.y)/(other.character ? 14 : 7))));
+    if (clearance >= 1) return point;
+    if (allowCrowd && clearance > bestClearance) {
+      best = point;
+      bestClearance = clearance;
+    }
+  }
+  return best;
 }
 
 function moveVisitor(game: Game, item: Entity, room: Room, point: readonly [number,number]) {
@@ -898,7 +913,8 @@ export function invite(game: Game, id: string): Result {
   const item = visitors(game).find(visitor => visitor.id === id);
   if (!item) return no();
   if (item.room === game.room) return no(definition(item.def).name + ' on jo täällä.');
-  return arrive(game,item,true);
+  const result = arrive(game,item,true);
+  return result.changed ? result : no('Huoneessa ei ole vapaata paikkaa.');
 }
 
 export function sayGoodbye(game: Game, id: string, side: Side, automatic = false): Result {

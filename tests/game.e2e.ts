@@ -350,32 +350,49 @@ test('Story 17 · avoin puhelin ja taustalla vietetty aika pysäyttävät vierai
   expect(await save(page)).toEqual(recent);
 });
 
-test('Vieraat liikkuvat rauhassa ja pysähtyvät valintaan tai petiin', async ({page},info) => {
+test('Vieraat liikkuvat rauhassa myös valinnan ja vähennetyn liikkeen aikana', async ({page},info) => {
   await cafeOrientation(page,info.project.name === 'android-emulaatio');
-  await page.clock.install();
-  await page.reload();
-  const x = (id: string) => item(page,id).evaluate(node => Number.parseFloat(node.style.getPropertyValue('--x')));
-  const start = await x('mango');
-  const resting = await x('noki');
-  await screenshot(page,info.outputPath('vieras-alkupaikassa.png'));
-  await page.clock.runFor(7_000);
-  expect(await x('mango')).toBeLessThan(start - 8);
-  expect(await x('noki')).toBe(resting);
-  await screenshot(page,info.outputPath('vieras-kavelee.png'));
   await page.emulateMedia({reducedMotion:'reduce'});
-  const reduced = await x('mango');
-  await page.clock.runFor(2_000);
-  expect(await x('mango')).toBe(reduced);
-  await page.emulateMedia({reducedMotion:'no-preference'});
+  const screenX = (locator: Locator) => locator.evaluate(node => {
+    const rect = node.getBoundingClientRect();
+    const board = node.closest('#board')!.getBoundingClientRect();
+    return 100 * (rect.x+rect.width/2-board.x)/board.width;
+  });
+  const start = await screenX(item(page,'mango'));
+  const resting = await screenX(item(page,'noki'));
+  await screenshot(page,info.outputPath('vieras-alkupaikassa.png'));
+  await item(page,'yarn').press('Enter');
+  const before = await screenX(marker(page,'mango'));
+  await expect.poll(() => screenX(item(page,'mango'))).toBeLessThan(start - 2);
+  await expect.poll(() => screenX(marker(page,'mango'))).toBeLessThan(before - 1);
+  expect(await screenX(item(page,'noki'))).toBeCloseTo(resting,0);
+  await screenshot(page,info.outputPath('vieras-kavelee.png'));
+  await control(page,'deselect').press('Enter');
   await item(page,'mango').press('Enter');
-  const selected = await x('mango');
-  await page.clock.runFor(2_000);
-  expect(await x('mango')).toBe(selected);
+  const selected = await screenX(item(page,'mango'));
+  await expect.poll(() => screenX(item(page,'mango'))).toBeLessThan(selected - 2);
   await marker(page,'petbed').press('Enter');
-  const bed = await x('mango');
-  await page.clock.runFor(3_000);
-  expect(await x('mango')).toBe(bed);
+  const bed = await screenX(item(page,'mango'));
+  await page.waitForTimeout(1000);
+  expect(await screenX(item(page,'mango'))).toBeCloseTo(bed,0);
   await expect(item(page,'mango')).toHaveAttribute('data-pose','sleep');
+});
+
+test('Puhelimella kutsutut vieraat saavat omat paikat täydentyvässä kahvilassa', async ({page},info) => {
+  await cafeOrientation(page,info.project.name === 'android-emulaatio');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const id of ['aava','sumi','nova','luna','disco','helmi','mochi']) {
+    await call(page,id);
+    const game = await save(page);
+    const guest = game.entities.find((entity: {id:string}) => entity.id === id);
+    const neighbors = game.entities.filter((entity: {id:string;room:string}) =>
+      entity.id !== id && entity.room === 'cafe' &&
+      ['ella','mango','noki','aava','sumi','nova','luna','disco','helmi','mochi'].includes(entity.id));
+    expect(neighbors.every((other: {x:number;y:number}) =>
+      Math.abs(other.x-guest.x) >= 15 || Math.abs(other.y-guest.y) >= 14)).toBe(true);
+  }
+  await expect(page.locator('.sprite-cat, .sprite-person')).toHaveCount(10);
+  await screenshot(page,info.outputPath('vieraat-omilla-paikoillaan.png'));
 });
 
 test('Story 17 · vieras liikkuu reunalta ja vähennetty liike näyttää palautteen', async ({page}) => {
@@ -463,11 +480,19 @@ test('Kodin pelipalaute · risti-nolla toimii offline-tilassa', async ({page,con
 test('Vapaa leikki kahvilassa · pöytätaso, matto ja hylkäykset', async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
   await cafeOrientation(page,touch);
-  await page.emulateMedia({reducedMotion:'reduce'});
   await bringLuna(page);
   await fixture(page,'counter').click();
   await fixture(page,'cafe-entrance').click();
   await call(page,'aava');
+  await page.evaluate(() => {
+    const key = 'ellankittyworld-v1';
+    const game = JSON.parse(localStorage.getItem(key)!);
+    for (const actor of game.entities) {
+      if (actor.room === 'cafe' && actor.roam !== undefined) actor.roam = 0;
+    }
+    localStorage.setItem(key,JSON.stringify(game));
+  });
+  await page.reload();
   await useMark(page,'aava','chair',touch);
   const surface = (await item(page,'table').locator('[data-surface]').boundingBox())!;
   await gesture(page,'cup',[surface.x+surface.width*.7,surface.y+surface.height*.45],touch,false,async () => {
@@ -743,7 +768,7 @@ test('Sopivat kohteet näkyvät ennen osumista ja osittain peittynyt tuoli toimi
     const game = JSON.parse(localStorage.getItem(key)!);
     const chair = game.entities.find((entity: {id:string}) => entity.id === 'chair');
     const guest = game.entities.find((entity: {id:string}) => entity.id === 'aava');
-    Object.assign(guest,{x:chair.x,y:chair.y});
+    Object.assign(guest,{x:chair.x,y:chair.y,roam:0});
     localStorage.setItem(key,JSON.stringify(game));
   });
   await page.reload();
@@ -1215,7 +1240,7 @@ test('Tuotantoversio ja äänet toimivat ilman verkkoa', async ({page,context},i
     expect(await page.locator('[data-floor-exit]').evaluateAll(elements =>
       elements.map(element => element.getAttribute('data-floor-exit')))).toEqual(exits);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-    await tap(page,source);
+    await item(page,source).press('Enter');
     await expect(marker(page,target)).toBeVisible();
     await screenshot(page,info.outputPath(id+'-kohdevihje.png'));
     await marker(page,target).click();

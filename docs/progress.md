@@ -1,5 +1,13 @@
 # Edistyminen
 
+## 25.12.2026 · Vieraiden liike ja saapumispaikat
+
+Vieraat jatkavat rauhallista kävelyä valinnan, avoimen keittiöohjeen ja selaimen vähennetyn liikkeen tilan aikana. Kohdemerkit seuraavat vieraita. Puhelu etsii vapaata paikkaa ensin tuloreunalta ja sitten koko lattialta. Täydessä huoneessa käytetään väljintä löydettyä paikkaa. [Story 17](stories/17-ellan-liikkuminen-ja-vierailut.md)
+
+`npm.cmd run lint`, `npm.cmd test` (156 testiä) ja `npm.cmd run build` läpäisivät. Laajemmassa kohdennetussa Playwright-ajossa läpäisi 19 testiä. Liikkeen mittaustavan ja offline-testin valinnan korjausten jälkeen epäonnistuneet tapaukset läpäisivät uusinnassa. Liike ja seitsemän peräkkäistä puhelukutsua varmennettiin työpöydällä sekä Androidin pysty- ja vaakaemulaatiossa yhteensä kuudessa kohdennetussa testissä. Liike mitattiin ruudulla selaimen omalla kellolla. Androidin tuotantoversion offline-uusinta läpäisi. Fyysisen Android-laitteen kokeilu on avoin. [Työpöytä ja pystynäkymä](../test-results/story17-vieraat-tarkistus/) · [Vaakanäkymä](../test-results/story17-vieraat-vaaka-tarkistus/)
+
+[Paikallisen ZIP-paketin](../release/ellas-kpop-kitty-world.zip) kaikki 18 tiedostoa täsmäävät tuotantokoosteeseen. SHA-256 `b305ef88f13f4362346643853708761d8544205d9315f6362cb23725e80e4b9d`.
+
 ## 25.12.2026 · Vieraiden rauhallinen kävely
 
 Vieras saa saapuessaan paikallaan pysyvän tai edestakaisin kävelevän tavan huoneen vierasjakauman perusteella. Kävelijä ylittää etualan noin 30 sekunnissa. Istujat, nukkujat ja lavalle sijoitetut pysyvät paikoillaan. Liike on äänetön ja pysähtyy myös hahmoa valittaessa, vedettäessä tai vähennetyn liikkeen tilassa. Selaimesta poistuva näkymä suojaa toisessa näkymässä vaihdetun pelitallenteen ja varmuuskopion. [Story 17](stories/17-ellan-liikkuminen-ja-vierailut.md)

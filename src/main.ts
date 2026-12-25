@@ -658,6 +658,8 @@ function placementHint(targets: Map<string, string>, source: string, dragging = 
   return 'Napauta korostettua kohdetta. ' + example + '.';
 }
 
+const markerAnchors = new WeakMap<HTMLElement,readonly [number,number]>();
+
 function showPlacements(source: string) {
   const nearby = source ? undefined : nearbyAction(game);
   actionMarker = nearby?.target ?? '';
@@ -678,11 +680,14 @@ function showPlacements(source: string) {
     if (!result?.allowed) continue;
     if (source) targets.set(id, result.hint);
     const item = find(game, id)!;
-    const [x] = position(item);
+    const [x,y] = position(item);
     const marker = document.createElement('button');
     marker.type = 'button';
     marker.className = 'placement-marker';
-    if (source) marker.dataset.placement = id;
+    if (source) {
+      marker.dataset.placement = id;
+      markerAnchors.set(marker,[x,y]);
+    }
     else marker.dataset.nearby = id;
     const targetName = definition(item.def).name;
     marker.setAttribute('aria-label', result.hint.endsWith(' · ' + targetName) ? result.hint : targetName + ' · ' + result.hint);
@@ -1584,11 +1589,23 @@ dialog.addEventListener('input',event => {
     persist();
   }
 });
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let lastRoam = performance.now();
 function positionRoamingVisitor(item: Entity) {
   const node = sprites.querySelector<HTMLElement>('[data-item="'+item.id+'"]');
-  if (node) moveSprite(node,item,...position(item));
+  const [x,y] = position(item);
+  if (node) moveSprite(node,item,x,y);
+  const marker = selected && placements.querySelector<HTMLElement>('[data-placement="'+item.id+'"]');
+  const anchor = marker && markerAnchors.get(marker);
+  if (marker && anchor) {
+    const width = board.clientWidth;
+    const height = board.clientHeight;
+    const baseX = marker.style.getPropertyValue('--x');
+    const markerX = Number.parseFloat(baseX) * (baseX.endsWith('%') ? width/100 : 1);
+    const markerY = Number.parseFloat(marker.style.getPropertyValue('--marker-y'));
+    const dx = Math.max(22,Math.min(width-22,markerX+(x-anchor[0])*width/100))-markerX;
+    const dy = Math.max(22,Math.min(height-22,markerY+(y-anchor[1])*height/100))-markerY;
+    marker.style.translate = dx+'px '+dy+'px';
+  }
   for (const carried of children(game,item.id,'carry')) positionRoamingVisitor(carried);
 }
 
@@ -1597,7 +1614,7 @@ window.setInterval(() => {
   const now = performance.now();
   const elapsed = Math.min(now-lastRoam,100);
   lastRoam = now;
-  if (visitorActivityPaused() || reducedMotion.matches) return;
+  if (document.hidden || drag || dialog.open) return;
   for (const item of roamVisitors(game,elapsed)) positionRoamingVisitor(item);
 },50);
 
