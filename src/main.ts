@@ -27,9 +27,8 @@ const floorRoom = () => game.room === 'cafe' || game.room === 'kitchen';
 const roomStatus = () => floorRoom() || game.room === 'stage' || game.room === 'home';
 const sound = new Sounds();
 const currentStageLight = () => stageLights.find(light => light.id === game.lights)!;
-const kitchenWelcome = 'Valitse Tee herkkuja tai napauta aines tai laite.';
-const stageWelcome = () => game.concert ? 'Keikka on käynnissä!' : hasPerformer(game)
-  ? 'Lava on valmis!' : 'Vie Ella tai ystävä lavalle.';
+const kitchenWelcome = 'Napauta laitetta ja tee herkkuja.';
+const stageWelcome = () => game.concert ? 'Keikka on käynnissä!' : 'Aloita keikka lavalta.';
 const initialMessage = loaded.notice || (game.room === 'cafe'
   ? 'Herkut hyllyltä. Täydennä vitriini, kun tarvitset astioita.'
   : game.room === 'kitchen' ? kitchenWelcome : game.room === 'stage' ? stageWelcome()
@@ -45,10 +44,10 @@ function control(label: string, action: string, icon?: string, extra = '', color
 
 app.replaceChildren(shell(
   '<header class="topbar"><div class="brand"><div class="brand-icon">'+art('paw','#ecb7e9')+'</div><h1>Ella&#39;s K-Pop<br class="brand-break"> Kitty World</h1></div><div class="top-actions" id="top-actions"></div></header>'+
-  '<section class="layout"><div class="room-card"><header id="room-head"><div class="room-head" id="room-summary"></div><div id="cafe-feedback"></div></header><div class="board" id="board" aria-label="Leikkihuone" role="group" tabindex="-1" aria-keyshortcuts="Enter Space"><div class="scenery" id="scenery"></div><div class="tint"></div><div id="sprites"></div><div class="effects" id="effects" aria-hidden="true"></div><div id="placements"></div><div id="routes"></div><div id="drop-preview" aria-hidden="true" hidden></div><div id="room-feedback" aria-hidden="true" hidden></div></div>'+
+  '<section class="layout"><div class="room-card"><header id="room-head"><div class="room-head" id="room-summary"></div><div id="cafe-feedback"></div></header><div class="board" id="board" aria-label="Leikkihuone" role="group" tabindex="-1" aria-keyshortcuts="Enter Space"><div class="scenery" id="scenery"></div><div class="tint"></div><div id="sprites"></div><div class="effects" id="effects" aria-hidden="true"></div><div id="placements"></div><div id="routes"></div><div id="drop-preview" aria-hidden="true" hidden></div><div id="room-feedback" aria-hidden="true" hidden></div><div id="concert-controls" hidden></div></div>'+
   '<div class="walk-controls" id="walk-controls" role="group" aria-label="Ohjaa Ellaa"><span>Ohjaa Ellaa</span><button type="button" data-walk="ArrowLeft" aria-label="Kävele vasemmalle">←</button><button type="button" data-walk="ArrowUp" aria-label="Siirry taaemmas">↑</button><button type="button" data-walk="ArrowDown" aria-label="Palaa etualalle">↓</button><button type="button" data-walk="ArrowRight" aria-label="Kävele oikealle">→</button></div>'+
-  '<div class="message"><span class="message-icon">'+art('star','#ffdd8e')+'</span><span id="feedback" aria-live="polite"></span></div></div>'+
-  '<aside class="tools" aria-label="Huoneen toiminnot"><div class="tools-inner" id="tools"></div></aside></section>'+
+  '<div class="message"><span class="message-icon">'+art('star','#ffdd8e')+'</span><span id="feedback" aria-live="polite"></span></div>'+
+  '<div id="selection" class="selection" hidden></div><div id="kitchen-controls" hidden></div></div></section>'+
   '<dialog id="dialog" aria-labelledby="dialog-title"></dialog>'));
 const top = document.querySelector<HTMLElement>('#top-actions')!;
 const routes = document.querySelector<HTMLElement>('#routes')!;
@@ -61,7 +60,9 @@ effects.replaceChildren(shell(stageEffectsArt()));
 const roomFeedback = document.querySelector<HTMLElement>('#room-feedback')!;
 const preview = document.querySelector<HTMLElement>('#drop-preview')!;
 const placements = document.querySelector<HTMLElement>('#placements')!;
-const tools = document.querySelector<HTMLElement>('#tools')!;
+const kitchenControls = document.querySelector<HTMLElement>('#kitchen-controls')!;
+const concertControls = document.querySelector<HTMLElement>('#concert-controls')!;
+const selectionControls = document.querySelector<HTMLElement>('#selection')!;
 const feedback = document.querySelector<HTMLElement>('#feedback')!;
 const cafeFeedback = document.querySelector<HTMLElement>('#cafe-feedback')!;
 const footerFeedback = feedback.parentElement!;
@@ -136,24 +137,16 @@ function draw(after?: Result) {
   const selectedItem = find(game, selected);
   const localSelection = selectedItem && selectedItem.room === game.room &&
     (selectedItem.link !== 'store' || (fridgeOpen && selectedItem.parent === 'fridge'));
-  const actions: Record<Room, string> = {
-    cafe: control(game.cafeOpen ? 'Sulje kahvila' : 'Avaa kahvila','cafe','cup','primary')+
-      control('Täydennä vitriini','restock','cake'),
-    kitchen: control('Tee herkkuja','recipes','cookie','primary')+
-      control('Täydennä tarvikkeet','restock','berry')+control('Hae takaisin','recover','fridge'),
-    stage: stageActions(),
-    home: control('Hae takaisin','recover','fridge'),
-  };
   const kitchenPanel = game.room === 'kitchen' ? (fridgeOpen ? fridgePanel() : recipePanel()) : '';
-  tools.replaceChildren(shell(kitchenPanel+'<h3>'+art('heart','#efb6d5')+'Huoneessa</h3><div class="actions">'+actions[game.room]+'</div>'+
-    '<div class="selection"><h3>'+art('paw','#d6b7ef')+(localSelection ? 'Valittu esine' : 'Vapaa leikki')+'</h3>'+
-    (localSelection
-      ? '<p class="selected-name"></p>'+
-        (!['person','cat'].includes(itemKind(selectedItem)) ? control('Siirrä huoneeseen','move','door') : '')+
-        control('Peru valinta','deselect')
-      : '<p>Vedä tai valitse hahmo tai esine.</p>')+
-    '</div>'));
-  if (localSelection) tools.querySelector('.selected-name')!.textContent = itemName(selectedItem);
+  kitchenControls.replaceChildren(shell(kitchenPanel));
+  kitchenControls.hidden = !kitchenPanel;
+  concertControls.hidden = game.room !== 'stage' || !game.concert;
+  concertControls.replaceChildren(shell(concertControls.hidden ? '' : stageActions()));
+  selectionControls.hidden = !localSelection;
+  selectionControls.replaceChildren(shell(localSelection ? '<span class="selected-name"></span>'+
+    (!['person','cat'].includes(itemKind(selectedItem)) ? control('Siirrä huoneeseen','move','door') : '')+
+    control('Peru valinta','deselect') : ''));
+  if (localSelection) selectionControls.querySelector('.selected-name')!.textContent = itemName(selectedItem);
   const targets = showPlacements(localSelection ? selected : '');
   updateDepthControls();
   if (after || localSelection) {
@@ -164,14 +157,35 @@ function draw(after?: Result) {
 }
 
 function stageActions() {
-  const concert = control(game.concert ? 'Lopeta keikka' : 'Aloita keikka','concert','mic','primary');
-  const showActions = game.concert
-    ? '<div class="stage-cues" role="group" aria-label="Keikan tehosteet">' +
-      control('Tanssi','stage-cue:dance','note') + control('Pompi','stage-cue:jump','star') +
-      control(game.effect ? 'Konfetti pois' : 'Konfetti','effect','gift') +
-      control('Savu','stage-cue:smoke') + control('Tuli','stage-cue:fire') + '</div>'
-    : hasPerformer(game) ? '' : control('Ella lavalle','stage-ella','star');
-  return concert + showActions + control('Täydennä vedet','restock','glass');
+  return '<div class="stage-cues" role="group" aria-label="Keikan ohjaimet">' +
+    control('Tanssi','stage-cue:dance','note') + control('Pompi','stage-cue:jump','star') +
+    control(game.effect ? 'Konfetti pois' : 'Konfetti','effect','gift') +
+    control('Savu','stage-cue:smoke') + control('Tuli','stage-cue:fire') +
+    control('Lopeta keikka','concert','mic','primary') + '</div>';
+}
+
+function fixtureCommand(id: string) {
+  switch (id) {
+    case 'counter': return 'Täydennä vitriini';
+    case 'pantry': return 'Täydennä tarvikkeet';
+    case 'stage-bar': return 'Täydennä vedet';
+    case 'cafe-entrance': return game.cafeOpen ? 'Sulje kahvila' : 'Avaa kahvila';
+    case 'platform': return game.concert ? '' : 'Aloita keikka';
+    default: return '';
+  }
+}
+
+function startConcert() {
+  stopWalking();
+  if (!hasPerformer(game)) {
+    const placement = drop(game,'ella',0,0,'platform');
+    if (!placement.changed) {
+      apply({...placement,reaction:'platform'});
+      return;
+    }
+  }
+  apply(toggleConcert(game));
+  concertControls.querySelector('button')?.focus({preventScroll:true});
 }
 
 const stageCues = {
@@ -248,7 +262,7 @@ function openKitchenPanel(id: string) {
   fridgeOpen = id === 'fridge';
   recipeDevice = fridgeOpen ? '' : id;
   draw();
-  tools.querySelector<HTMLElement>('.kitchen-panel h3')?.focus();
+  kitchenControls.querySelector<HTMLElement>('.kitchen-panel h3')?.focus();
   if (fridgeOpen) showRoomFeedback({ text: '', changed: false, reaction: 'fridge', effect: 'land' });
 }
 
@@ -279,7 +293,8 @@ function position(item: Entity): [number, number] {
   if (item.link === 'input') {
     const recipe = recipes.find(entry => entry.device === parent.def)!;
     const step = [...recipe.ingredients,recipe.vessel].indexOf(item.def);
-    return fixturePoint(parent, [16 + step * 33, 40]);
+    const inputHeight = parent.id === 'brewer' && board.clientWidth > board.clientHeight * 2 ? 66 : 40;
+    return fixturePoint(parent, [16 + step * 33, inputHeight]);
   }
   if (item.link === 'output') return fixturePoint(parent,[97,106]);
   if (item.link === 'surface') return [x-6+index*4, y-2];
@@ -408,8 +423,10 @@ function sprite(item: Entity) {
   if (item.id === reaction && reactionEffect) button.dataset.effect = reactionEffect;
   const name = itemName(item);
   const state = kind === 'device' ? recipeState(game,item) : undefined;
-  const command = state && !state.missing.length && !state.output ? state.recipe.action
-    : item.id === 'sink' ? 'Pese kädet' : item.room === 'home' ? homeCommand(item.id) : '';
+  const fixture = fixtureCommand(item.id);
+  button.classList.toggle('fixture-action',!!fixture);
+  const command = fixture || (state && !state.missing.length && !state.output ? state.recipe.action
+    : item.id === 'sink' ? 'Pese kädet' : item.room === 'home' ? homeCommand(item.id) : '');
   const homeDiscovery = item.id === 'home-tic';
   button.classList.toggle('home-discovery',homeDiscovery);
   button.setAttribute('aria-label', command || name);
@@ -445,7 +462,7 @@ function sprite(item: Entity) {
     (item.id === reaction ? '<span class="reaction-heart" aria-hidden="true">'+(reactionEffect === 'sing' ? '♪ ♫' : '♥')+'</span>' : '')));
   const label = button.querySelector('.name');
   if (label) label.textContent = command || (kind === 'switch' ? 'Valot' : item.link === 'output' ? name : d.name);
-  if (command) label?.classList.add('device-command');
+  if (command) label?.classList.add(fixture ? 'fixture-command' : 'device-command');
   if (state && (item.id === recipeDevice || command)) {
     button.classList.add('recipe-active');
     if (label && !command) label.textContent = state.output ? 'Valmis!'
@@ -501,10 +518,11 @@ function apply(result: Result, selection = '') {
         node.setAttribute('aria-hidden','true');
         node.tabIndex = -1;
         node.classList.add('departing');
+        if (id === motion.id) node.append(shell('<span class="bubble farewell">Hei!</span>'));
         sprites.append(node);
       }
       const animation = node.animate(motion.leaves ? [normalFrame,edgeFrame] : [edgeFrame,normalFrame],
-        {duration:motion.edge ? 530 : 360,easing:'ease-in-out'});
+        {duration:motion.edge ? 530 : 360,delay:motion.leaves ? 1000 : 0,easing:'ease-in-out'});
       if (motion.leaves) void animation.finished.then(() => node.remove(), () => node.remove());
     }
   }
@@ -512,7 +530,11 @@ function apply(result: Result, selection = '') {
   if (result.toyId && result.reaction) orbitMouse(result.toyId,result.reaction);
   if (result.changed) persist();
   if (result.effect === 'sing') sound.chime('sing',game.muted);
-  else if (result.reaction && result.effect !== 'return' && result.effect !== 'pet') sound.chime('happy', game.muted);
+  else {
+    const actor = result.reaction && find(game,result.reaction);
+    const effect = result.effect === 'sleep' && actor && itemKind(actor) === 'cat' ? 'pet' : result.effect;
+    sound.playEffect(effect,game.muted);
+  }
 }
 function orbitMouse(toyId: string, catId: string) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -730,12 +752,16 @@ function choose(item: Entity) {
     } else openKitchenPanel(item.id);
     return;
   }
-  if (item.id === 'pantry') {
-    inform('Ota aines tai astia suoraan hyllyltä.');
-    return;
-  }
-  if (item.id === 'counter') {
-    inform('Valitse herkku tai astia suoraan hyllyltä.');
+  if (fixtureCommand(item.id)) {
+    if (item.id === 'cafe-entrance') {
+      game.cafeOpen = !game.cafeOpen;
+      apply({text:game.cafeOpen ? 'Kahvila on auki!' : 'Kahvila suljettiin. Leikki jatkuu.',
+        changed:true,reaction:item.id,effect:'sign'});
+    } else if (item.id === 'platform') startConcert();
+    else {
+      const result = restock(game);
+      apply({...result,reaction:item.id});
+    }
     return;
   }
   if (kind === 'gift') {
@@ -757,7 +783,6 @@ function choose(item: Entity) {
     if (result.effect !== 'sing') {
       result.reaction = item.id;
       result.effect = 'pet';
-      sound.chime('purr',game.muted);
     }
     apply(result, item.id === selected ? '' : item.id);
     return;
@@ -823,14 +848,16 @@ function fillTarget(nodes: HTMLElement[], source: string, x: number, y: number) 
   const isMatch = (node: HTMLElement) => node.dataset.item && node.dataset.item !== source &&
     fillingPair(held,find(game,node.dataset.item)!);
   const matching = nodes.filter(isMatch);
+  const fillable = (node: HTMLElement) => assessDrop(game,source,node.dataset.item!).allowed;
   // Pienet ja osin peittyneet astiat voi täyttää myös niiden kosketusalueelta.
-  const direct = matching.find(node => visibleAt(node,x,y,false)) ?? matching[0];
+  const direct = matching.find(node => visibleAt(node,x,y,false) && fillable(node)) ??
+    matching.find(node => visibleAt(node,x,y,false)) ?? matching.find(fillable) ?? matching[0];
   if (direct) return direct.dataset.item;
   if (!insideBoard(stageCoords(x,y))) return;
   let closest: string | undefined;
   let distance = 6;
   for (const node of sprites.querySelectorAll<HTMLElement>('[data-item]')) {
-    if (!isMatch(node)) continue;
+    if (!isMatch(node) || !fillable(node)) continue;
     const rect = node.getBoundingClientRect();
     const gap = Math.hypot(Math.max(rect.left-x, 0, x-rect.right), Math.max(rect.top-y, 0, y-rect.bottom));
     if (gap < distance) {
@@ -1015,7 +1042,7 @@ board.addEventListener('pointerup', event => {
   endDrag(event,false);
   if (moved) return;
   const [x,y] = tapPoint = [event.clientX,event.clientY];
-  if ((event.target as HTMLElement).closest('.route')) return;
+  if ((event.target as HTMLElement).closest('.route, #concert-controls')) return;
   if (event.pointerType !== 'touch' || !event.isPrimary || (!floorRoom() && game.room !== 'home')) return;
   const node = (event.target as HTMLElement).closest<HTMLElement>('[data-nearby], [data-placement], [data-item]');
   sound.unlock();
@@ -1025,7 +1052,7 @@ board.addEventListener('pointerup', event => {
     return;
   } else if (node?.dataset.placement) choose(find(game,node.dataset.placement)!);
   else if (node?.dataset.item) {
-    const visible = !floorRoom() || (event.target as HTMLElement).closest('.device-command') ? node : cafePointerItem(x,y) ?? node;
+    const visible = !floorRoom() || (event.target as HTMLElement).closest('.device-command, .fixture-command') ? node : cafePointerItem(x,y) ?? node;
     choose(find(game,visible.dataset.item!)!);
   } else return;
   handledTouch = true;
@@ -1302,21 +1329,6 @@ function birthday() {
     '<div class="dialog-actions">'+control('Juhli uudestaan','party','gift','primary')+control('Jatka leikkiä','close')+'</div>','birthday');
   sound.chime('party',game.muted);
 }
-const recoverableItems = () => game.entities.filter(item => canMove(item) && itemKind(item) !== 'person' &&
-  itemKind(item) !== 'cat' && !(item.parent === 'cabinet' && isHomeClothing(item.def)));
-
-function recover() {
-  const items = recoverableItems();
-  const menu = document.createElement('select');
-  menu.id = 'recover-item';
-  menu.setAttribute('aria-label','Haettava esine');
-  for (const [index,item] of items.entries()) {
-    const option = new Option((item.dirty ? 'Likainen ' : '')+definition(item.def).name+' · '+rooms.find(room => room.id === item.room)!.name, String(index));
-    menu.add(option);
-  }
-  openDialog('Hae tavara takaisin','<p>Valittu tavara tuodaan tämän huoneen lattialle.</p><div id="recover-select"></div>'+control('Tuo tavara','recover-confirm','door','primary'));
-  dialog.querySelector('#recover-select')!.append(menu);
-}
 function action(key: string) {
   const [name,value,location] = key.split(':');
   switch (name) {
@@ -1355,15 +1367,6 @@ function action(key: string) {
       apply(result);
       break;
     }
-    case 'recover':
-      recover();
-      break;
-    case 'recover-confirm': {
-      const index = Number(dialog.querySelector<HTMLSelectElement>('#recover-item')!.value);
-      const item = recoverableItems()[index];
-      if (item) { dialog.close(); apply(transfer(game,item.id,game.room)); }
-      break;
-    }
     case 'take': {
       const parent = find(game,location);
       const item = parent && storageItems(game,parent.id)[Number(value)];
@@ -1374,29 +1377,21 @@ function action(key: string) {
       }
       break;
     }
-    case 'cafe': {
-      game.cafeOpen = !game.cafeOpen;
-      apply({text:game.cafeOpen ? 'Kahvila on auki!' : 'Kahvila suljettiin. Leikki jatkuu.',changed:true,effect:'sign'});
-      break;
-    }
-    case 'restock': apply(restock(game)); break;
-    case 'recipes':
-      openDialog('Mitä tehdään?', '<div class="dialog-actions">'+recipes.map(recipe =>
-        control(definition(recipe.output).name,'recipe-location:'+recipe.device,definition(recipe.output).art)).join('')+'</div>');
-      break;
     case 'recipe-location':
       if (dialog.open) dialog.close();
       openKitchenPanel(value);
       break;
-    case 'kitchen-close':
+    case 'kitchen-close': {
+      const fixtureId = fridgeOpen ? 'fridge' : recipeDevice;
       fridgeOpen = false;
       recipeDevice = '';
       apply({text:'Voit jatkaa leikkiä.',changed:false});
-      tools.querySelector<HTMLElement>('[data-action="recipes"]')?.focus();
+      sprites.querySelector<HTMLElement>('[data-item="'+fixtureId+'"]')?.focus({preventScroll:true});
       break;
+    }
     case 'recipe-stock':
       apply(restock(game));
-      tools.querySelector<HTMLElement>('.kitchen-panel h3')?.focus({preventScroll:true});
+      kitchenControls.querySelector<HTMLElement>('.kitchen-panel h3')?.focus({preventScroll:true});
       break;
     case 'recipe-add': {
       const supply = recipeSupply(game,value as Def);
@@ -1424,10 +1419,6 @@ function action(key: string) {
     case 'recipe-serve':
       applyPlacement(value,[0,0],'ella');
       break;
-    case 'stage-ella':
-      stopWalking();
-      applyPlacement('ella',[0,0],'platform');
-      break;
     case 'stage-wear':
       applyPlacement(value,[0,0],'ella');
       openWardrobe(true);
@@ -1454,7 +1445,12 @@ function action(key: string) {
       persist();
       openTic(0);
       break;
-    case 'concert': apply(toggleConcert(game)); break;
+    case 'concert':
+      if (game.room === 'stage' && game.concert) {
+        apply(toggleConcert(game));
+        sprites.querySelector<HTMLElement>('[data-item="platform"]')?.focus({preventScroll:true});
+      }
+      break;
     case 'effect': apply(toggleConfetti(game)); break;
     case 'stage-cue': playStageCue(value); break;
     case 'clock':
@@ -1495,12 +1491,11 @@ function settings() {
   const availability = offlineReady ? 'Valmis offline-leikkiin.' : offlineFailed ? 'Offline-tila ei vielä onnistunut.' : 'Offline-tila valmistuu tuotantoversiossa.';
   openDialog('Asetukset','<p id="offline-state" role="status">'+availability+'</p><label class="volume">Äänenvoimakkuus <input type="range" min="0" max="100" value="'+Math.round(game.volume*100)+'" id="volume"></label>'+
     '<div class="dialog-actions">'+control(game.muted?'Palauta äänet':'Mykistä','mute','note')+
-    control('Aloita alusta','reset','gear')+control('Hae tavara','recover','door')+'</div>');
+    control('Aloita alusta','reset','gear')+'</div>');
 }
 app.addEventListener('click',event => {
   const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button');
   if (!button) return;
-  const stageStep = game.room === 'stage' && tools.contains(button);
   sound.unlock();
   if (button.dataset.nearby) activateNearby(button.dataset.nearby);
   if (button.dataset.action) action(button.dataset.action);
@@ -1509,14 +1504,13 @@ app.addEventListener('click',event => {
     const item = find(game,itemId);
     if (item) choose(item);
   }
-  if (event.detail === 0 && !dialog.open && !button.isConnected) {
+  if (event.detail === 0 && !dialog.open && !button.isConnected && !concertControls.contains(document.activeElement)) {
     const current = Array.from(app.querySelectorAll<HTMLButtonElement>('button')).find(node =>
       (itemId && node.dataset.item === itemId) ||
       (button.dataset.action && node.dataset.action === button.dataset.action));
-    const nextRecipeStep = button.closest('.kitchen-panel') && tools.querySelector<HTMLElement>(
+    const nextRecipeStep = button.closest('.kitchen-panel') && kitchenControls.querySelector<HTMLElement>(
       '[data-action^="recipe-add:"], [data-action^="cook:"], [data-action^="recipe-serve:"]');
-    const nextStageStep = stageStep && tools.querySelector<HTMLElement>('[data-action="concert"]');
-    (current ?? (nextRecipeStep || nextStageStep || (button.dataset.nearby ? sprites.querySelector<HTMLElement>('.player') : undefined)))?.focus();
+    (current ?? (nextRecipeStep || (button.dataset.nearby ? sprites.querySelector<HTMLElement>('.player') : undefined)))?.focus();
   }
 });
 function placeFromTap(node: HTMLElement, x: number, y: number) {
@@ -1537,14 +1531,14 @@ function placeFromTap(node: HTMLElement, x: number, y: number) {
     applyPlacement(selected,point);
     return true;
   }
-  const target = node.closest('.device-command') ? clicked?.dataset.item : cafeTarget(x, y, selected, point);
+  const target = node.closest('.device-command, .fixture-command') ? clicked?.dataset.item : cafeTarget(x, y, selected, point);
   const attempted = assessDrop(game, selected, target, ...point);
   if (!target && !attempted.allowed) apply({text:'Valinta peruttu. Kokeile lattiaa.',changed:false});
   else applyPlacement(selected, point, target, preferredSlots(target, point));
   return true;
 }
 board.addEventListener('click', event => {
-  if ((event.target as HTMLElement).closest('.route')) return;
+  if ((event.target as HTMLElement).closest('.route, #concert-controls')) return;
   const [x,y] = tapPoint ?? [event.clientX, event.clientY];
   tapPoint = undefined;
   if (handledTouch && event.detail) {
@@ -1555,7 +1549,7 @@ board.addEventListener('click', event => {
     else if (event.target === board) apply({text:'Valinta peruttu.',changed:false});
   } else if (floorRoom() && event.detail) {
     const clicked = (event.target as HTMLElement).closest<HTMLElement>('[data-item]');
-    const visible = clicked && !(event.target as HTMLElement).closest('.device-command') && cafePointerItem(x, y);
+    const visible = clicked && !(event.target as HTMLElement).closest('.device-command, .fixture-command') && cafePointerItem(x, y);
     if (visible && visible !== clicked) {
       sound.unlock();
       choose(find(game, visible.dataset.item!)!);
@@ -1572,14 +1566,15 @@ dialog.addEventListener('input',event => {
   }
 });
 let nextStep = performance.now() + 30_000;
-let nextVisit = performance.now() + 180_000;
+const visitInterval = 5 * 60_000;
+let nextVisit = performance.now() + visitInterval;
 let turn = 0;
 window.setInterval(() => {
   if (document.hidden || drag || selected || dialog.open || walkFrame || recipeDevice || fridgeOpen) return;
   const now = performance.now();
   if (now < nextStep && now < nextVisit) return;
   const visiting = now >= nextVisit;
-  if (visiting) nextVisit = now + 180_000;
+  if (visiting) nextVisit = now + visitInterval;
   nextStep = now + 30_000;
   const result = visitorTurn(game,visiting ? 'visit' : 'step',turn++);
   if (result.changed) apply(result.text ? result : {...result,text:feedback.textContent ?? ''});
@@ -1592,7 +1587,7 @@ document.addEventListener('visibilitychange', () => {
     persist();
   }
   nextStep = performance.now() + 30_000;
-  nextVisit = performance.now() + 180_000;
+  nextVisit = performance.now() + visitInterval;
   draw();
 });
 window.addEventListener('pagehide', () => { sound.stop(); stopWalking(); });

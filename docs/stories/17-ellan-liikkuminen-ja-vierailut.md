@@ -2,6 +2,8 @@
 
 **Tila** · Toteutettu. Varmennukset kirjataan [edistymisraporttiin](../progress.md).
 
+> [Story 19](19-huonetoiminnot-ja-aanipalaute.md) pidentää automaattisen vierailukierron viiteen minuuttiin ja lisää hyvästelyn ennen poistumisliikettä.
+
 ## Tavoite
 
 Pelaajana voin sekä kävellä Ellalla että siirtää hänet vetämällä. Samat huoneen reunat toimivat kaverien saapumis- ja lähtöreitteinä kaikissa huoneissa. Puhelimella voin valita, kenet haluan leikkiin mukaan.

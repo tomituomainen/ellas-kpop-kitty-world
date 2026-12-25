@@ -1,9 +1,17 @@
+import type { Effect } from './state';
+
+const cues: Partial<Record<Effect, string>> = {
+  wc:'huuhtelu', pet:'naukaisu', yarn:'naukaisu', climb:'naukaisu', 'mouse-orbit':'naukaisu',
+  serve:'nam', sweep:'lakaisu', wash:'pulputus', whoosh:'viuh', murmur:'mumina', sleep:'uni',
+};
+
 export class Sounds {
   private context?: AudioContext;
   private music?: number;
   private bus?: GainNode;
   private voices = new Set<OscillatorNode>();
   private step = 0;
+  private clips = new Map<string,Promise<AudioBuffer>>();
   private readonly melody = [69, 72, 76, 72, 67, 71, 74, 79, 65, 69, 72, 76, 67, 71, 74, 71];
   private readonly bass = [45, 43, 41, 43];
   private enabled = false;
@@ -46,14 +54,36 @@ export class Sounds {
     if (current % 4 === 2) this.tone(83, .045, .045, 'square');
   }
 
-  chime(type: 'happy' | 'party' | 'purr' | 'sing', muted: boolean) {
+  playEffect(effect: Effect | undefined, muted: boolean) {
+    const name = effect && cues[effect];
+    const context = this.context;
+    const bus = this.bus;
+    if (!name || muted || !context || !bus) return;
+    let clip = this.clips.get(name);
+    if (!clip) {
+      clip = fetch(import.meta.env.BASE_URL+'assets/sounds/'+name+'.wav').then(response => {
+        if (!response.ok) throw new Error('Äänitiedosto puuttuu.');
+        return response.arrayBuffer();
+      }).then(bytes => context.decodeAudioData(bytes));
+      this.clips.set(name,clip);
+    }
+    void clip.then(buffer => {
+      if (document.hidden || context.state !== 'running') return;
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.connect(bus);
+      source.onended = () => source.disconnect();
+      source.start();
+    }).catch(() => this.clips.delete(name));
+  }
+
+  chime(type: 'party' | 'sing', muted: boolean) {
     if (muted || !this.context) return;
     if (type === 'sing') {
       [76,72,74,67].forEach((note,index) => this.tone(note,.24,.22,'triangle',index*.14));
-      return;
+    } else {
+      [60,64,67,72,76,79,84].forEach((note,index) => this.tone(note,.28,.15,'sine',index*.095));
     }
-    const notes = type === 'party' ? [60, 64, 67, 72, 76, 79, 84] : type === 'purr' ? [42, 44, 42] : [72, 79];
-    notes.forEach((note, i) => this.tone(note, type === 'purr' ? .19 : .28, .15, 'sine', i * .095));
   }
 
   private tone(note: number, duration: number, volume: number, wave: OscillatorType, delay = 0) {

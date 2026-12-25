@@ -684,9 +684,10 @@ test('Kahvilan vanha tallenne palauttaa seinäesineet ja säilyttää kalustepai
 
 test('Vitriini näyttää täydennetyt ja sinne laitetut tavarat samoilla hyllyillä', () => {
   const game = newGame();
-  assert.ok(['cup','plate','bowl','coffee'].every(id => !find(game,id)));
+  assert.ok(['cup','plate','coffee'].every(id => !find(game,id)));
   assert.equal(game.entities.filter(item => item.room === 'cafe' && catalog[item.def].kind === 'cat').length,2);
   assert.notEqual(at(game,'apron').room,'cafe');
+  assert.equal(at(game,'bowl').parent,'counter');
   assert.ok(drag(game,'yarn','counter').changed);
   assert.ok(restock(game).changed);
   assert.equal(restock(game).changed,false);

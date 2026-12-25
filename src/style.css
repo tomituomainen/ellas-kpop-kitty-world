@@ -48,8 +48,7 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 .control.primary:hover { background: #e2c8f5; }
 .clock { background: #fff3da; border-color: #edddbd; }
 
-.layout { display: grid; grid-template-columns: minmax(0,1fr) clamp(198px,20vw,245px); gap: 12px; align-items: start; }
-.room-card, .tools {
+.room-card {
   border: 1px solid var(--outline); border-radius: 19px; background: var(--white);
   box-shadow: 0 7px 22px #79539212; min-width: 0;
 }
@@ -345,24 +344,39 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 .message { padding: 9px 3px 1px; min-height: 42px; gap: 8px; color: #5b456c; font-weight: 700; font-size: .9rem; }
 .message-icon { width: 28px; height: 28px; border-radius: 10px; background: #fff0d6; }
 .message-icon svg { width: 19px; height: 19px; }
-.tools-inner { padding: 12px; }
-.tools h3 { display: flex; align-items: center; gap: 6px; font-size: 1rem; margin-bottom: 8px; }
-.tools h3 svg { width: 22px; height: 22px; flex-shrink: 0; }
-.actions, .dialog-actions { display: grid; gap: 6px; }
-.tools .control { justify-content: flex-start; width: 100%; font-size: .89rem; }
-.stage-cues { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
-.stage-cues .control { padding-inline: 5px; gap: 3px; justify-content: center; text-align: center; }
+.dialog-actions { display: grid; gap: 6px; }
+.fixture-action .figure { filter: drop-shadow(0 0 4px #fff3ae); }
+.fixture-action:is(:hover,:focus-visible) .figure,
+.fixture-action[data-effect="stock"] .figure { filter: drop-shadow(0 0 7px #fff08a) drop-shadow(0 0 4px #9a5da4); }
+.sprite .fixture-command {
+  pointer-events: auto; top: var(--name-top, 87%); min-height: 36px;
+  width: max-content; max-width: 133px; white-space: normal; display: grid; place-items: center;
+  font-size: clamp(.72rem,1.3vw,.93rem); background: #fff3cc; border-color: #9c7058;
+}
+[data-item="counter"] .fixture-command { --name-top: 6%; }
+[data-item="pantry"] .fixture-command { --name-top: -22%; }
+[data-item="platform"] .fixture-command { --name-top: 24%; }
+[data-item="stage-bar"] .fixture-command { --name-top: 78%; }
+[data-item="cafe-entrance"] .fixture-command { left: auto; right: 0; transform: none; --name-top: 88%; }
+#concert-controls {
+  position: absolute; z-index: 560; top: 5px; left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - 12px); padding: 5px;
+  border: 1px solid var(--outline); border-radius: 12px; background: #fff6fbea;
+}
+.stage-cues { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.stage-cues .control { padding: 4px 8px; gap: 4px; min-height: 35px; font-size: .79rem; }
 .stage-cues .control svg { display: none; }
-.selection { margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--outline); }
-.selection p { color: var(--muted); font-size: .86rem; line-height: 1.45; margin-bottom: 8px; }
-.selection .selected-name { font-weight: 800; color: var(--ink); }
-.selection .control + .control { margin-top: 6px; }
+.selection { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 8px 0; }
+.selection[hidden] { display: none; }
+.selected-name { font-weight: 800; color: var(--ink); }
+.bubble.farewell { top: -12%; right: 0; font-size: 1rem; }
+#kitchen-controls { margin-top: 8px; }
 .kitchen-panel { background: #edf8ef; border: 1px solid #b8d7bf; border-radius: 13px; padding: 8px; margin-bottom: 12px; }
 .kitchen-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 6px; }
 .kitchen-panel-head h3 { margin: 0; }
 .kitchen-panel-head .control { width: auto; }
 .kitchen-panel p { margin: 0 0 7px; }
-.recipe-steps { display: grid; gap: 5px; list-style: none; padding: 0; margin: 0 0 5px; }
+.recipe-steps { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); gap: 5px; list-style: none; padding: 0; margin: 0 0 5px; }
 .recipe-missing { display: block; font-size: .85rem; margin-bottom: 3px; }
 .recipe-buttons { display: grid; gap: 5px; }
 dialog {
@@ -428,17 +442,10 @@ dialog select { min-height: 44px; max-width: 100%; margin: 6px 0 11px; border: 1
   .room-card { padding: 7px; }
 }
 @media (orientation: portrait) and (max-width: 660px) {
-  .layout { grid-template-columns: minmax(0,1fr); gap: 8px; }
   .board { aspect-ratio: 1.05; }
   .sprite { min-width: 34px; min-height: 34px; }
   .sprite-cat, .sprite-person { min-width: 42px; }
-  .tools-inner { padding: 10px; }
-  .tools .actions { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .tools-inner:has(.selected-name) { display: flex; flex-direction: column; }
-  .tools-inner:has(.kitchen-panel) .selection { order: 0; margin-top: 8px; border-bottom: 0; }
   .recipe-steps, .recipe-buttons { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .selection:has(.selected-name) { order: -1; margin: 0 0 9px; padding: 0 0 9px; border-top: 0; border-bottom: 1px solid var(--outline); }
-  .selection { margin-top: 9px; }
 }
 @media (max-width: 540px) {
   .brand-break { display: initial; }
@@ -451,7 +458,6 @@ dialog select { min-height: 44px; max-width: 100%; margin: 6px 0 11px; border: 1
   .top-actions .clock { font-size: .75rem; white-space: nowrap; gap: 2px; }
   .top-actions .clock svg { width: 18px; height: 18px; }
   .name { font-size: .66rem; padding: 1px 3px; }
-  .stage-cues { grid-column: 1 / -1; grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
 @media (max-width: 380px) {
   .topbar { gap: 5px; }
@@ -465,12 +471,17 @@ dialog select { min-height: 44px; max-width: 100%; margin: 6px 0 11px; border: 1
   #room-head:has(#cafe-feedback:not([hidden])) .room-chip { grid-area: 1 / 3; }
   #cafe-feedback:not([hidden]) { grid-area: 1 / 2; padding: 0; min-block-size: 2.3em; align-content: center; }
 }
+@media (orientation: portrait) and (max-width: 500px) {
+  [data-item="counter"] .fixture-command { --name-top: -12%; }
+  [data-item="cafe-entrance"] .fixture-command { --name-top: -55%; }
+  #concert-controls { left: auto; right: 5px; transform: none; max-width: calc(100% - 85px); }
+  .stage-cues { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) max-content; }
+}
 @media (orientation: landscape) and (max-height: 570px) {
   #app { padding-top: 5px; }
   .topbar { margin-bottom: 4px; }
-  .layout { grid-template-columns: minmax(0,1fr) min(29vw,220px); gap: 6px; }
   .room-card { padding: 5px; }
-  .board { height: max(132px,calc(100dvh - 240px)); aspect-ratio: auto; }
+  .board { height: max(132px,calc(100dvh - 175px)); aspect-ratio: auto; }
   .sprite { max-width: 22dvh; }
   .sprite-stage, .art-counter { max-width: 58dvh; }
   .stage-board :is(.sprite-person,.sprite-cat) .name { top: 82%; }
@@ -480,7 +491,6 @@ dialog select { min-height: 44px; max-width: 100%; margin: 6px 0 11px; border: 1
   .room-head p { font-size: .77rem; margin-top: 2px; }
   #cafe-feedback { font-size: 1.125rem; min-block-size: 2.5em; }
   .message { padding-top: 4px; min-height: 33px; font-size: .79rem; }
-  .tools-inner { padding: 7px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }

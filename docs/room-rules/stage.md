@@ -2,9 +2,9 @@
 
 Pue lava-asu ihmiselle ja tarjoile vettä yleisölle [yhteisillä säännöillä](README.md). Anna mikrofoni kissalle vetämällä tai ✓-merkistä. Kissa laulaa, ja mikrofoni pysyy sen tassuissa, kunnes siirrät sen pois. Napauta kissaa, jos haluat sen laulavan uudelleen.
 
-Valitse huoneen toimintopaneelista **Ella lavalle**, siirrä ystävä lavalle tai kävele Ellalla ylös lavan kohdalta ja valitse **Esiintymään**. Lavan reunat rajaavat kävelyä ylätasolla. Esiintyjäpaikka vapautuu, kun Ella lähtee kävelemään.
+Siirrä ystävä lavalle tai kävele Ellalla ylös lavan kohdalta ja valitse **Esiintymään**. Lavan reunat rajaavat kävelyä ylätasolla. Esiintyjäpaikka vapautuu, kun Ella lähtee kävelemään.
 
-**Aloita keikka** vaatii vähintään yhden ihmisen lavalle. Seinän **Valot**-katkaisin kierrättää sinisen, punaisen, keltaisen, vihreän ja valkean valon myös ennen keikkaa. Keikan aikana sivupaneeliin ilmestyy viisi tehostetta. **Tanssi** liikuttaa lavan hahmoja sivusuunnassa ja **Pompi** ylöspäin ja takaisin paikalle. **Konfetti** käynnistää koko pelialueen sateen, **Savu** tuo hetkeksi lavalle pilven ja **Tuli** nostaa korkeat puna-keltaiset lieskat lavan etureunasta noin kahdeksi sekunniksi. **Lopeta keikka** pysäyttää musiikin ja tehosteet. Konfetin, valon ja keikan tila tallentuvat. Tanssi, pomput, savu ja tuli päättyvät itsestään ja käynnistyvät uudelleen painamalla.
+Napauta lavan **Aloita keikka** -toimintoa. Jos lavalla ei vielä ole ihmistä, Ella siirtyy vapaalle lavapaikalle. Täysi lava hylkää siirtymisen. Seinän **Valot**-katkaisin kierrättää sinisen, punaisen, keltaisen, vihreän ja valkean valon myös ennen keikkaa. Keikan aikana pelialueelle avautuu ikkuna, josta voi käyttää viittä tehostetta ja lopettaa keikan. **Tanssi** liikuttaa lavan hahmoja sivusuunnassa ja **Pompi** ylöspäin ja takaisin paikalle. **Konfetti** käynnistää koko pelialueen sateen, **Savu** tuo hetkeksi lavalle pilven ja **Tuli** nostaa korkeat puna-keltaiset lieskat lavan etureunasta noin kahdeksi sekunniksi. **Lopeta keikka** pysäyttää musiikin ja tehosteet. Konfetin, valon ja keikan tila tallentuvat. Tanssi, pomput, savu ja tuli päättyvät itsestään ja käynnistyvät uudelleen painamalla.
 
 Kutsu esiintyjä tai kissa yläpalkin **Puhelimesta**. Vierailujen [yhteiset säännöt](README.md#puhelin-ja-vierailut) koskevat myös keikkasalia.
 
@@ -17,6 +17,7 @@ Napauta vaaterekkiä. **Pue** pukee valitun asun tai asusteen Ellalle ja **Palau
 | S3 | Vaaterekki `rack` | Irtoesine | Asut ja asusteet sekä enintään kuusi muuta esinettä. | Napauta rekkiä ja pue asuste tai nouda tavara. |
 | S5 | Ella | Asu, hattu, maski tai lasit | Yksi kutakin. | Asu tai asuste kulkee Ellan mukana. Vaihdossa aiempi kappale palaa rekkiin keikkasalissa. |
 | S6 | Valokatkaisin `stage-switch` | — | Kiinteä seinäkatkaisin. | Katkaisin toimii napauttamalla. Pudotettu hahmo tai esine jää lähtöpaikkaansa. |
+| S7 | Baaritiski `stage-bar` | — | Kiinteä tiski. | **Täydennä vedet** tuo veden tiskille, kun huoneessa ei ole vapaata vesilasia. Pudotus tiskille hylätään. |
 
 ## Testitapaukset
 
@@ -38,3 +39,4 @@ Napauta vaaterekkiä. **Pue** pukee valitun asun tai asusteen Ellalle ja **Palau
 | S5 | @ella; felicia-mask > ella | felicia-glasses > ella | kyllä | {"felicia-mask":{"parent":"ella","link":"wear"},"felicia-glasses":{"parent":"ella","link":"wear"}} |
 | S5 | - | starhat > sumi | ei | - |
 | S6 | - | mic > stage-switch | ei | - |
+| S7 | - | mic > stage-bar | ei | - |

@@ -1,5 +1,7 @@
 # Story 12 · Vapaampi leikki kissakahvilassa
 
+> [Story 19](19-huonetoiminnot-ja-aanipalaute.md) Vitriinin täydennys ja kahvilan aukiolo siirtyvät huoneen kalusteisiin. Ruokakuppi on alusta asti vitriinissä.
+
 > [Story 17](17-ellan-liikkuminen-ja-vierailut.md) Vieraan vanha kutsu ja ulosohjaus korvattiin yhteisellä puhelimella ja Heippa-reunanuolilla. WC-ovi säilyi.
 
 **Tila:** Toteutettu paikalliseen peliin hyväksymiskriteerien mukaisessa laajuudessa. Käytössä ovat nykyinen Kakkupala, vapaampi sijoittelu, tarjoilu ja kissaleikki sekä vitriini, WC ja uloskäynti. [Kahvilan säännöt](../room-rules/cafe.md) kuvaavat käytössä olevan toiminnan. [Edistyminen](../progress.md) sisältää varmennukset ja Android-laitteen hyväksynnän tilanteen.

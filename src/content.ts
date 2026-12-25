@@ -128,6 +128,8 @@ export const catalog = {
   tree: { name: 'Kiipeilypuu', kind: 'tree', art: 'tree', color: '#b7a3df' },
   table: { name: 'Pöytä', kind: 'table', art: 'table', color: '#efb4c8' },
   counter: { name: 'Vitriini', kind: 'storage', art: 'counter', color: '#f3b1cf' },
+  cafeEntrance: { name: 'Kahvilan ovi', kind: 'door', art: 'cafe-entrance', color: '#b572a6' },
+  stageBar: { name: 'Baaritiski', kind: 'storage', art: 'stage-bar', color: '#8459ac' },
   pantry: { name: 'Tarvikehylly', kind: 'storage', art: 'pantry', color: '#aa84a8' },
   worktop: { name: 'Työtaso', kind: 'table', art: 'table', color: '#b5dbbc' },
   fridge: { name: 'Jääkaappi', kind: 'storage', art: 'fridge', color: '#abe0cd' },
@@ -156,7 +158,11 @@ export const catalog = {
 export type Def = keyof typeof catalog;
 export const definition = (id: Def): Definition => catalog[id];
 export type Spawn = [id: string, def: Def, room: Room, x: number, y: number, size?: number];
+export const cafeFixtures: Spawn[] = [
+  ['cafe-entrance','cafeEntrance','cafe',93,36,13],
+];
 export const stageProps: Spawn[] = [
+  ['stage-bar','stageBar','stage',12,62,20],
   ['stage-switch','stageSwitch','stage',19,19,7],
 ];
 export const homeFixtures: Spawn[] = [
@@ -199,6 +205,7 @@ export const kitchenCrumbs: Spawn = ['kitchen-crumbs','crumbs','kitchen',51,75,7
 export const kitchenPaper: Spawn = ['wrapper','wrapper','kitchen',54,87];
 export const kitchenToolShelf = { mop: [94.5,19.5], cloth: [85,19.5] } as const;
 export const spawns: Spawn[] = [
+  ...cafeFixtures,
   ['door','door','cafe',10,35,15], ['tree','tree','cafe',26,44,21], ['counter','counter','cafe',70,38,33],
   ['table','table','cafe',51,62,20], ['chair','chair','cafe',39,65,13], ['chair2','chair','cafe',63,65,13],
   ['petbed','petbed','cafe',85,67,16], ['ella','ella','cafe',34,floorWalk.y,13], ['luna','luna','home',68,75,12],
@@ -216,7 +223,7 @@ export const spawns: Spawn[] = [
   ...stageProps,
   ...stageWardrobe,
   ['bench','bench','stage',29,71,16], ['bench2','bench','stage',71,71,16],
-  ['water','water','stage',11,78], ['mic','mic','stage',64,45],
+  ['water','water','stage',12,60], ['mic','mic','stage',64,45],
   ['disco','disco','stage',51,79,12], ['tahti','tahti','stage',82,84,11], ['sumi','sumi','stage',39,83,13],
   homeBed, ['cabinet','cabinet','home',53,38,19], ['bath','bath','home',83,44,22],
   ...homeClothes.map((def): Spawn => [def,def,'home',53,38]), ['brush','brush','home',80,60],
@@ -246,6 +253,3 @@ export const recipes: { device: Def; ingredients: Def[]; vessel: Def; output: Ki
   { device: 'oven', ingredients: ['dough'], vessel: 'plate', output: 'cookies', action: 'Paista keksit' },
   { device: 'brewer', ingredients: ['milk', 'cocoa'], vessel: 'cup', output: 'chocolate', action: 'Tee kaakao' },
 ];
-export const supplies: Partial<Record<Room, Def[]>> = {
-  stage: ['water'],
-};

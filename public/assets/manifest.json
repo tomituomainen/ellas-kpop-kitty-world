@@ -209,5 +209,69 @@
     "rights": "Tarkoitettu tämän pelin käyttöön.",
     "status": "Julkaisuehdokas, ihmisen katselmointi avoin.",
     "replacement": "Säilytä kuvasuhde, kiinnityspiste, läpinäkyvyys ja tilat. Tarkista koot ja päivitä manifesti."
+  },
+  {
+    "id": "aani-huuhtelu",
+    "path": "public/assets/sounds/huuhtelu.wav",
+    "type": "ääni",
+    "prompt": "WC:n huuhtelu ja lyhyt loriseva loppu.",
+    "source": "OpenAI Sound, luotu tätä peliä varten ja rajattu pelitehosteeksi.",
+    "rights": "Tarkoitettu tämän pelin käyttöön."
+  },
+  {
+    "id": "aani-naukaisu",
+    "path": "public/assets/sounds/naukaisu.wav",
+    "type": "ääni",
+    "prompt": "Yksi lyhyt pehmeä kissan naukaisu.",
+    "source": "OpenAI Sound, luotu tätä peliä varten ja rajattu pelitehosteeksi.",
+    "rights": "Tarkoitettu tämän pelin käyttöön."
+  },
+  {
+    "id": "aani-nam",
+    "path": "public/assets/sounds/nam.wav",
+    "type": "ääni",
+    "prompt": "Pieni sanaton maiskaus ja tyytyväinen maiskuttelu.",
+    "source": "OpenAI Sound, luotu tätä peliä varten ja rajattu pelitehosteeksi.",
+    "rights": "Tarkoitettu tämän pelin käyttöön."
+  },
+  {
+    "id": "aani-lakaisu",
+    "path": "public/assets/sounds/lakaisu.wav",
+    "type": "ääni",
+    "prompt": "Lyhyet harjan lakaisuvedot lattialla.",
+    "source": "OpenAI Sound, luotu tätä peliä varten ja rajattu pelitehosteeksi.",
+    "rights": "Tarkoitettu tämän pelin käyttöön."
+  },
+  {
+    "id": "aani-pulputus",
+    "path": "public/assets/sounds/pulputus.wav",
+    "type": "ääni",
+    "prompt": "Veden pulputus ja pienet roiskeet.",
+    "source": "OpenAI Sound, luotu tätä peliä varten ja rajattu pelitehosteeksi.",
+    "rights": "Tarkoitettu tämän pelin käyttöön."
+  },
+  {
+    "id": "aani-viuh",
+    "path": "public/assets/sounds/viuh.wav",
+    "type": "ääni",
+    "prompt": "Nopea pehmeä ilmavirran viuhahdus.",
+    "source": "OpenAI Sound, luotu tätä peliä varten ja rajattu pelitehosteeksi.",
+    "rights": "Tarkoitettu tämän pelin käyttöön."
+  },
+  {
+    "id": "aani-mumina",
+    "path": "public/assets/sounds/mumina.wav",
+    "type": "ääni",
+    "prompt": "Hiljainen sanaton lukumumina.",
+    "source": "OpenAI Sound, luotu tätä peliä varten ja rajattu pelitehosteeksi.",
+    "rights": "Tarkoitettu tämän pelin käyttöön."
+  },
+  {
+    "id": "aani-uni",
+    "path": "public/assets/sounds/uni.wav",
+    "type": "ääni",
+    "prompt": "Lyhyt lempeä unen tuhahdus.",
+    "source": "OpenAI Sound, luotu tätä peliä varten ja rajattu pelitehosteeksi.",
+    "rights": "Tarkoitettu tämän pelin käyttöön."
   }
 ]

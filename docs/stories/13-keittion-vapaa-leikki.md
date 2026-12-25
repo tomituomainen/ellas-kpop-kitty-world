@@ -1,5 +1,7 @@
 # Story 13 · Ohjattu kokkailu ja vapaa leikki keittiössä
 
+> [Story 19](19-huonetoiminnot-ja-aanipalaute.md) Reseptit avataan laitteista ja tarvikkeet täydennetään hyllyltä. Huonevalikon Tee herkkuja -valinta poistuu.
+
 **Tila:** Toteutettu paikalliseen peliin. [Keittiön säännöt](../room-rules/kitchen.md) kuvaavat käytössä olevat yhdistelmät ja [edistyminen](../progress.md) varmennukset.
 
 ## Testipalautteen muutokset

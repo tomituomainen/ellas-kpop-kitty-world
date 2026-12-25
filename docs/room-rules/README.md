@@ -16,9 +16,9 @@ Kalusteet, tahrat ja muut ympäristökohteet ovat kiinteitä. Kalustetaulukoissa
 
 ## Puhelin ja vierailut
 
-Kellon vieressä oleva **Puhelin** avaa **Soita kaverille** -valikon kaikissa huoneissa. Ystävät ja kissat löytyvät nimellä ja kuvalla. Kutsuttu saapuu sivureunasta kannettavineen. Jos hahmo on jo paikalla, valikko kertoo siitä ja hahmo pysyy paikallaan. Valitse vieras tai kissa ja napauta **Heippa** tai vedä hahmo reunanuolelle. Hahmo siirtyy kannettavineen nuolen osoittamaan naapurihuoneeseen. Ella jää paikalleen. Kahvilan WC-ovi toimii edelleen vessana.
+Kellon vieressä oleva **Puhelin** avaa **Soita kaverille** -valikon kaikissa huoneissa. Ystävät ja kissat löytyvät nimellä ja kuvalla. Kutsuttu saapuu sivureunasta kannettavineen. Jos hahmo on jo paikalla, valikko kertoo siitä ja hahmo pysyy paikallaan. Valitse vieras tai kissa ja napauta **Heippa** tai vedä hahmo reunanuolelle. Hahmo sanoo Ellalle **Hei!** ennen kuin siirtyy kannettavineen nuolen osoittamaan naapurihuoneeseen. Ella jää paikalleen. Kahvilan WC-ovi toimii edelleen vessana.
 
-Vapaa hahmo liikkuu näkyvässä huoneessa noin 30 sekunnin välein. Noin kolmen minuutin välein yksi hahmo saapuu tai lähtee. Automaattinen saapuminen tuo huoneeseen enintään neljä vierasta. Pelaaja voi kutsua lisää. Kierros odottaa vedon, valinnan ja avoimen valikon ajan. Istuvat, nukkuvat, kannettavat ja lavalle sijoitetut hahmot pysyvät automaattisessa kierrossa paikoillaan. Taustalta palattaessa ohitetaan väliin jääneet vuorot. Vähennetyn liikkeen tilassa hahmo siirtyy heti ja saapumisesta tai lähdöstä näkyy teksti.
+Vapaa hahmo liikkuu näkyvässä huoneessa noin 30 sekunnin välein. Noin viiden minuutin välein yksi hahmo saapuu tai lähtee. Automaattinen saapuminen tuo huoneeseen enintään neljä vierasta. Pelaaja voi kutsua lisää. Kierros odottaa vedon, valinnan ja avoimen valikon ajan. Istuvat, nukkuvat, kannettavat ja lavalle sijoitetut hahmot pysyvät automaattisessa kierrossa paikoillaan. Taustalta palattaessa ohitetaan väliin jääneet vuorot. Vähennetyn liikkeen tilassa hahmo siirtyy heti ja saapumisesta tai lähdöstä näkyy teksti.
 
 ## Yhteiset kohteet
 

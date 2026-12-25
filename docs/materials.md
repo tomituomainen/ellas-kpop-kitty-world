@@ -16,3 +16,5 @@ Kuvallinen ilme kertoo neljästä huoneesta värein ja muodoilla. Kahvila käytt
 | 3 | Sovelluskuvakkeet | `public/assets/icon.svg`, PNG-versiot 192 ja 512 pikseliä. Uusinta tarvittaessa `python scripts/icons.py` Pillow-asennuksella. |
 
 Koneellinen luettelo ja suomenkieliset kuvapromptit ovat tiedostossa `public/assets/manifest.json`. Jos jokin erä vaihdetaan, käytä saman ryhmän referenssinä nykyistä piirrosta tai selaimen kuvakaappausta. Säilytä kuvasuhde, läpinäkyvyys ja kiinnityspiste. Sovita uusi väri huoneen palettiin ja testaa pudotuskohde myös puhelinkoossa. Materiaali on julkaisuehdokkaan omaperäinen kuvitus. Lopullisen ilmeen hyväksyntä kuuluu lahjan antajalle.
+
+Toimintokohtaiset äänitehosteet ovat paikallisia WAV-tiedostoja. OpenAI Soundilla luodut leikkeet rajattiin pelikäyttöön ja tasattiin. Tehosteet kuuluvat tuotantoversion offline-välimuistiin. [Äänikohtaiset lähdetiedot](../public/assets/manifest.json)

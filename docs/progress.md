@@ -1,5 +1,16 @@
 # Edistyminen
 
+## 25.12.2026 · Huonetoiminnot ja äänipalaute
+
+Kahvilan ovi ohjaa aukioloa, vitriini ja keittiön hylly täydentävät valikoimaa ja baaritiskiltä saa vettä. Lava käynnistää keikan ja avaa keikkaohjaimet pelialueelle. Uusi peli alkaa ruokakupilla vitriinissä. Hahmo hyvästelee Ellan ennen lähtöä, ja automaattisen vierailukierron väli on viisi minuuttia. Toimintokohtaiset paikalliset äänet korvaavat yleisen piippauksen. [Story 19](stories/19-huonetoiminnot-ja-aanipalaute.md)
+
+
+Lint, 152 tila- ja sääntötestiä sekä tuotantokooste läpäisivät. Kohdennetussa työpöytä- ja Android-ajossa läpäisi 23 testiä ja yksi ohitettiin selainprofiilin perusteella. Tarjoilu- ja musiikkitestien kohdennettu uusinta läpäisi kaksi testiä. Androidin vaakanäkymässä kahvilan, keikan ja ruudulle mahtumisen testit läpäisivät. Juomalaitteen ainespaikan viimeinen korjaus varmennettiin erillisellä keittiön kolmen reseptin testillä, joka läpäisi.
+
+Selain purki kaikki kahdeksan paikallista tehostetta offline-tilassa. WC-äänen toisto ja mykistys tarkistettiin työpöydällä sekä Androidin pysty- ja vaakaemulaatiossa. Äänisisällön kuuntelu ja fyysinen Android-laite ovat avoimia. [Kuvakaappaukset](../test-results/story19-nakyma/) · [Viimeinen keittiön vaakatesti](../test-results/story19-keittion-vaaka/)
+
+[Paikallisen ZIP-paketin](../release/ellas-kpop-kitty-world.zip) kaikki 17 tiedostoa täsmäävät tuotantokoosteeseen. SHA-256 `6a18060377e111f5fba113e845345756f7cd990d2741082803433bf73bb057aa`.
+
 ## 23.12.2026 · Ellan puhelin, liikkuminen ja vierailut
 
 **Puhelin** on kellon vieressä kaikissa huoneissa. Ystävät ja kissat kutsutaan nimellä ja kuvalla. Kodin seinäpuhelin ja vanhat vierailuovet poistuvat myös tallenteista. Huoneen reunanuolilla voi kulkea naapurihuoneeseen tai lähettää vieraan sinne kannettavineen. Ella liikkuu lisäksi vetämällä ja valitsemalla kohteen. Huoneiden leikit avautuvat myös suoraan kohteesta. Vaatekaappi ja vaaterekki toimivat puhelimesta riippumatta. [Story 17](stories/17-ellan-liikkuminen-ja-vierailut.md) · [Yhteiset säännöt](room-rules/README.md)

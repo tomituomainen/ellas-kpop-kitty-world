@@ -92,6 +92,11 @@ export function art(key: string, c = '#dbb1ec', filled = false) {
       path('M68 14v10m8-10v10')+(filled ? path('M60 16q-2-8 7-9l7-4q8-1 10 4l-2 9Z','#fff9ec') : ''));
     case 'gift': return wrap(rect(17,39,66,46,c)+rect(12,29,76,17,'#fac7df',5)+path('M44 29h12v56H44Z','#fff0ad')+path('M50 29Q22 28 27 16q5-10 23 13 19-23 23-13 5 12-23 13Z','#fff0ad')+badge(57,49,.20,'#fff2a1'));
     case 'moon': return wrap(path('M65 12a38 38 0 1 0 22 55C60 75 38 41 65 12Z',c)+ellipse(33,59,3,4,ink,'stroke="none"')+path('M42 65q3 5 7 1')+badge(68,27,.23,'#fff2b0'));
+    case 'cafe-entrance': return wrap(rect(21,5,58,87,c,7)+rect(29,13,42,71,'#fff0d6',4)+
+      rect(34,20,32,28,'#bde7f5',4)+path('M50 20v28M34 34h32')+ellipse(65,61,3,3,'#80518b')+
+      rect(35,68,31,9,'#f3bfd9',3));
+    case 'stage-bar': return wrap(rect(11,45,78,43,c,5)+rect(6,37,88,12,'#efcdea',5)+
+      rect(19,54,62,24,'#ae88dc',4)+path('M31 66h38','#fff0ff'));
     case 'door': return wrap(path('M22 88V36a28 28 0 0 1 56 0v52Z',c)+path('M32 79V37a18 18 0 0 1 36 0v42Z','#80518b')+
       '<g class="wc-panel">'+path('M32 79V37a18 18 0 0 1 36 0v42Z','#fbe4f3')+ellipse(61,68,4,4,'#efad72')+
       '<text x="50" y="52" text-anchor="middle" fill="#62446f" stroke="none" font-family="system-ui" font-weight="900" font-size="16">WC</text></g>');
