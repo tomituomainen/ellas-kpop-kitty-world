@@ -1,10 +1,10 @@
 ﻿# Ellan koti
 
-Huoneen leikit löytyvät kuvista. Korostus ja ✓ näyttävät sopivat kohteet kävellessä tai hahmoa siirrettäessä. Sänky ja jumppamatto käytetään etualalta. Kuvakirja, renkaat, risti-nolla, vaatekaappi ja pesunurkkaus löytyvät taaemmalta kävelylinjalta. Sängyn kohdalla ei voi siirtyä taaemmas. Leikit voi avata myös suoraan kuvasta. Kellosta voi aloittaa aamun.
+Huoneen leikit löytyvät kuvista. Korostus ja ✓ näyttävät sopivat kohteet kävellessä tai hahmoa siirrettäessä. Sänky ja jumppamatto käytetään etualalta. Kuvakirja, renkaat, risti-nolla, vaatekaappi ja pesunurkkaus löytyvät taaemmalta kävelylinjalta. Sängyn kohdalla ei voi siirtyä taaemmas. Leikit voi avata myös suoraan kuvasta.
 
 | Sääntö | Kohde | Siirrettävä | Ehto ja kapasiteetti | Tulos tai hylkäys |
 | --- | --- | --- | --- | --- |
-| H1 | Ellan sänky `bed` | Ihminen tai kissa | Yksi nukkuja. Sotku ei estä nukkumista. | Hahmo nukkuu sängyssä. Sängyn napautus herättää Ellan samana päivänä. Kellosta voi aloittaa uuden aamun. Varattu sänky pitää hahmot paikoillaan. |
+| H1 | Ellan sänky `bed` | Ihminen tai kissa | Yksi nukkuja. Sotku ei estä nukkumista. | Hahmo nukkuu sängyssä. Kun Ella nukkuu, sängyn napautus tai lähimerkki avaa **Univalinnat**. **Herää** nostaa Ellan sängyn viereen ja säilyttää päivän sekä vaiheen. **Aloita uusi aamu** herättää Ellan ja siirtää ajan seuraavan päivän alkuun. Myös automaattinen aamu herättää Ellan ja sulkee valikon. Varattu sänky pitää hahmot paikoillaan. Nukkuja ja vuorokauden kohta tallentuvat. |
 | H2 | Kissanpeti `petbed2` | Kissa | Yksi kissa. | Kissa nukkuu pedissä. |
 | H3 | Vaatekaappi `cabinet` | Irtoesine | Kolme kodin asua ja kuusi muuta tavaraa. | Napauta pyjamaa, jumppa-asua tai mekkoa, niin Ella pukee sen ja asu pysyy valikoimassa. Muut tavarat voi noutaa. |
 | H4 | Pesunurkkaus `bath` | Ella | Muut hahmot ja esineet hylätään. | Ella siirtyy altaan kohdalle taaemmalle tasolle. Altaalta kohoaa pieni saippuakupla. |
@@ -19,7 +19,7 @@ Huoneen leikit löytyvät kuvista. Korostus ja ✓ näyttävät sopivat kohteet 
 
 | Sääntö | Valmistelu | Toiminto | Sijoitus onnistuu | Tulos |
 | --- | --- | --- | --- | --- |
-| H1 | @ella | ella > bed | kyllä | {"ella":{"parent":"bed","pose":"sleep"},"$":{"slept":true}} |
+| H1 | @ella | ella > bed | kyllä | {"ella":{"parent":"bed","pose":"sleep"}} |
 | H1 | - | mochi > bed | kyllä | {"mochi":{"parent":"bed","pose":"sleep"}} |
 | H1 | mochi > bed; @ella | ella > bed | ei | - |
 | H2 | - | mochi > petbed2 | kyllä | {"mochi":{"parent":"petbed2","pose":"sleep"}} |

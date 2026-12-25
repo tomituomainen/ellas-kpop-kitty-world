@@ -20,7 +20,9 @@ Avaa http://localhost:5173. VS Codessa voit käynnistää pelin Chromessa myös 
 
 Kävele Ellalla nuolinäppäimillä tai pelialueen alla olevilla nuolipainikkeilla. Viereiseen huoneeseen pääset kävelemällä etualan reunan yli tai napauttamalla lattian reittinuolta. Ylös vaihtaa taaemmalle tasolle, kun siinä on kulkutilaa. Kahvilan pöytä ja kodin sänky ovat tiellä omalla kohdallaan. Keikkasalissa ylös pääsee lavan kohdalla. Alas vie takaisin etualalle. Voit myös vetää Ellaa lattialle tai kalusteelle. Napauta toimintokohdetta suoraan tai käytä läheltä löytyvää ✓-merkkiä, Enteriä tai välilyöntiä.
 
-Vedä esine hahmolle, huonekalulle tai vapaaseen kohtaan. Voit myös napauttaa ensin esinettä ja sitten kohdetta. Korostus ja ✓ näyttävät sopivat pudotuskohteet heti valinnan tai vedon alussa. Napauta kissaa silittääksesi. Valittu esine kulkee Ellan mukana, kun käytät reittinuolta. **Puhelin** löytyy kellon vierestä jokaisessa huoneessa. Valitse **Soita kaverille** -näkymästä ystävä tai kissa. Osa vieraista kulkee hiljaa edestakaisin lattialla. Valitse huoneessa oleva vieras ja napauta **Heippa** tai vedä vieras reunanuolelle. Kello vaihtaa päivän vaihetta. Peli tallentaa toiminnan selaimeen.
+Vedä esine hahmolle, huonekalulle tai vapaaseen kohtaan. Voit myös napauttaa ensin esinettä ja sitten kohdetta. Korostus ja ✓ näyttävät sopivat pudotuskohteet heti valinnan tai vedon alussa. Napauta kissaa silittääksesi. Valittu esine kulkee Ellan mukana, kun käytät reittinuolta. **Puhelin** löytyy kellon vierestä jokaisessa huoneessa. Valitse **Soita kaverille** -näkymästä ystävä tai kissa. Osa vieraista kulkee hiljaa edestakaisin lattialla. Valitse huoneessa oleva vieras ja napauta **Heippa** tai vedä vieras reunanuolelle.
+
+Kello näyttää päivän ja vaiheen. Aamu, päivä, ilta ja yö kestävät kukin kolme minuuttia pelin ollessa näkyvissä. Kaikki leikit ovat käytettävissä ympäri vuorokauden. Voit jatkaa selaimeen tallentuneesta kohdasta, kun palaat peliin.
 
 Kissakahvilassa voit laskea esineen tai kissan lattialle ja nostaa mukin pöydälle. Napauta vitriinin **Täydennä vitriini** -toimintoa, kun tarvitset lisää herkkuja tai astioita. Vitriinin koko valikoima ja lattian tyhjä ruokakuppi ovat valmiina uuden pelin alussa. Oikeanpuoleisesta ovesta voi avata ja sulkea kahvilan. Vedä kannu mukille, kakku tai muffinssi lautaselle ja kissanruokapussi ruokakuppiin. Vedä kissa WC-ovelle tai käytä ✓-merkkiä. Ellan WC-merkki löytyy taaemmalta tasolta vasemman oven kohdalta.
 
@@ -30,7 +32,7 @@ Keikkasalissa napauta lavan **Aloita keikka** -toimintoa tai vedä ensin ystäv�
 
 Keikkamusiikki voi jatkua muissa huoneissa. Voit mykistää sen yläpalkista tai lopettaa keikan keikkasalissa.
 
-Ellan kotona voi kokeilla huoneen kuvia napauttamalla. Lahjan avaaminen käynnistää syntymäpäiväkappaleen. Sänkyyn mahtuu myös kissa. Napauta vaatetta kaapissa vaihtaaksesi Ellan asun. Risti-nollalauta avaa pelin tietokonetta vastaan.
+Ellan kotona voi kokeilla huoneen kuvia napauttamalla. Lahjan avaaminen käynnistää syntymäpäiväkappaleen. Sängystä Ella voi herätä kesken päivän tai aloittaa uuden aamun. Sänkyyn mahtuu myös kissa. Napauta vaatetta kaapissa vaihtaaksesi Ellan asun. Risti-nollalauta avaa pelin tietokonetta vastaan.
 
 ## Määrittely ja jatkaminen
 

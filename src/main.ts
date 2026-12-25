@@ -1542,6 +1542,10 @@ function settings() {
 app.addEventListener('click',event => {
   const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button');
   if (!button) return;
+  if (handledTouch && event.detail && dialog.contains(button)) {
+    handledTouch = false;
+    return;
+  }
   sound.unlock();
   if (button.dataset.nearby) activateNearby(button.dataset.nearby);
   if (button.dataset.action) action(button.dataset.action);
@@ -1611,6 +1615,8 @@ dialog.addEventListener('input',event => {
     persist();
   }
 });
+// Huoneessa käsitellyn kosketuksen click voi osua juuri avautuneeseen valikkoon.
+dialog.addEventListener('pointerdown',() => { handledTouch = false; });
 let lastRoam = performance.now();
 function positionRoamingVisitor(item: Entity) {
   const node = sprites.querySelector<HTMLElement>('[data-item="'+item.id+'"]');

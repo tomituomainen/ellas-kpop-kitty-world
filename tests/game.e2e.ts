@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { resolve, sep } from 'node:path';
 
 const item = (page: Page,id: string) => page.locator('[data-item="'+id+'"]');
 const fixture = (page: Page,id: string) => item(page,id).locator('.fixture-command');
@@ -261,6 +262,8 @@ test('Kodin leikit, puhelin ja vierailu reunanuolesta', async ({page},info) => {
   await press(item(page,'bed'));
   await expect(item(page,'ella')).toHaveAttribute('data-pose','sleep');
   await press(nearby(page,'bed'));
+  await expect(page.getByRole('dialog',{name:'Ellan uni'})).toBeVisible();
+  await press(control(page,'wake'));
   expect((await save(page)).day).toBe(1);
   await useMark(page,'mochi','bed',touch);
   await expect(item(page,'mochi')).toHaveAttribute('data-pose','sleep');
@@ -1203,7 +1206,7 @@ test('Keikka ja kuultavan musiikin elinkaari', async ({page},info) => {
 test('Iltatoimet, päivän vaihto, juhla ja turvallinen nollaus', async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
   await applyAndroidOrientation(page,touch);
-  await room(page,'kitchen');
+  await control(page,'route:right').press('Enter');
   await send(page,'mop','cafe');
   await pair(page,'mop','spill');
   await expect(item(page,'spill')).toHaveCount(0);
@@ -1286,11 +1289,12 @@ test('Vuorokausi jatkuu näkyvässä pelissä ja säilyy offline-latauksessa', a
   for (const locator of [clock,control(page,'phone'),control(page,'route:right'),depthControl(page,'Up')]) {
     await expect(locator).toBeInViewport();
   }
+  await screenshot(page,info.outputPath('yo-ja-ohjaimet.png'));
   await pointTap(page,await boardPoint(page,56,47),touch);
   for (const ingredient of ['milk','berry','glass']) await click(page,'recipe-add:'+ingredient);
   await click(page,'cook:blender');
   await expect(page.getByRole('region',{name:'Mansikkasmoothie · ohje'})).toBeVisible();
-  await screenshot(page,info.outputPath('yo-keittiossa.png'));
+  await page.screenshot({path:info.outputPath('yo-keittiossa.png'),scale:'css',fullPage:true});
   await page.evaluate(() => {
     Object.defineProperty(document,'hidden',{configurable:true,value:true});
     document.dispatchEvent(new Event('visibilitychange'));
@@ -1409,6 +1413,7 @@ test('Ella kävelee huonerajojen yli, käyttää tasoa ja pysähtyy keskeytyksee
   await tap(page,'bed');
   await expect(item(page,'ella')).toHaveClass(/sleeping/);
   await nearby(page,'bed').click();
+  await click(page,'wake');
   await expect(nearby(page,'bath')).toHaveCount(0);
   await walkTo(page,52,touch);
   const before = await playerX(page);
@@ -1534,14 +1539,17 @@ test('Uusi palvelutyöntekijä odottaa ja versiot vaihtuvat yhdessä',async ({br
   test.skip(info.project.name !== 'työpöytä','Päivityksen elinkaari on sama Android-profiilissa.');
   const html = await readFile('dist/index.html','utf8');
   const worker = await readFile('dist/sw.js','utf8');
+  const dist = resolve('dist');
   let version = 1;
   const server = createServer(async (req,res) => {
     try {
       const url = new URL(req.url ?? '/','http://localhost');
-      const path = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
+      const path = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
+      const file = resolve(dist,path);
+      if (!file.startsWith(dist + sep)) { res.statusCode = 404; res.end(); return; }
       const data = path === 'index.html' ? html.replace('<main id="app">','<main id="app" data-version="'+version+'">')
         : path === 'sw.js' ? worker.replace(/(const NAME = PREFIX \+ "[^"]+)"/,'$1-v'+version+'"')
-        : await readFile('dist/'+path);
+        : await readFile(file);
       const types: Record<string,string> = {html:'text/html',js:'application/javascript',css:'text/css',svg:'image/svg+xml',webmanifest:'application/manifest+json',json:'application/json',png:'image/png'};
       res.setHeader('Content-Type',types[path.split('.').at(-1)!] ?? 'application/octet-stream');
       res.setHeader('Cache-Control','no-store');

@@ -2,7 +2,7 @@
 
 ## Tavoite ja hyväksyntä
 
-Vaihda huonetta ja siirrä hahmoja tavaroineen. Hoida kissoja ja vaihda päivävaihetta.
+Vaihda huonetta ja siirrä hahmoja tavaroineen. Hoida kissoja. Päivän vaihe vaihtuu automaattisesti [Story 18:n](18-vuorokausi-tallennus-ja-varmennus.md) mukaisesti. Se korvasi käsin vaihdettavat kellovaiheet.
 
 ## Riippuvuudet
 

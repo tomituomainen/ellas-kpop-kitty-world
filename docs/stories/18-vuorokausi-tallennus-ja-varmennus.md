@@ -1,6 +1,6 @@
 # Story 18 · Vuorokausi, tallennus ja varmennus
 
-**Tila** · Suunniteltu.
+**Tila** · Toteutettu. Ajot ja laitevarmennuksen tila on kirjattu [edistymisraporttiin](../progress.md#25122026--vuorokausi-ja-tallennus).
 
 ## Tavoite
 

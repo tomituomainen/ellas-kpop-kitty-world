@@ -20,6 +20,12 @@ Kellon vieressä oleva **Puhelin** avaa **Soita kaverille** -valikon kaikissa hu
 
 Vieraan saapuessa huoneeseen valitaan, jääkö hän paikalleen vai kulkeeko hän hiljaa edestakaisin. Huoneen vieraat jakautuvat mahdollisimman tasan näihin kahteen ryhmään. Liikkuva vieras kulkee näkyvän huoneen lattian etualaa pitkin noin 30 sekunnissa reunasta toiseen. Liike ja kävelysuunta tallentuvat pelin mukana. Valinta ei pysäytä kävelyä, ja kohdemerkit seuraavat liikkuvia vieraita. Veto ja modaalinen ikkuna pysäyttävät kävelyn hetkeksi. Vähennetyn liikkeen tilassa rauhallinen kävely jatkuu. Noin viiden minuutin välein yksi hahmo saapuu tai lähtee. Automaattinen saapuminen tuo huoneeseen enintään neljä vierasta. Pelaaja voi kutsua lisää. Kierros odottaa vedon, valinnan ja avoimen valikon ajan. Istuvat, nukkuvat ja lavalle sijoitetut hahmot pysyvät paikoillaan. Kannettava hahmo liikkuu kantajansa mukana. Taustalta palattaessa ohitetaan väliin jääneet vuorot. Vähennetyn liikkeen tilassa hahmo siirtyy heti ja saapumisesta tai lähdöstä näkyy teksti.
 
+## Vuorokausi
+
+Uusi peli alkaa ensimmäisen päivän aamusta. Yläpalkin kello näyttää päivän numeron ja vaiheen. Aamu, päivä, ilta ja yö kestävät kukin kolme minuuttia näkyvissä olevassa pelissä. Huoneen valaistus vaihtuu vaiheen mukana. Kellon napautus kertoo ajan kulusta ja [kodin univalinnoista](home.md). Aamu alkaa yön jälkeen itsestään. Se kasvattaa päivälaskuria kerran, herättää sängyssä nukkuvan Ellan ja säilyttää huoneiden järjestelyt sekä käynnissä olevan keikan.
+
+Aika pysähtyy, kun peli piilotetaan, suljetaan tai keskeytetään. Pelitoimet, vaiheen vaihtuminen ja sivulta poistuminen tallentavat päivän numeron ja päivän alusta kuluneen ajan. Peli jatkuu tallennetusta kohdasta myös offline-tilassa.
+
 ## Yhteiset kohteet
 
 | Sääntö | Siirrettävä | Kohde | Ehto ja kapasiteetti | Tulos tai hylkäys |

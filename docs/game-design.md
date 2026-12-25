@@ -13,7 +13,7 @@ Neljä kiinteää huonetta, ensisijaisesti vaakasuunnassa, responsiivisella skaa
 | Ellan koti | Sänky, vaatekaappi, peili, pesunurkkaus, kissanpeti ja puhelin | Pukeutuminen, peseytyminen, syöminen, nukkuminen ja vieraiden kutsuminen |
 
 ## Vuorokausirytmi (P0)
-Pelaaja vaihtaa vaihetta aurinko-, kuu- tai kellopainikkeella ilman oikeaa odottelua. Kuvitteelliset ajat: 08.00 herääminen, 10.00 kahvila, 17.00 valmistelut, 19.00 konsertti, 22.00 sulkeminen, 23.00 uni. Vaihe muuttaa tunnelmaa, mahdollisia vierailijoita ja vihjeitä, muttei estä vapaata leikkiä. Sängyssä nukkumisen jälkeen pelaaja valitsee heräämisen tai seuraavan päivän; estä päivän vaihtuminen kahdesti. Sotkut ja järjestelyt säilyvät. Kahvilan avaamiselle/sulkemiselle ja keikan käynnistämiselle on omat ohjaimet. Päivä- ja yötunnelma toimii myös ilman aikataulun noudattamista.
+Näkyvässä pelissä vuorokausi etenee aamusta päivään, iltaan ja yöhön. Kukin vaihe kestää kolme minuuttia. Vaihe muuttaa valaistusta, ja kaikkia leikkejä voi jatkaa ympäri vuorokauden. Sängyn univalinnoista Ella voi herätä samana päivänä tai aloittaa uuden aamun. Sotkut, järjestelyt ja käynnissä oleva keikka säilyvät päivän vaihtuessa. Katso [Story 18](stories/18-vuorokausi-tallennus-ja-varmennus.md).
 
 ## Kahvila ja keittiö
 P0: vedä ruokaa tai juomaa hahmolle tai pöydälle, istuta vieraita, näe yksinkertainen toivekupla ja iloinen reaktio, täydennä tarjoiluvarastoa, valmista vähintään muutama resepti laitteilla, pese käytössä likaantuneet astiat ja palauta ne säilytykseen. Asiakkaat saapuvat ja lähtevät ovesta tai vierailijaohjaimella; artistin voi tuoda kahvilaan. Ei jonotusrangaistuksia.

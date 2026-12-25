@@ -571,6 +571,7 @@ test('Lähitoiminto vaatii oikean tason, sijainnin ja vapaan paikan', () => {
 test('Vuorokausi vaihtuu täsmälleen vaiherajoilla ja uusi aamu säilyttää leikit', () => {
   const game = newGame();
   enterRoom(game,'stage');
+  assert.ok(drag(game,'ella','platform').changed);
   assert.ok(toggleConcert(game).changed);
   assert.ok(toggleConfetti(game).changed);
   enterRoom(game,'home');
@@ -606,6 +607,7 @@ test('Kuusi vanhaa kellovaihetta ja kesken vaiheen tallennettu peliaika palautuv
   enterRoom(game,'home');
   assert.ok(playAtHome(game,'bed').changed);
   game.day = 7;
+  const entities = readSave({getItem: () => JSON.stringify(game)}).game.entities;
   for (const [phase,expected] of [0,1,1,2,2,3].entries()) {
     const raw = JSON.stringify({...game,version:1,phase,slept:true,dayElapsed:undefined});
     const restored = readSave({getItem: () => raw}).game;
@@ -613,7 +615,7 @@ test('Kuusi vanhaa kellovaihetta ja kesken vaiheen tallennettu peliaika palautuv
     assert.equal(restored.day,7);
     assert.equal(restored.dayElapsed,expected * PHASE_DURATION);
     assert.equal(restored.room,'home');
-    assert.deepEqual(restored.entities,game.entities);
+    assert.deepEqual(restored.entities,entities);
   }
   advanceDayTime(game,2 * PHASE_DURATION + 1250.5);
   assert.equal(readSave({getItem: () => JSON.stringify(game)}).game.dayElapsed,game.dayElapsed);

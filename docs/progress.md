@@ -1,5 +1,19 @@
 # Edistyminen
 
+## 25.12.2026 · Vuorokausi ja tallennus
+
+[Story 18](stories/18-vuorokausi-tallennus-ja-varmennus.md) toi automaattisen 12 minuutin vuorokauden. Yläpalkki ja valaistus vaihtuvat kolmen minuutin välein. Kodin sängystä voi herätä kesken päivän tai aloittaa uuden aamun. Päivänvaihto säilyttää tavaroiden paikat ja käynnissä olevan keikan.
+
+Tallennusversio 2 säilyttää päivän numeron ja kuluneen peliajan. Vanhat kellovaiheet muunnetaan vastaavan vaiheen alkuun. Kellon kuluminen keskeytetään näkyvyys- ja elinkaaritapahtumista. Yli viiden sekunnin mittauskatkos ohitetaan myös silloin, kun selain ei ilmoita keskeytyksestä.
+
+`npm.cmd run check` läpäisi lintin, 158 tila- ja sääntötestiä sekä tuotantokoosteen. Selaimessa läpäisi 61 testiä ja kaksi ohitettiin selainprofiilin mukaan. Kahdessa vanhassa testissä herääminen piti päivittää käyttämään univalikkoa. Palvelutyöntekijän päivitystestin palvelin joutui purkamaan prosenttikoodatun tiedostonimen, jotta se löysi kaikki esiladattavat tiedostot. Vaakatestissä korjattiin kosketus, joka saattoi jatkua juuri avautuneen univalikon painikkeeseen. Korjatun koosteen viisi Androidin vaakatestiä läpäisivät. [Työpöytä ja pystynäkymä](../test-results/story18-korjattu/) · [Vaakanäkymä](../test-results/story18-vaaka-korjattu/)
+
+Kaikki kolme koontiajon epäonnistunutta selaintapausta läpäisivät korjattuina kohdennetuissa uusinta-ajoissa. Iltatoimien testi siirtyy keittiöön reittinuolella, jotta kiireinen testikone ei pidä kävelynäppäintä pohjassa yli seuraavan huonerajan. [Lopputarkistus](../test-results/story18-lopputarkistus/)
+
+Tarkistin ruutukaappauksista kellon, puhelimen, reunanuolien ja kävelyohjainten asettelun työpöydällä sekä Androidin pysty- ja vaakasuunnassa. Vaihepalaute näkyi myös vähennetyn liikkeen tilassa. Koontiajo tyhjensi Playwrightin oletustuloshakemistosta aiempien ajojen kuvat. Story 18:n varmennukset tallennettiin erillisiin alihakemistoihin. Fyysisen Android-laitteen kokeilu on avoin.
+
+[Paikallinen ZIP](../release/ellas-kpop-kitty-world.zip) sisältää kaikki 23 tuotantokoosteen tiedostoa. SHA-256 `7147de85173ab7e7c37886f9063f60dc731b834aafea8031e453cdf70cc521dd`.
+
 ## 25.12.2026 · Syntymäpäiväkortin konfettisade
 
 [Story 21](stories/21-syntymapaivakortin-konfettisade.md) poisti **Juhli uudestaan** -painikkeen. Konfettisade jatkuu kortin ollessa auki ja jää paikalleen vähennetyn liikkeen tilassa. Lahjan avaaminen uudestaan käynnistää syntymäpäiväkappaleen alusta. Kortin kuvitus mahtuu matalaan vaakanäkymään siten, että **Jatka leikkiä** näkyy kokonaan.
