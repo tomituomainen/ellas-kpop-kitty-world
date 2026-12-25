@@ -1,5 +1,13 @@
 # Edistyminen
 
+## 25.12.2026 · Syntymäpäiväkortin konfettisade
+
+[Story 21](stories/21-syntymapaivakortin-konfettisade.md) poisti **Juhli uudestaan** -painikkeen. Konfettisade jatkuu kortin ollessa auki ja jää paikalleen vähennetyn liikkeen tilassa. Lahjan avaaminen uudestaan käynnistää syntymäpäiväkappaleen alusta. Kortin kuvitus mahtuu matalaan vaakanäkymään siten, että **Jatka leikkiä** näkyy kokonaan.
+
+`npm.cmd run lint`, `npm.cmd test` (156 testiä) ja `npm.cmd run build` läpäisivät. Kuusi kohdennettua selaintestiä läpäisivät työpöydällä ja Androidin pystynäkymässä. Korttitesti mittasi konfetin putoamisen ja varmisti paikallaan pysyvän konfetin vähennetyn liikkeen tilassa. Lopullinen korttitesti läpäisi työpöydällä ja Androidin pysty- ja vaakanäkymässä. [Kuvakaappaukset](../test-results/story21-kortti-lopullinen/) · [Vaakanäkymä](../test-results/story21-kortti-vaaka-lopullinen/)
+
+[Paikallinen ZIP](../release/ellas-kpop-kitty-world.zip) sisältää kaikki 23 tuotantokoosteen tiedostoa. Fyysisen Android-laitteen kokeilu on avoin.
+
 ## 25.12.2026 · Lahjan ja keikan musiikki
 
 [Story 20](stories/20-lahjan-ja-keikan-musiikki.md) liitti viisi toimitettua MP3-tiedostoa paikalliseen peliin. Lahja käynnistää syntymäpäiväkappaleen. Keikan satunnaisvalikoima jatkuu huoneesta toiseen. Mykistys ja välilehden piilottaminen keskeyttävät musiikin.

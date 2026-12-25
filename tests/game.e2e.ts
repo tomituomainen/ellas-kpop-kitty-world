@@ -229,9 +229,20 @@ test('Kodin viimeistely · lahjan lähimerkki, kupla ja kiertävä hiiri', async
   if (touch) await nearby(page,'gift').tap();
   else { await page.locator('#board').focus(); await page.keyboard.press('Enter'); }
   await expect(page.getByRole('dialog')).toContainText('Hyvää 9-vuotissyntymäpäivää, Ella!');
+  await expect(page.locator('audio')).toHaveAttribute('src', /synttari-mid\.mp3$/);
+  await expect(page.getByRole('button',{name:'Juhli uudestaan'})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Jatka leikki?'})).toBeInViewport({ratio:1});
+  const confetti = page.locator('.birthday-confetti i').first();
+  await expect(confetti).toHaveCSS('animation-iteration-count','infinite');
+  const [high,low] = await animationPositions(confetti,'birthday-rain',[900,2700],false);
+  expect(low-high).toBeGreaterThan(40);
+  await screenshot(page,info.outputPath('lahjan-konfettisade.png'));
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(confetti).toHaveCSS('animation-name','none');
+  await expect(confetti).toBeVisible();
+  await screenshot(page,info.outputPath('lahjan-paikallaan-pysyva-konfetti.png'));
   await page.getByRole('button',{name:'Sulje'}).click();
   await page.reload();
-  await expect(page.locator('audio')).toHaveAttribute('src', /synttari-mid\.mp3$/);
   expect(await savedItem(page,'mouse')).toEqual(parked);
 });
 
@@ -1105,7 +1116,7 @@ test('Keikkasalin vierailut ja vaaterekki toimivat suoraan huoneesta', async ({p
 
 test('Keikka ja kuultavan musiikin elinkaari', async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
-  await applyAndroidOrientation(page,touch);
+  await cafeOrientation(page,touch);
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   await page.context().setOffline(true);
   const tracks = ['halloween', 'kesäloma', 'kultaa', 'meow', 'synttari'];
@@ -1127,12 +1138,12 @@ test('Keikka ja kuultavan musiikin elinkaari', async ({page},info) => {
   await expect(page.locator('#board')).toHaveClass(/concert/);
   await expect(audio).toHaveAttribute('src',concertTrack);
   await expect.poll(currentTime).toBeGreaterThan(.1);
-  const firstTrack = await audio.getAttribute('src');
-  await finishTrack();
   await screenshot(page,info.outputPath('ella-lavalla.png'));
   await call(page,'nova');
   await pair(page,'nova','platform');
   await pair(page,'disco','platform');
+  const firstTrack = await audio.getAttribute('src');
+  await finishTrack();
   await expect(audio).not.toHaveAttribute('src',firstTrack!);
   await expect(audio).toHaveAttribute('src',concertTrack);
   await tap(page,'stage-switch');
@@ -1170,7 +1181,9 @@ test('Keikka ja kuultavan musiikin elinkaari', async ({page},info) => {
   await expect.poll(currentTime).toBeGreaterThan(.1);
   await audio.evaluate((node: HTMLAudioElement) => { node.currentTime = 8; });
   await expect.poll(currentTime).toBeGreaterThanOrEqual(8);
-  await click(page,'party');
+  await page.getByRole('button',{name:'Jatka leikkiä'}).click();
+  if (touch) await item(page,'gift').tap();
+  else await tap(page,'gift');
   await expect.poll(currentTime).toBeLessThan(3);
   await expect.poll(currentTime).toBeGreaterThan(.1);
   await screenshot(page,info.outputPath('syntymapaivalahja.png'));
@@ -1222,7 +1235,6 @@ test('Iltatoimet, päivän vaihto, juhla ja turvallinen nollaus', async ({page},
   await expect(page.getByRole('dialog')).toContainText('Hyvää 9-vuotissyntymäpäivää, Ella!');
   await expect(page.locator('.candle')).toHaveCount(9);
   await screenshot(page,info.outputPath('syntymapaiva.png'));
-  await click(page,'party');
   await page.getByRole('button',{name:'Jatka leikkiä'}).click();
   await click(page,'settings');
   await click(page,'reset');

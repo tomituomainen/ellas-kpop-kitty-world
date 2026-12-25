@@ -6,7 +6,7 @@ Ella kuulee oman syntymäpäiväkappaleensa avatessaan lahjan. Keikkasalissa soi
 
 ## Hyväksymiskriteerit
 
-- Lahjan napautus ja lähitoiminto avaavat juhlan ja käynnistävät `synttari-mid.mp3`-kappaleen. **Juhli uudestaan** aloittaa kappaleen alusta. Juhlaääni saa etusijan käynnissä olevaan keikkamusiikkiin.
+- Lahjan napautus ja lähitoiminto avaavat juhlan ja käynnistävät `synttari-mid.mp3`-kappaleen. Juhlaääni saa etusijan käynnissä olevaan keikkamusiikkiin. [Story 21](21-syntymapaivakortin-konfettisade.md) poisti alkuperäisen **Juhli uudestaan** -painikkeen. Kappale alkaa alusta, kun lahjan avaa uudelleen.
 - Keikka valitsee kappaleen satunnaisesti tiedostoista `halloween-mid.mp3`, `kesäloma-mid.mp3`, `kultaa-mid.mp3` ja `meow-mid.mp3`. Kappaleen päätyttyä soi toinen, kun keikka on käynnissä. Sama keikkakappale ei soi kahdesti peräkkäin.
 - Keikkamusiikki jatkuu huoneenvaihdossa. **Lopeta keikka** pysäyttää sen. Mykistys ja välilehden piilottaminen keskeyttävät toiston, joka voi jatkua samasta kohdasta. Musiikki käyttää pelin äänenvoimakkuusasetusta.
 - Viisi tiedostoa sisältyvät paikalliseen tuotantokoosteeseen ja toistuvat offline-valmiuden jälkeen. Julkaisu käsitellään erillisessä storyssa.

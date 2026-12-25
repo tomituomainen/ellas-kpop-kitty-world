@@ -1347,11 +1347,11 @@ function openPhone() {
 }
 function birthday() {
   openDialog('Hyvää 9-vuotissyntymäpäivää, Ella!',
-    '<div class="confetti" aria-hidden="true">'+Array.from({length: 30},(_, i) =>
-      '<i style="--i:'+i+';--cx:'+((i*37)%101)+'%;--cy:'+((i*23)%74)+'%"></i>').join('')+'</div>'+
+    '<div class="birthday-confetti" aria-hidden="true">'+Array.from({length: 30},(_, i) =>
+      '<i style="--i:'+i+';--column:'+(3+(i*37)%94)+'%;--rest:'+(8+(i*23)%84)+'%"></i>').join('')+'</div>'+
     '<div class="party-art">'+character('nova','glitter')+character('luna')+birthdayCake()+character('mango')+character('ella','party')+'</div>'+
     '<p>Yhdeksän kynttilää ja kokonainen maailma omaa leikkiä.</p>'+
-    '<div class="dialog-actions">'+control('Juhli uudestaan','party','gift','primary')+control('Jatka leikkiä','close')+'</div>','birthday');
+    '<div class="dialog-actions">'+control('Jatka leikkiä','close',undefined,'primary')+'</div>','birthday');
   sound.playBirthday();
 }
 function action(key: string) {
@@ -1501,13 +1501,6 @@ function action(key: string) {
       dialog.close();
       apply({text:'Tervetuloa takaisin kissakahvilaan!',changed:false});
       persist(true);
-      break;
-    case 'party':
-      if (dialog.classList.contains('birthday')) {
-        game.birthday++;
-        persist();
-        birthday();
-      }
       break;
     case 'close': dialog.close(); break;
     case 'deselect': apply({text:'Valinta peruttu.',changed:false}); break;
