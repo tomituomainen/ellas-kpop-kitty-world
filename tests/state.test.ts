@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { art, birthdayCake, character, roomArt } from '../src/art.js';
 import { catalog, definition, floorWalk, recipes, rooms, spawns, walkRooms } from '../src/content.js';
-import { assessDrop, BACKUP, SAVE, changeWalkLevel, children, cook, costumeOnElla, decode, drop, enterRoom, find, followRoute, invite, nearbyAction, newGame, nextDay, phase, playAtHome, readSave, recipeSupply, restock, returnCostume, sayGoodbye, storageItems, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useNearbyAction, useRoomAction, visitorTurn, visitors, walk, walkLevel, wearFromHomeCabinet, writeSave } from '../src/state.js';
+import { assessDrop, BACKUP, SAVE, changeWalkLevel, children, cook, costumeOnElla, decode, drop, enterRoom, find, followRoute, invite, nearbyAction, newGame, nextDay, phase, playAtHome, readSave, recipeSupply, restock, returnCostume, roamVisitors, sayGoodbye, storageItems, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useNearbyAction, useRoomAction, visitorTurn, visitors, walk, walkLevel, wearFromHomeCabinet, writeSave } from '../src/state.js';
 import type { Game } from '../src/state.js';
 import { chooseTicMove, emptyTicBoard, ticWin, validTicBoard } from '../src/tic.js';
 import type { TicCell } from '../src/tic.js';
@@ -120,14 +120,49 @@ test('Vierailukierto on deterministinen ja suojaa varatut paikat', () => {
   const sleeping = {...at(game,'mochi')};
   const twin = structuredClone(game);
   for (let turn = 0; turn < 16; turn++) {
-    const kind = turn % 2 ? 'visit' : 'step';
-    assert.deepEqual(visitorTurn(game,kind,turn),visitorTurn(twin,kind,turn));
+    assert.deepEqual(visitorTurn(game,turn),visitorTurn(twin,turn));
     assert.deepEqual(game,twin);
     assert.deepEqual(at(game,'mochi'),sleeping);
     assert.ok(visitors(game).filter(item => item.room === 'home').length <= 4);
   }
   for (const item of visitors(game)) invite(game,item.id);
   assert.ok(visitors(game).filter(item => item.room === 'home').length > 4);
+});
+
+test('Vieraiden liike jakautuu, kääntyy ja suojaa varatut paikat', () => {
+  const game = newGame();
+  const mango = at(game,'mango');
+  const noki = at(game,'noki');
+  assert.equal(mango.roam,-1);
+  assert.equal(noki.roam,0);
+  assert.ok(invite(game,'aava').changed);
+  assert.notEqual(at(game,'aava').roam,0);
+  assert.ok(invite(game,'sumi').changed);
+  assert.equal(at(game,'sumi').roam,0);
+  assert.ok(drag(game,'aava','chair').changed);
+  const aava = {...at(game,'aava')};
+  Object.assign(mango,{x:93,y:88});
+  roamVisitors(game,15_000);
+  assert.equal(mango.x,50);
+  roamVisitors(game,15_000);
+  assert.equal(mango.x,7);
+  assert.equal(mango.roam,1);
+  roamVisitors(game,15_000);
+  assert.equal(mango.x,50);
+  assert.equal(noki.x,22);
+  assert.deepEqual(at(game,'aava'),aava);
+  assert.ok(drag(game,'mango','petbed').changed);
+  assert.equal(roamVisitors(game,1_000).length,0);
+  enterRoom(game,'stage');
+  assert.notEqual(at(game,'disco').roam,0);
+  assert.ok(drag(game,'disco','platform').changed);
+  assert.ok(!roamVisitors(game,1_000).some(item => item.id === 'disco'));
+  assert.equal(decode(JSON.stringify(game))?.entities.find(item => item.id === 'mango')?.roam,1);
+  const legacy = structuredClone(game);
+  for (const item of legacy.entities) delete item.roam;
+  const restored = decode(JSON.stringify(legacy))!;
+  assert.ok(visitors(restored).every(item => item.roam !== undefined));
+  assert.equal(at(restored,'mango').pose,'sleep');
 });
 
 test('Tallennemigraatio poistaa seinäpuhelimen ja vierailuovet', () => {

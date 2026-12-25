@@ -4,12 +4,18 @@ import { Sounds } from './audio';
 import { chooseTicMove, emptyTicBoard, ticWin } from './tic';
 import { cafeSlots, definition, kitchenCrumbs, kitchenShelfSlots, kitchenSpill, phases, recipes, rooms, stageLights, walkRooms } from './content';
 import type { Def, Room } from './content';
-import { assessDrop, canChangeWalkLevel, canMove, canSayGoodbye, changeWalkLevel, children, cook, costumeKinds, costumeOnElla, drop, enterRoom, fillingPair, find, followRoute, hasPerformer, invite, isCostume, isHomeClothing, isOnKitchenToolShelf, itemKind, nearbyAction, neighborRoom, newGame, nextDay, phase, playAtHome, readSave, recipeState, recipeSupply, restock, returnCostume, sayGoodbye, serving, stageSeatX, stopHomePlay, storageItems, takeKitchenInput, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useRoomAction, visitors, visitorTurn, walk, walkLevel, wearFromHomeCabinet, wornCostume, writeSave } from './state';
+import { assessDrop, BACKUP, canChangeWalkLevel, canMove, canSayGoodbye, changeWalkLevel, children, cook, costumeKinds, costumeOnElla, drop, enterRoom, fillingPair, find, followRoute, hasPerformer, invite, isCostume, isHomeClothing, isOnKitchenToolShelf, itemKind, nearbyAction, neighborRoom, newGame, nextDay, phase, playAtHome, readSave, recipeState, recipeSupply, restock, returnCostume, roamVisitors, SAVE, sayGoodbye, serving, stageSeatX, stopHomePlay, storageItems, takeKitchenInput, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useRoomAction, visitors, visitorTurn, walk, walkLevel, wearFromHomeCabinet, wornCostume, writeSave } from './state';
 import type { Effect, Entity, Result, Side } from './state';
 
 const app = document.querySelector<HTMLElement>('#app')!;
+const observedSaves = new Map<string,string | null>();
 const loaded = readSave({
-  getItem: key => localStorage.getItem(key),
+  getItem: key => {
+    const value = localStorage.getItem(key);
+    observedSaves.set(key,value);
+    if (key === SAVE) observedSaves.set(BACKUP,localStorage.getItem(BACKUP));
+    return value;
+  },
 });
 let game = loaded.game;
 let lastSaved = JSON.stringify(game);
@@ -79,7 +85,13 @@ function persist(reset = false) {
   resetPending ||= reset;
   const snapshot = JSON.stringify(game);
   if (!resetPending && snapshot === lastSaved) return;
-  if (writeSave({ getItem: key => localStorage.getItem(key), setItem: (key,value) => localStorage.setItem(key,value) }, game, resetPending)) {
+  if (writeSave({
+    getItem: key => localStorage.getItem(key),
+    setItem: (key,value) => {
+      localStorage.setItem(key,value);
+      observedSaves.set(key,value);
+    },
+  }, game, resetPending)) {
     lastSaved = snapshot;
     resetPending = false;
   } else {
@@ -476,17 +488,21 @@ function placeSprite(button: HTMLElement, item: Entity, x: number, y: number) {
   const performer = item.def === 'mic' && item.link === 'carry' ? find(game,item.parent!) ?? item : item;
   button.classList.toggle('performing', performer.room === 'stage' &&
     ((performer.parent === 'platform' && performer.link === 'seat') || (performer.id === 'ella' && walkLevel(performer) === 'back')));
+  moveSprite(button,item,x,y);
+  if (item.room === 'cafe' || item.room === 'kitchen') {
+    button.style.setProperty('--size', cafeSize(item)+'px');
+    const anchor = canMove(item) ? cafeAnchor(item) : undefined;
+    if (anchor) button.style.setProperty('--anchor', (-anchor * 100)+'%');
+  }
+}
+
+function moveSprite(button: HTMLElement, item: Entity, x: number, y: number) {
   button.style.setProperty('--x', x+'%');
   button.style.setProperty('--y', y+'%');
   const layer = item.id === 'home-mat' ? 100 : itemKind(item) === 'home-play' ? 215 :
     item.id === 'stage-switch' ? 106 : item.id === kitchenCrumbs[0] ? 112 : item.id === 'ella' && !item.parent ? 117
     : canMove(item) ? 120+Math.round(y)+(item.link === 'carry' ? 100 : 0) : Math.round(y);
   button.style.zIndex = String(item.link === 'topping' ? 350 : ['display','store','input','output'].includes(item.link ?? '') ? 250 : layer);
-  if (item.room === 'cafe' || item.room === 'kitchen') {
-    button.style.setProperty('--size', cafeSize(item)+'px');
-    const anchor = canMove(item) ? cafeAnchor(item) : undefined;
-    if (anchor) button.style.setProperty('--anchor', (-anchor * 100)+'%');
-  }
 }
 
 function positionEllaMarker(marker: HTMLElement, node: HTMLElement) {
@@ -1141,14 +1157,14 @@ function stepWalk(now: number) {
   lastStep = now;
   walkFrame = requestAnimationFrame(stepWalk);
 }
-function stopWalking(input?: string | number) {
+function stopWalking(input?: string | number, save = true) {
   if (input === undefined) heldDirections.clear();
   else heldDirections.delete(input);
   if (heldDirections.size) return;
   cancelAnimationFrame(walkFrame);
   walkFrame = 0;
   sprites.querySelector('.player')?.classList.remove('walking');
-  persist();
+  if (save) persist();
 }
 function startWalking(key: string, input?: string | number) {
   if (drag || dialog.open || document.hidden) return;
@@ -1198,7 +1214,7 @@ window.addEventListener('keyup', event => {
   if (heldDirections.has(event.key)) stopWalking(event.key);
 });
 window.addEventListener('blur', () => {
-  stopWalking();
+  saveOnLeave();
   cancelDrag();
 });
 walkControls.addEventListener('pointerdown', event => {
@@ -1568,32 +1584,53 @@ dialog.addEventListener('input',event => {
     persist();
   }
 });
-let nextStep = performance.now() + 30_000;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let lastRoam = performance.now();
+function positionRoamingVisitor(item: Entity) {
+  const node = sprites.querySelector<HTMLElement>('[data-item="'+item.id+'"]');
+  if (node) moveSprite(node,item,...position(item));
+  for (const carried of children(game,item.id,'carry')) positionRoamingVisitor(carried);
+}
+
+const visitorActivityPaused = () => document.hidden || drag || selected || dialog.open || recipeDevice || fridgeOpen;
+window.setInterval(() => {
+  const now = performance.now();
+  const elapsed = Math.min(now-lastRoam,100);
+  lastRoam = now;
+  if (visitorActivityPaused() || reducedMotion.matches) return;
+  for (const item of roamVisitors(game,elapsed)) positionRoamingVisitor(item);
+},50);
+
 const visitInterval = 5 * 60_000;
 let nextVisit = performance.now() + visitInterval;
 let turn = 0;
 window.setInterval(() => {
-  if (document.hidden || drag || selected || dialog.open || walkFrame || recipeDevice || fridgeOpen) return;
+  if (visitorActivityPaused() || walkFrame) return;
   const now = performance.now();
-  if (now < nextStep && now < nextVisit) return;
-  const visiting = now >= nextVisit;
-  if (visiting) nextVisit = now + visitInterval;
-  nextStep = now + 30_000;
-  const result = visitorTurn(game,visiting ? 'visit' : 'step',turn++);
-  if (result.changed) apply(result.text ? result : {...result,text:feedback.textContent ?? ''},'',false);
+  if (now < nextVisit) return;
+  nextVisit = now + visitInterval;
+  const result = visitorTurn(game,turn++);
+  if (result.changed) apply(result,'',false);
 },1000);
+function saveOnLeave() {
+  stopWalking(undefined,false);
+  // Älä kirjoita taustalle jäävän näkymän sijainteja uudemman tallenteen päälle.
+  try {
+    if ([SAVE,BACKUP].every(key => localStorage.getItem(key) === observedSaves.get(key))) persist();
+  } catch { /* Tallennus voi olla estetty selaimen asetuksissa. */ }
+}
+
 document.addEventListener('visibilitychange', () => {
   quiet = document.hidden;
   if (quiet) {
-    stopWalking();
     cancelDrag();
-    persist();
+    saveOnLeave();
   }
-  nextStep = performance.now() + 30_000;
+  lastRoam = performance.now();
   nextVisit = performance.now() + visitInterval;
   draw();
 });
-window.addEventListener('pagehide', () => { sound.stop(); stopWalking(); });
+window.addEventListener('pagehide', () => { sound.stop(); saveOnLeave(); });
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   const refreshOffline = () => {
     offlineReady = Boolean(navigator.serviceWorker.controller);

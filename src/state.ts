@@ -11,6 +11,7 @@ const homePoses: readonly HomePose[] = ['read','handstand','swing'];
 export type Entity = {
   id: string; def: Def; room: Room; x: number; y: number; size?: number;
   parent?: string; link?: Link; slot?: number; fill?: Fill;
+  roam?: -1 | 0 | 1;
   outfit?: Def; dirty?: boolean; pasted?: true; pose?: 'sleep' | 'sit' | 'play' | 'wash' | 'teeth' | HomePose;
 };
 export type Game = {
@@ -87,6 +88,7 @@ export function newGame(): Game {
       ...(definition(def).kind === 'person' ? { outfit: outfitFor(def) } : {}),
     })),
   };
+  initializeRoaming(game);
   stockKitchen(game, true);
   restock(game);
   const rack = find(game,'rack')!;
@@ -133,7 +135,9 @@ function detach(item: Entity) {
 }
 
 function updateRoom(game: Game, item: Entity, room: Room) {
+  const entering = item.room !== room;
   item.room = room;
+  if (entering && isVisitor(item)) chooseRoaming(game,item);
   for (const child of children(game, item.id)) updateRoom(game, child, room);
 }
 
@@ -849,7 +853,20 @@ export function restock(game: Game): Result {
   return okay('Baaritiskillä on vettä!',bar.id,'stock');
 }
 
-export const visitors = (game: Game) => game.entities.filter(item => item.id !== 'ella' && characters.has(itemKind(item)));
+const isVisitor = (item: Entity) => item.id !== 'ella' && characters.has(itemKind(item));
+export const visitors = (game: Game) => game.entities.filter(isVisitor);
+
+function chooseRoaming(game: Game, item: Entity) {
+  const local = visitors(game).filter(other => other !== item && other.room === item.room && other.roam !== undefined);
+  const moving = local.filter(other => other.roam !== 0).length;
+  item.roam = moving * 2 > local.length ? 0 : item.x > 50 ? -1 : 1;
+}
+
+function initializeRoaming(game: Game) {
+  for (const item of visitors(game)) {
+    if (item.roam === undefined) chooseRoaming(game,item);
+  }
+}
 export const canSayGoodbye = (game: Game, item: Entity | undefined) =>
   !!item && item.room === game.room && item.id !== 'ella' && characters.has(itemKind(item));
 
@@ -865,8 +882,8 @@ function visitPoint(game: Game, item: Entity, room: Room, side: Side, allowCrowd
 
 function moveVisitor(game: Game, item: Entity, room: Room, point: readonly [number,number]) {
   detach(item);
-  updateRoom(game,item,room);
   [item.x,item.y] = point;
+  updateRoom(game,item,room);
 }
 
 function arrive(game: Game, item: Entity, allowCrowd: boolean): Result {
@@ -897,21 +914,30 @@ export function sayGoodbye(game: Game, id: string, side: Side, automatic = false
 const freeVisitor = (item: Entity) => !item.parent && !['sit','sleep'].includes(item.pose ?? '');
 const rotating = (items: Entity[], turn: number) => [...items.slice(turn % items.length),...items.slice(0,turn % items.length)];
 
-export function visitorTurn(game: Game, kind: 'step' | 'visit', turn: number): Result {
+export function roamVisitors(game: Game, elapsedMs: number) {
+  const {left,right} = floorWalk;
+  const distance = (right-left) * elapsedMs / 30_000;
+  const moved: Entity[] = [];
+  if (!(distance > 0) || !Number.isFinite(distance)) return moved;
+  for (const item of visitors(game)) {
+    if (item.room !== game.room || !item.roam || !freeVisitor(item)) continue;
+    const lane = clamp(item.y,86,floorWalk.y);
+    if (item.y !== lane) {
+      item.y += clamp(lane-item.y,-distance,distance);
+    } else {
+      const edge = item.roam < 0 ? left : right;
+      item.x = clamp(item.x + distance * item.roam,left,right);
+      if (item.x === edge) item.roam = item.roam === -1 ? 1 : -1;
+    }
+    moved.push(item);
+  }
+  return moved;
+}
+
+export function visitorTurn(game: Game, turn: number): Result {
   const all = visitors(game);
   const local = all.filter(item => item.room === game.room);
   const free = local.filter(freeVisitor);
-  if (kind === 'step') {
-    for (const item of rotating(free,turn)) {
-      const offsets = turn % 2 ? [-8,8] : [8,-8];
-      const points = offsets.map(dx => [clamp(item.x+dx,8,92),item.y] as const).filter(([x]) => Math.abs(x-item.x) >= 4);
-      const point = freeVisitPoint(game,item,game.room,points);
-      if (!point) continue;
-      moveVisitor(game,item,game.room,point);
-      return {...okay(''),motion:{id:item.id}};
-    }
-    return no('');
-  }
   if (local.length < 4) {
     for (const item of rotating(all.filter(item => item.room !== game.room && freeVisitor(item)),turn)) {
       const result = arrive(game,item,false);
@@ -1026,6 +1052,7 @@ export function decode(raw: string | null): Game | undefined {
       if (!item || typeof item.id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(item.id) || ids.has(item.id) || !Object.hasOwn(catalog, item.def) ||
           !roomExists(item.room) || !validCoordinate(item.x) || !validCoordinate(item.y) ||
           (item.size !== undefined && (!validCoordinate(item.size) || item.size < 5 || item.size > 55)) ||
+          (item.roam !== undefined && (!isVisitor(item) || ![-1,0,1].includes(item.roam))) ||
           (item.pose !== undefined && !['sleep','sit','play','wash','teeth',...homePoses].includes(item.pose)) ||
           (item.dirty !== undefined && (typeof item.dirty !== 'boolean' || definition(item.def).kind !== 'dish')) ||
           (item.pasted !== undefined && (item.pasted !== true || item.def !== 'brush')) ||
@@ -1153,6 +1180,7 @@ export function decode(raw: string | null): Game | undefined {
         slots.add(key);
       }
     }
+    initializeRoaming(game);
     return game;
   } catch {
     return undefined;

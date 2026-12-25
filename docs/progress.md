@@ -1,5 +1,13 @@
 # Edistyminen
 
+## 25.12.2026 · Vieraiden rauhallinen kävely
+
+Vieras saa saapuessaan paikallaan pysyvän tai edestakaisin kävelevän tavan huoneen vierasjakauman perusteella. Kävelijä ylittää etualan noin 30 sekunnissa. Istujat, nukkujat ja lavalle sijoitetut pysyvät paikoillaan. Liike on äänetön ja pysähtyy myös hahmoa valittaessa, vedettäessä tai vähennetyn liikkeen tilassa. Selaimesta poistuva näkymä suojaa toisessa näkymässä vaihdetun pelitallenteen ja varmuuskopion. [Story 17](stories/17-ellan-liikkuminen-ja-vierailut.md)
+
+`npm.cmd run lint`, `npm.cmd test` (155 testiä) ja `npm.cmd run build` läpäisivät. Laajassa selainajossa läpäisi 39 testiä ja kaksi ohitettiin selainprofiilin perusteella. Ajon 19 epäonnistunutta tapausta läpäisivät kohdennetuissa uusinta-ajoissa tallennus- ja testikorjausten jälkeen. Kaksi Androidin vaakanäkymän testiä läpäisi. Ruudulta tarkistettiin lähtö- ja kävelysijainti työpöydällä sekä Androidin pysty- ja vaakasuunnassa. Fyysisen Android-laitteen kokeilu on avoin. [Työpöytä ja pystynäkymä](../test-results/story17-kavely-lopullinen/) · [Vaakanäkymä](../test-results/story17-kavely-vaaka/)
+
+[Paikallisen ZIP-paketin](../release/ellas-kpop-kitty-world.zip) kaikki 18 tiedostoa täsmäävät tuotantokoosteeseen. SHA-256 `88285517694fccb6be0274df6aedc23b48d3561f7340954059a650ca8bb3eaab`.
+
 ## 25.12.2026 · Äänien ja kahvilan alkutilan korjaus
 
 Uuden pelin vitriinissä on koko seitsemän tavaran valikoima. Kahvilan lattian vasemmassa laidassa on erillinen tyhjä ruokakuppi. Onnistuneeseen toimintaan ilman omaa ääntä lisättiin kilahdus. Ellan pelkkä siirtyminen säilyi hiljaisena. Uusi naukaisu kestää 2,04 s, uniääni 2,65 s ja ruokailuääni 1,52 s. [Story 19](stories/19-huonetoiminnot-ja-aanipalaute.md)

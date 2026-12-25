@@ -183,17 +183,28 @@ test('Kodin viimeistely · lahjan lähimerkki, kupla ja kiertävä hiiri', async
   const touch = info.project.name === 'android-emulaatio';
   await cafeOrientation(page,touch);
   await room(page,'home');
+  await walkTo(page,52,touch);
   await expect(nearby(page,'gift')).toHaveCount(0);
+  await page.evaluate(() => {
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function(...args) {
+      const motion = animate.apply(this,args);
+      if (motion.id === 'mouse-orbit') motion.pause();
+      return motion;
+    };
+  });
   await useMark(page,'mouse','luna',touch);
   const track = await item(page,'mouse').locator('.figure').evaluate(node => {
     const motion = node.getAnimations().find(animation => animation.id === 'mouse-orbit');
     if (!motion) throw new Error('Hiiren kiertoliike puuttuu.');
     motion.pause();
-    return [150,340,525,720,900].map(time => {
+    const points = [150,340,525,720,900].map(time => {
       motion.currentTime = time;
       const {x,y} = node.getBoundingClientRect();
       return {x,y};
     });
+    motion.finish();
+    return points;
   });
   for (const axis of ['x','y'] as const) {
     const values = track.map(point => point[axis]);
@@ -205,6 +216,7 @@ test('Kodin viimeistely · lahjan lähimerkki, kupla ja kiertävä hiiri', async
   await walkTo(page,83,touch);
   await stepDepth(page,'ArrowUp',touch);
   await expect(nearby(page,'gift')).toHaveCount(0);
+  await page.addStyleTag({content:'.soap-bubble { animation-play-state: paused; }'});
   if (touch) await nearby(page,'bath').tap();
   else await nearby(page,'bath').click();
   const bubble = page.locator('.soap-bubble');
@@ -246,8 +258,8 @@ test('Kodin leikit, puhelin ja vierailu reunanuolesta', async ({page},info) => {
   await expect(item(page,'home-book')).toHaveAttribute('data-page','1');
   await press(item(page,'home-book'));
   await expect(item(page,'home-book')).toHaveAttribute('data-page','2');
-  const aava = await savedItem(page,'aava');
   await press(control(page,'phone'));
+  const aava = await savedItem(page,'aava');
   await expect(page.getByRole('dialog')).toHaveAccessibleName('Soita kaverille');
   await expect(page.getByRole('button',{name:'Huoneet',exact:true})).toHaveCount(0);
   await press(control(page,'call:aava'));
@@ -324,11 +336,11 @@ test('Story 17 · avoin puhelin ja taustalla vietetty aika pysäyttävät vierai
   await page.clock.runFor(1100);
   expect(await save(page)).not.toEqual(initial);
   expect(await page.locator('.sprite-cat, .sprite-person').count()).toBe(4);
-  const recent = await save(page);
   await page.evaluate(() => {
     Object.defineProperty(document,'hidden',{value:true,configurable:true});
     document.dispatchEvent(new Event('visibilitychange'));
   });
+  const recent = await save(page);
   await page.clock.fastForward(400_000);
   await page.evaluate(() => {
     Object.defineProperty(document,'hidden',{value:false,configurable:true});
@@ -336,6 +348,34 @@ test('Story 17 · avoin puhelin ja taustalla vietetty aika pysäyttävät vierai
   });
   await page.clock.runFor(1100);
   expect(await save(page)).toEqual(recent);
+});
+
+test('Vieraat liikkuvat rauhassa ja pysähtyvät valintaan tai petiin', async ({page},info) => {
+  await cafeOrientation(page,info.project.name === 'android-emulaatio');
+  await page.clock.install();
+  await page.reload();
+  const x = (id: string) => item(page,id).evaluate(node => Number.parseFloat(node.style.getPropertyValue('--x')));
+  const start = await x('mango');
+  const resting = await x('noki');
+  await screenshot(page,info.outputPath('vieras-alkupaikassa.png'));
+  await page.clock.runFor(7_000);
+  expect(await x('mango')).toBeLessThan(start - 8);
+  expect(await x('noki')).toBe(resting);
+  await screenshot(page,info.outputPath('vieras-kavelee.png'));
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const reduced = await x('mango');
+  await page.clock.runFor(2_000);
+  expect(await x('mango')).toBe(reduced);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await item(page,'mango').press('Enter');
+  const selected = await x('mango');
+  await page.clock.runFor(2_000);
+  expect(await x('mango')).toBe(selected);
+  await marker(page,'petbed').press('Enter');
+  const bed = await x('mango');
+  await page.clock.runFor(3_000);
+  expect(await x('mango')).toBe(bed);
+  await expect(item(page,'mango')).toHaveAttribute('data-pose','sleep');
 });
 
 test('Story 17 · vieras liikkuu reunalta ja vähennetty liike näyttää palautteen', async ({page}) => {
@@ -423,6 +463,7 @@ test('Kodin pelipalaute · risti-nolla toimii offline-tilassa', async ({page,con
 test('Vapaa leikki kahvilassa · pöytätaso, matto ja hylkäykset', async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
   await cafeOrientation(page,touch);
+  await page.emulateMedia({reducedMotion:'reduce'});
   await bringLuna(page);
   await fixture(page,'counter').click();
   await fixture(page,'cafe-entrance').click();
@@ -657,9 +698,10 @@ test('Vapaa leikki kahvilassa · vitriini, WC, vieras ja offline', async ({page,
   await screenshot(page,info.outputPath('kissa-wc.png'));
   await useMark(page,'aava','door',touch);
   await expect(cafeStatus(page)).toHaveText('WC-käynti tehty!');
+  expect(await savedItem(page,'aava')).toMatchObject({x:12,y:72});
   await screenshot(page,info.outputPath('vieras-wc.png'));
   await page.reload();
-  expect(await savedItem(page,'aava')).toMatchObject({x:12,y:72});
+  expect(await savedItem(page,'aava')).toMatchObject({room:'cafe'});
   await walkTo(page,12,touch);
   await stepDepth(page,'ArrowUp',touch);
   await nearby(page,'door').click();
@@ -1162,7 +1204,7 @@ test('Tuotantoversio ja äänet toimivat ilman verkkoa', async ({page,context},i
   await nearby(page,'bed').click();
   await expect(item(page,'ella')).toHaveClass(/sleeping/);
   await room(page,'cafe');
-  await pair(page,'catfood','mango');
+  await useMark(page,'catfood','mango',info.project.name === 'android-emulaatio');
   await expect(message(page)).toContainText('maiskuttelee');
   for (const [id, source, target, exits] of [
     ['cafe','yarn','mango',['right']], ['kitchen','dough','oven',['left','right']],
