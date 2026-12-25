@@ -1,10 +1,22 @@
 # Edistyminen
 
+## 25.12.2026 · Worker-kello ja jatkuva konfetti
+
+Vuorokausikellon ajastin lähettää monotonisia aikaleimoja omasta Web Workerista. Käyttöliittymä päivittää pelitilan aikaleimojen mukaan. Ennen nollausta tai tuoreempaa näytettä muodostuneet viestit ohitetaan. Näkyvä peli kerää aikaa myös valikkojen ollessa auki. Piilossa tai sivulta poissa kulunut aika ohitetaan. Jos selaimessa ei voi käynnistää työntekijää, kello käyttää tavallista selainajastinta.
+
+Kortin konfetti sataa heti avattaessa ja koko kortin aukiolon ajan myös vähennetyn liikkeen tilassa. Kortin käynnistys- ja pysäytyspainikkeet poistettiin.
+
+`npm.cmd run lint`, `npm.cmd test` (158 testiä) ja `npm.cmd run build` läpäisivät. Työpöydän ja Androidin pystyemulaation 10 kohdennettua selaintestiä sekä Androidin vaakaemulaation kolme testiä läpäisivät. Työntekijän aikaleimoja saapui 1,25 sekunnin pääsäie-eston ajalta. Kello päivittyi eston jälkeen, ja työntekijä latautui myös offline-uudelleenlatauksessa. Konfetin liike mitattiin sekä tavallisessa että vähennetyn liikkeen tilassa. [Työpöytä ja pystynäkymä](../test-results/worker-vuorokausi/) · [Vaakanäkymä](../test-results/worker-vuorokausi-vaaka/)
+
+Oikealla selaimen kellolla Android-emulaatio näytti nollauksen jälkeen kello 07.00 noin 30 sekunnissa ja kello 08.00 noin 60 sekunnissa ilman pelitoimia. Puhelimen ollessa auki kello eteni 09.00:aan noin 90 sekunnissa. Fyysisen Android-laitteen kokeilu on avoin. [Oikean ajan ajo](../test-results/worker-oikea-aika/puhelin-kello-09.png)
+
+[Paikallinen ZIP](../release/ellas-kpop-kitty-world.zip) sisältää 24 tuotantotiedostoa, mukana kelloa ajava työntekijä. Kaikki tiedostot täsmäävät tuotantokoosteeseen. SHA-256 `2bf58ff3715cac5ae8002eefa01b50e4beabe223c607a49afcc032a138e73d18`.
+
 ## 25.12.2026 · Kellonaika ja syntymäpäiväkortin sade
 
 Kello näyttää alkaneen pelitunnin, esimerkiksi **Päivä 1 · Aamu 06.00**. Näkyvissä pelattu minuutti vie kelloa kaksi tuntia eteenpäin. Hidas ajastinkutsu laskee mukaan kuluneen ajan. Aiemmalla koosteella kolmen minuutin ohjattu ajastinkatkos jätti näkyvän pelin aamuun. Taustalle siirtyminen ja sovelluksen keskeytys katkaisevat ajan kertymisen edelleen.
 
-Kortin sateen värit erottuvat aiempaa vahvemmin. Vähennetyn liikkeen tilassa kortti avautuu paikallaan pysyvällä konfetilla. **Käynnistä konfettisade** ja **Pysäytä konfettisade** ohjaavat liikettä kortin sisällä.
+Kortin sateen värit erottuivat aiempaa vahvemmin. Tässä versiossa vähennetyn liikkeen tila tarjosi painikkeet **Käynnistä konfettisade** ja **Pysäytä konfettisade**. [Jatkuva sade](#25122026--worker-kello-ja-jatkuva-konfetti) korvasi painikkeet.
 
 Androidin pystyemulaatiossa tuotantokooste vaihtoi ilman pelitoimia aamusta päivään kello 12.00 noin 180 sekunnissa selaimen todellisella kellolla. Ohjatulla ajalla tarkistettiin 30 sekunnin tuntirajat, pitkä ajastinkatkos ja pelin jatkuminen offline-uudelleenlatauksen jälkeen. [Kolmen minuutin ajo](../test-results/kello-oikea-aika/kolme-minuuttia.png)
 

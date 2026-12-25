@@ -245,14 +245,10 @@ test('Kodin viimeistely · lahjan lähimerkki, kupla ja kiertävä hiiri', async
   expect(await movement()).toBeGreaterThan(6);
   await screenshot(page,info.outputPath('lahjan-konfettisade.png'));
   await page.emulateMedia({reducedMotion:'reduce'});
-  await expect(confetti).toHaveCSS('animation-name','none');
-  expect(await movement()).toBe(0);
-  await screenshot(page,info.outputPath('lahjan-paikallaan-pysyva-konfetti.png'));
-  await page.getByRole('button',{name:'Käynnistä konfettisade'}).click();
+  await expect(page.getByRole('dialog').getByRole('button')).toHaveCount(2);
+  await expect(confetti).toHaveCSS('animation-iteration-count','infinite');
   expect(await movement()).toBeGreaterThan(6);
-  await screenshot(page,info.outputPath('lahjan-konfettisade-valittu.png'));
-  await page.getByRole('button',{name:'Pysäytä konfettisade'}).click();
-  await expect(confetti).toHaveCSS('animation-name','none');
+  await screenshot(page,info.outputPath('lahjan-konfettisade-vahennetty-liike.png'));
   await page.getByRole('button',{name:'Sulje'}).click();
   await page.reload();
   expect(await savedItem(page,'mouse')).toEqual(parked);
@@ -1274,11 +1270,27 @@ test('Iltatoimet, päivän vaihto, juhla ja turvallinen nollaus', async ({page},
   await expect(message(page)).toContainText('ei voitu avata');
 });
 
+async function installDayClockTestTime(page: Page) {
+  await page.clock.install();
+  await page.addInitScript(() => {
+    // Playwrightin ohjattu aika koskee sivua. Säilytä työntekijän aidot viestit
+    // ja anna niille testissä sama aikajana kuin sivun tallennustoimille.
+    window.Worker = class extends Worker {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url,options);
+        if (options?.name === 'day-clock') this.addEventListener('message', event => {
+          Object.defineProperty(event,'data',{value:performance.timeOrigin + performance.now()});
+        });
+      }
+    };
+  });
+}
+
 test('Vuorokausi etenee kaksi tuntia minuutissa myös näkyvän ajastinkatkoksen jälkeen', async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
   await applyAndroidOrientation(page,touch);
   if (touch && !androidLandscape) await page.setViewportSize({width:360,height:800});
-  await page.clock.install();
+  await installDayClockTestTime(page);
   await page.reload();
   const clock = control(page,'clock');
   await expect(clock).toHaveText('Päivä 1 · Aamu 06.00');
@@ -1293,6 +1305,64 @@ test('Vuorokausi etenee kaksi tuntia minuutissa myös näkyvän ajastinkatkoksen
   await expect(control(page,'phone')).toBeInViewport({ratio:1});
   await expect(control(page,'settings')).toBeInViewport({ratio:1});
   await screenshot(page,info.outputPath('kello-12.png'));
+  await click(page,'settings');
+  await click(page,'reset');
+  await click(page,'reset-confirm');
+  await expect(clock).toHaveText('Päivä 1 · Aamu 06.00');
+  await page.clock.fastForward(30_000);
+  await expect(clock).toHaveText('Päivä 1 · Aamu 07.00');
+  await click(page,'phone');
+  await page.clock.fastForward(60_000);
+  await expect(clock).toHaveText('Päivä 1 · Aamu 09.00');
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('Soita kaverille');
+  await page.getByRole('button',{name:'Sulje'}).click();
+  await page.clock.fastForward(30_000);
+  await expect(clock).toHaveText('Päivä 1 · Aamu 10.00');
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));
+  await page.clock.fastForward(120_000);
+  await expect(clock).toHaveText('Päivä 1 · Aamu 10.00');
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
+  await page.clock.fastForward(60_000);
+  await expect(clock).toHaveText('Päivä 1 · Päivä 12.00');
+});
+
+test('Vuorokausi saa workerin kellonäytteitä käyttöliittymäsäikeen ollessa varattu', async ({page},info) => {
+  await applyAndroidOrientation(page,info.project.name === 'android-emulaatio');
+  await control(page,'route:right').press('Enter');
+  await page.evaluate(() => {
+    const key = 'ellankittyworld-v1';
+    const game = JSON.parse(localStorage.getItem(key)!);
+    game.dayElapsed = 29_000;
+    localStorage.setItem(key,JSON.stringify(game));
+  });
+  await page.addInitScript(() => {
+    window.Worker = class extends Worker {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url,options);
+        if (options?.name === 'day-clock') this.addEventListener('message', (event: MessageEvent<number>) => {
+          document.documentElement.dataset.lastDayTick = String(event.data);
+        });
+      }
+    };
+  });
+  await page.reload();
+  await expect.poll(() => page.workers().some(worker => worker.url().includes('day-clock'))).toBe(true);
+  await page.waitForFunction(() => document.documentElement.hasAttribute('data-last-day-tick'));
+  const {start,end,queued} = await page.evaluate(async () => {
+    const root = document.documentElement;
+    const queued: number[] = [];
+    const observer = new MutationObserver(() => queued.push(Number(root.dataset.lastDayTick)));
+    observer.observe(root,{attributes:true,attributeFilter:['data-last-day-tick']});
+    const start = performance.timeOrigin + performance.now();
+    while (performance.timeOrigin + performance.now() - start < 1250) { /* Varattu pääsäie. */ }
+    const end = performance.timeOrigin + performance.now();
+    await new Promise(resolve => setTimeout(resolve,300));
+    observer.disconnect();
+    return {start,end,queued};
+  });
+  expect(queued.filter(time => time > start && time < end).length).toBeGreaterThanOrEqual(2);
+  await expect(control(page,'clock')).toHaveText('Päivä 1 · Aamu 07.00');
+  await screenshot(page,info.outputPath('kello-workerin-jonon-jalkeen.png'));
 });
 
 test('Vuorokausi jatkuu näkyvässä pelissä ja säilyy offline-latauksessa', async ({page,context},info) => {
@@ -1301,7 +1371,7 @@ test('Vuorokausi jatkuu näkyvässä pelissä ja säilyy offline-latauksessa', a
   await page.emulateMedia({reducedMotion:'reduce'});
   await ready(page);
   await room(page,'kitchen');
-  await page.clock.install();
+  await installDayClockTestTime(page);
   await page.evaluate(() => {
     const key = 'ellankittyworld-v1';
     const game = JSON.parse(localStorage.getItem(key)!);
@@ -1335,6 +1405,7 @@ test('Vuorokausi jatkuu näkyvässä pelissä ja säilyy offline-latauksessa', a
   await context.setOffline(true);
   await page.reload();
   await expect(clock).toHaveText('Päivä 1 · Yö 00.00');
+  await expect.poll(() => page.workers().some(worker => worker.url().includes('day-clock'))).toBe(true);
   expect(await savedItem(page,'glass')).toMatchObject({parent:'blender',fill:'smoothie'});
   expect((await save(page)).dayElapsed).toBe(hidden.dayElapsed);
   await room(page,'stage');
@@ -1355,7 +1426,7 @@ test('Vuorokausi herättää Ellan ja sulkee avoimet univalinnat', async ({page}
   await room(page,'home');
   await item(page,'bed').press('Enter');
   await expect(item(page,'ella')).toHaveClass(/sleeping/);
-  await page.clock.install();
+  await installDayClockTestTime(page);
   await page.evaluate(() => {
     const key = 'ellankittyworld-v1';
     const game = JSON.parse(localStorage.getItem(key)!);

@@ -1373,11 +1373,10 @@ function openPhone() {
 function birthday() {
   openDialog('Hyvää 9-vuotissyntymäpäivää, Ella!',
     '<div class="birthday-confetti" aria-hidden="true">'+Array.from({length: 30},(_, i) =>
-      '<i style="--i:'+i+';--column:'+(3+(i*37)%94)+'%;--rest:'+(8+(i*23)%84)+'%"></i>').join('')+'</div>'+
+      '<i style="--i:'+i+';--column:'+(3+(i*37)%94)+'%"></i>').join('')+'</div>'+
     '<div class="party-art">'+character('nova','glitter')+character('luna')+birthdayCake()+character('mango')+character('ella','party')+'</div>'+
     '<p>Yhdeksän kynttilää ja kokonainen maailma omaa leikkiä.</p>'+
-    '<div class="dialog-actions">'+control('Jatka leikkiä','close',undefined,'primary')+
-      control('Käynnistä konfettisade','birthday-rain',undefined,'birthday-rain-toggle')+'</div>','birthday');
+    '<div class="dialog-actions">'+control('Jatka leikkiä','close',undefined,'primary')+'</div>','birthday');
   sound.playBirthday();
 }
 function action(key: string) {
@@ -1507,11 +1506,6 @@ function action(key: string) {
     case 'clock':
       openDialog('Vuorokausi','<p>Kello kulkee kaksi tuntia minuutissa, kun peli on näkyvissä. Aamu tulee itsestään kello 06.00. Voit aloittaa uuden aamun heti sängyn univalinnoista.</p>');
       break;
-    case 'birthday-rain': {
-      const active = dialog.classList.toggle('birthday-rain-on');
-      dialog.querySelector('.birthday-rain-toggle span')!.textContent = active ? 'Pysäytä konfettisade' : 'Käynnistä konfettisade';
-      break;
-    }
     case 'wake':
     case 'morning':
       sampleDayClock();
@@ -1533,7 +1527,7 @@ function action(key: string) {
     case 'reset-confirm':
       sound.clearTrack();
       game = newGame();
-      dayClockSample = document.hidden ? undefined : performance.now();
+      dayClockSample = document.hidden ? undefined : dayClockNow();
       dialog.close();
       apply({text:'Tervetuloa takaisin kissakahvilaan!',changed:false});
       persist(true);
@@ -1658,11 +1652,14 @@ window.setInterval(() => {
 const visitInterval = 5 * 60_000;
 let nextVisit = performance.now() + visitInterval;
 let turn = 0;
-let dayClockSample = document.hidden ? undefined : performance.now();
-function sampleDayClock(suspending = false) {
+const dayClockNow = () => performance.timeOrigin + performance.now();
+let pageActive = true;
+let dayClockSample = document.hidden ? undefined : dayClockNow();
+function sampleDayClock(suspending = false, now = dayClockNow()) {
   if (dayClockSample === undefined || (document.hidden && !suspending)) return;
-  const now = performance.now();
   const elapsed = now - dayClockSample;
+  // Jonoon jäänyt viesti voi edeltää nollausta tai tuoreempaa näytettä.
+  if (elapsed <= 0) return;
   dayClockSample = now;
   const previousDay = game.day;
   const previousPhase = dayPhase(game);
@@ -1679,7 +1676,24 @@ function sampleDayClock(suspending = false) {
   }
   if (!suspending && (dayPhase(game) !== previousPhase || game.day !== previousDay)) persist();
 }
-window.setInterval(sampleDayClock,250);
+function receiveDayTick(at: number) {
+  if (!pageActive || document.hidden) return;
+  if (dayClockSample === undefined) resumeDayClock();
+  else sampleDayClock(false,at);
+}
+function startDayClock() {
+  const startFallback = () => window.setInterval(() => receiveDayTick(dayClockNow()),250);
+  try {
+    const worker = new Worker(new URL('./day-clock.worker.ts',import.meta.url),{type:'module',name:'day-clock'});
+    worker.addEventListener('message',(event: MessageEvent<number>) => receiveDayTick(event.data));
+    worker.addEventListener('error',() => {
+      worker.terminate();
+      startFallback();
+    },{once:true});
+  } catch {
+    startFallback();
+  }
+}
 window.setInterval(() => {
   if (visitorActivityPaused() || walkFrame || dayClockSample === undefined) return;
   const now = performance.now();
@@ -1698,10 +1712,10 @@ function saveOnLeave() {
   } catch { /* Tallennus voi olla estetty selaimen asetuksissa. */ }
 }
 function resumeDayClock() {
-  if (document.hidden || dayClockSample !== undefined) return;
-  dayClockSample = performance.now();
-  lastRoam = dayClockSample;
-  nextVisit = dayClockSample + visitInterval;
+  if (!pageActive || document.hidden || dayClockSample !== undefined) return;
+  lastRoam = performance.now();
+  nextVisit = lastRoam + visitInterval;
+  dayClockSample = performance.timeOrigin + lastRoam;
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -1712,8 +1726,13 @@ document.addEventListener('visibilitychange', () => {
   } else resumeDayClock();
   draw();
 });
-window.addEventListener('pagehide', () => { sound.pause(); saveOnLeave(); });
+window.addEventListener('pagehide', () => {
+  pageActive = false;
+  sound.pause();
+  saveOnLeave();
+});
 window.addEventListener('pageshow', event => {
+  pageActive = true;
   resumeDayClock();
   if (event.persisted) sound.update(game.concert,game.muted,game.volume,document.hidden);
 });
@@ -1736,3 +1755,4 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 }
 draw();
 inform(initialMessage);
+startDayClock();
