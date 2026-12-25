@@ -8,7 +8,7 @@ Ellan syntymäpäiväkortissa sataa konfettia koko sen ajan, kun kortti on auki.
 
 - Kortin voi sulkea painikkeella **Jatka leikkiä** tai ruksista. Kortista poistuu **Juhli uudestaan** -painike.
 - Lahjan avaaminen toisella kerralla käynnistää syntymäpäiväkappaleen alusta.
-- Konfetti sataa toistuvasti kortin yläreunasta alareunaan. Vähennetyn liikkeen tilassa kortissa näkyy paikallaan pysyvää konfettia.
+- Konfetti sataa toistuvasti kortin yläreunasta alareunaan. Vähennetyn liikkeen tilassa konfetti on aluksi paikallaan. Pelaaja voi käynnistää ja pysäyttää sateen kortista.
 
 ## Riippuvuudet ja testit
 

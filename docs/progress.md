@@ -1,10 +1,22 @@
 # Edistyminen
 
+## 25.12.2026 · Kellonaika ja syntymäpäiväkortin sade
+
+Kello näyttää alkaneen pelitunnin, esimerkiksi **Päivä 1 · Aamu 06.00**. Näkyvissä pelattu minuutti vie kelloa kaksi tuntia eteenpäin. Hidas ajastinkutsu laskee mukaan kuluneen ajan. Aiemmalla koosteella kolmen minuutin ohjattu ajastinkatkos jätti näkyvän pelin aamuun. Taustalle siirtyminen ja sovelluksen keskeytys katkaisevat ajan kertymisen edelleen.
+
+Kortin sateen värit erottuvat aiempaa vahvemmin. Vähennetyn liikkeen tilassa kortti avautuu paikallaan pysyvällä konfetilla. **Käynnistä konfettisade** ja **Pysäytä konfettisade** ohjaavat liikettä kortin sisällä.
+
+Androidin pystyemulaatiossa tuotantokooste vaihtoi ilman pelitoimia aamusta päivään kello 12.00 noin 180 sekunnissa selaimen todellisella kellolla. Ohjatulla ajalla tarkistettiin 30 sekunnin tuntirajat, pitkä ajastinkatkos ja pelin jatkuminen offline-uudelleenlatauksen jälkeen. [Kolmen minuutin ajo](../test-results/kello-oikea-aika/kolme-minuuttia.png)
+
+`npm.cmd run lint`, `npm.cmd test` (158 testiä) ja `npm.cmd run build` läpäisivät. Työpöydän sekä Androidin pysty- ja vaakaselaimessa verrattiin konfetin sijaintia selaimen kellolla. Tarkistukset kattoivat automaattisen sateen, vähennetyn liikkeen tilan sekä sateen käynnistyksen ja pysäytyksen kortista. Ensimmäisissä ajoissa läpäisi 12 selaintapausta. Kaksi muuta tapausta läpäisivät, kun palvelutyöntekijän odotusta täsmennettiin ja reunanuolen sijainti mitattiin sen keskikohdasta. [Työpöytä ja pystynäkymä](../test-results/kello-ja-konfetti/) · [Vaakanäkymä](../test-results/kello-ja-konfetti-vaaka/) · [Uusinnat](../test-results/kello-ja-konfetti-uusinta/)
+
+Paikallisen ZIP-paketin 23 tiedostoa täsmäävät tuotantokoosteeseen. SHA-256 `bbe968dbe314945a2bd85c5d550c306ed23239b05b96414c7eaa33b82a6cbdb5`. Fyysisen Android-laitteen kokeilu on avoin.
+
 ## 25.12.2026 · Vuorokausi ja tallennus
 
 [Story 18](stories/18-vuorokausi-tallennus-ja-varmennus.md) toi automaattisen 12 minuutin vuorokauden. Yläpalkki ja valaistus vaihtuvat kolmen minuutin välein. Kodin sängystä voi herätä kesken päivän tai aloittaa uuden aamun. Päivänvaihto säilyttää tavaroiden paikat ja käynnissä olevan keikan.
 
-Tallennusversio 2 säilyttää päivän numeron ja kuluneen peliajan. Vanhat kellovaiheet muunnetaan vastaavan vaiheen alkuun. Kellon kuluminen keskeytetään näkyvyys- ja elinkaaritapahtumista. Yli viiden sekunnin mittauskatkos ohitetaan myös silloin, kun selain ei ilmoita keskeytyksestä.
+Tallennusversio 2 säilyttää päivän numeron ja kuluneen peliajan. Vanhat kellovaiheet muunnetaan vastaavan vaiheen alkuun. Kellon kuluminen keskeytetään näkyvyys- ja elinkaaritapahtumista. Alkuperäinen viiden sekunnin mittausraja poistettiin [kellon korjauksessa](#25122026--kellonaika-ja-syntymäpäiväkortin-sade).
 
 `npm.cmd run check` läpäisi lintin, 158 tila- ja sääntötestiä sekä tuotantokoosteen. Selaimessa läpäisi 61 testiä ja kaksi ohitettiin selainprofiilin mukaan. Kahdessa vanhassa testissä herääminen piti päivittää käyttämään univalikkoa. Palvelutyöntekijän päivitystestin palvelin joutui purkamaan prosenttikoodatun tiedostonimen, jotta se löysi kaikki esiladattavat tiedostot. Vaakatestissä korjattiin kosketus, joka saattoi jatkua juuri avautuneen univalikon painikkeeseen. Korjatun koosteen viisi Androidin vaakatestiä läpäisivät. [Työpöytä ja pystynäkymä](../test-results/story18-korjattu/) · [Vaakanäkymä](../test-results/story18-vaaka-korjattu/)
 

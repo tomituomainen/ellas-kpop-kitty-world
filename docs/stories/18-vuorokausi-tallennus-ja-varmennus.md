@@ -12,6 +12,7 @@ Pelaajana näen yhdellä silmäyksellä, mikä vuorokauden vaihe on menossa ja m
 - Yläpalkki näyttää päivän numeron ja vaiheen, esimerkiksi **Päivä 2 · Ilta**. Kellon napautus kertoo, että aika etenee leikkiessä, aamu tulee itsestään ja sängystä pääsee halutessaan suoraan aamuun. Poista kellon käsin vaihdettavat kellonajat. Kahvila, reseptit, keikka ja muut leikit ovat käytettävissä kaikissa vaiheissa.
 - Kun Ella nukkuu, sängyn valikossa voi valita **Herää** tai **Aloita uusi aamu**. Herääminen säilyttää päivän ja sen hetkisen vaiheen. Uusi aamu aloittaa seuraavan päivän alusta, herättää Ellan ja säilyttää huoneiden järjestelyt. Samaa päivänvaihtoa käytetään yön päättyessä. Jos Ella nukkuu silloin, hän herää. Aamun valinta sulkeutuu heti, kun aamutoiminto on käytetty tai automaattinen aamu on jo herättänyt Ellan.
 - Päivän vaihtumiseen ei liity leikkien nollausta. Jos keikka on käynnissä, vuorokauden vaihtuminen jatkaa sitä. Nukkuminen on vapaaehtoista. Päivän aikaa ei kerry taustalla, sivun ollessa suljettu tai sovelluksen ollessa keskeytettynä.
+- Kellon näyttöön kuuluu pelin kellonaika tunnin tarkkuudella. Yksi näkyvissä pelattu minuutti siirtää kelloa kaksi tuntia. Vaiheet alkavat kello 06.00, 12.00, 18.00 ja 00.00. Näkyvän pelin aika kertyy myös ajastimen myöhästyessä.
 
 ## Tallennus ja yhteensopivuus
 

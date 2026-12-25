@@ -22,7 +22,7 @@ Vieraan saapuessa huoneeseen valitaan, jääkö hän paikalleen vai kulkeeko hä
 
 ## Vuorokausi
 
-Uusi peli alkaa ensimmäisen päivän aamusta. Yläpalkin kello näyttää päivän numeron ja vaiheen. Aamu, päivä, ilta ja yö kestävät kukin kolme minuuttia näkyvissä olevassa pelissä. Huoneen valaistus vaihtuu vaiheen mukana. Kellon napautus kertoo ajan kulusta ja [kodin univalinnoista](home.md). Aamu alkaa yön jälkeen itsestään. Se kasvattaa päivälaskuria kerran, herättää sängyssä nukkuvan Ellan ja säilyttää huoneiden järjestelyt sekä käynnissä olevan keikan.
+Uusi peli alkaa ensimmäisen päivän aamusta kello 06.00. Yläpalkin kello näyttää päivän numeron, vaiheen ja alkaneen pelitunnin. Näkyvissä pelattu minuutti vastaa kahta pelituntia. Aamu, päivä, ilta ja yö alkavat kello 06.00, 12.00, 18.00 ja 00.00. Huoneen valaistus vaihtuu vaiheen mukana. Kellon napautus kertoo ajan kulusta ja [kodin univalinnoista](home.md). Seuraavan aamun alkaessa päivälaskuri kasvaa kerran, nukkuva Ella herää ja huoneiden järjestelyt sekä käynnissä oleva keikka säilyvät.
 
 Aika pysähtyy, kun peli piilotetaan, suljetaan tai keskeytetään. Pelitoimet, vaiheen vaihtuminen ja sivulta poistuminen tallentavat päivän numeron ja päivän alusta kuluneen ajan. Peli jatkuu tallennetusta kohdasta myös offline-tilassa.
 

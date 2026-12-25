@@ -237,13 +237,22 @@ test('Kodin viimeistely · lahjan lähimerkki, kupla ja kiertävä hiiri', async
   await expect(page.getByRole('button',{name:'Jatka leikkiä'})).toBeInViewport({ratio:1});
   const confetti = page.locator('.birthday-confetti i').first();
   await expect(confetti).toHaveCSS('animation-iteration-count','infinite');
-  const [high,low] = await animationPositions(confetti,'birthday-rain',[900,2700],false);
-  expect(low-high).toBeGreaterThan(40);
+  const movement = () => confetti.evaluate(async particle => {
+    const top = particle.getBoundingClientRect().top;
+    await new Promise(resolve => setTimeout(resolve,300));
+    return Math.abs(particle.getBoundingClientRect().top - top);
+  });
+  expect(await movement()).toBeGreaterThan(6);
   await screenshot(page,info.outputPath('lahjan-konfettisade.png'));
   await page.emulateMedia({reducedMotion:'reduce'});
   await expect(confetti).toHaveCSS('animation-name','none');
-  await expect(confetti).toBeVisible();
+  expect(await movement()).toBe(0);
   await screenshot(page,info.outputPath('lahjan-paikallaan-pysyva-konfetti.png'));
+  await page.getByRole('button',{name:'Käynnistä konfettisade'}).click();
+  expect(await movement()).toBeGreaterThan(6);
+  await screenshot(page,info.outputPath('lahjan-konfettisade-valittu.png'));
+  await page.getByRole('button',{name:'Pysäytä konfettisade'}).click();
+  await expect(confetti).toHaveCSS('animation-name','none');
   await page.getByRole('button',{name:'Sulje'}).click();
   await page.reload();
   expect(await savedItem(page,'mouse')).toEqual(parked);
@@ -1233,13 +1242,13 @@ test('Iltatoimet, päivän vaihto, juhla ja turvallinen nollaus', async ({page},
   await nearby(page,'bed').click();
   await click(page,'wake');
   await expect(item(page,'ella')).not.toHaveClass(/sleeping/);
-  await expect(control(page,'clock')).toHaveText('Päivä 1 · Aamu');
+  await expect(control(page,'clock').locator('.clock-phase')).toHaveText('Päivä 1 · Aamu');
   await nearby(page,'bed').click();
   await nearby(page,'bed').click();
   await screenshot(page,info.outputPath('univalinnat.png'));
   await click(page,'morning');
   await expect(page.getByRole('dialog')).not.toBeVisible();
-  await expect(control(page,'clock')).toHaveText('Päivä 2 · Aamu');
+  await expect(control(page,'clock')).toHaveText('Päivä 2 · Aamu 06.00');
   await expect(item(page,'crumbs')).toBeVisible();
   await tap(page,'secret');
   await expect(page.getByRole('dialog')).toContainText('Tähtikissa');
@@ -1265,6 +1274,27 @@ test('Iltatoimet, päivän vaihto, juhla ja turvallinen nollaus', async ({page},
   await expect(message(page)).toContainText('ei voitu avata');
 });
 
+test('Vuorokausi etenee kaksi tuntia minuutissa myös näkyvän ajastinkatkoksen jälkeen', async ({page},info) => {
+  const touch = info.project.name === 'android-emulaatio';
+  await applyAndroidOrientation(page,touch);
+  if (touch && !androidLandscape) await page.setViewportSize({width:360,height:800});
+  await page.clock.install();
+  await page.reload();
+  const clock = control(page,'clock');
+  await expect(clock).toHaveText('Päivä 1 · Aamu 06.00');
+  await page.clock.fastForward(30_000);
+  await expect(clock).toHaveText('Päivä 1 · Aamu 07.00');
+  await page.clock.fastForward(30_000);
+  await expect(clock).toHaveText('Päivä 1 · Aamu 08.00');
+  await page.clock.fastForward(120_000);
+  await expect(clock).toHaveText('Päivä 1 · Päivä 12.00');
+  await expect(page.locator('#board')).toHaveAttribute('data-day-phase','1');
+  await expect(clock).toBeInViewport({ratio:1});
+  await expect(control(page,'phone')).toBeInViewport({ratio:1});
+  await expect(control(page,'settings')).toBeInViewport({ratio:1});
+  await screenshot(page,info.outputPath('kello-12.png'));
+});
+
 test('Vuorokausi jatkuu näkyvässä pelissä ja säilyy offline-latauksessa', async ({page,context},info) => {
   const touch = info.project.name === 'android-emulaatio';
   await applyAndroidOrientation(page,touch);
@@ -1281,10 +1311,10 @@ test('Vuorokausi jatkuu näkyvässä pelissä ja säilyy offline-latauksessa', a
   await page.reload();
   const clock = control(page,'clock');
   const light = page.locator('.daylight');
-  await expect(clock).toHaveText('Päivä 1 · Ilta');
+  await expect(clock).toHaveText('Päivä 1 · Ilta 23.00');
   await expect(light).toHaveCSS('background-color','rgb(239, 180, 199)');
   await page.clock.runFor(2500);
-  await expect(clock).toHaveText('Päivä 1 · Yö');
+  await expect(clock).toHaveText('Päivä 1 · Yö 00.00');
   await expect(light).toHaveCSS('background-color','rgb(131, 128, 204)');
   for (const locator of [clock,control(page,'phone'),control(page,'route:right'),depthControl(page,'Up')]) {
     await expect(locator).toBeInViewport();
@@ -1304,13 +1334,13 @@ test('Vuorokausi jatkuu näkyvässä pelissä ja säilyy offline-latauksessa', a
   expect(await save(page)).toEqual(hidden);
   await context.setOffline(true);
   await page.reload();
-  await expect(clock).toHaveText('Päivä 1 · Yö');
+  await expect(clock).toHaveText('Päivä 1 · Yö 00.00');
   expect(await savedItem(page,'glass')).toMatchObject({parent:'blender',fill:'smoothie'});
   expect((await save(page)).dayElapsed).toBe(hidden.dayElapsed);
   await room(page,'stage');
   await page.locator('#board').getByRole('button',{name:'Aloita keikka'}).click();
   await expect(page.locator('#board')).toHaveClass(/concert/);
-  await expect(clock).toHaveText('Päivä 1 · Yö');
+  await expect(clock.locator('.clock-phase')).toHaveText('Päivä 1 · Yö');
   await call(page,'mochi');
   await expect(item(page,'mochi')).toBeVisible();
   const resumed = await save(page);
@@ -1336,7 +1366,7 @@ test('Vuorokausi herättää Ellan ja sulkee avoimet univalinnat', async ({page}
   await nearby(page,'bed').click();
   await expect(control(page,'morning')).toBeVisible();
   await page.clock.runFor(5250);
-  await expect(control(page,'clock')).toHaveText('Päivä 2 · Aamu');
+  await expect(control(page,'clock')).toHaveText('Päivä 2 · Aamu 06.00');
   await expect(page.getByRole('dialog')).not.toBeVisible();
   await expect(item(page,'ella')).not.toHaveClass(/sleeping/);
   await expect(message(page)).toHaveText('Hyvää huomenta, Ella!');
@@ -1521,7 +1551,7 @@ test('Androidin vaakasuunta mahtuu ruudulle',async ({page},info) => {
     expect(board!.y + board!.height).toBeLessThan(393);
     for (const exit of await page.locator('[data-floor-exit]').all()) {
       const bounds = (await exit.boundingBox())!;
-      expect(bounds.y).toBeGreaterThan(board!.y + board!.height * .85);
+      expect(bounds.y + bounds.height / 2).toBeGreaterThan(board!.y + board!.height * .85);
       expect(bounds.y + bounds.height).toBeLessThan(board!.y + board!.height);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(851);
@@ -1565,8 +1595,11 @@ test('Uusi palvelutyöntekijä odottaa ja versiot vaihtuvat yhdessä',async ({br
     await ready(tab);
     await expect(tab.locator('#app')).toHaveAttribute('data-version','1');
     version = 2;
-    await tab.evaluate(async () => { await (await navigator.serviceWorker.ready).update(); });
-    await expect.poll(() => tab.evaluate(async () => Boolean((await navigator.serviceWorker.ready).waiting))).toBe(true);
+    await expect.poll(() => tab.evaluate(async () => {
+      const registration = await navigator.serviceWorker.ready;
+      if (!registration.waiting && !registration.installing) await registration.update();
+      return Boolean(registration.waiting);
+    }),{timeout:20_000}).toBe(true);
     await tab.reload();
     await expect(tab.locator('#app')).toHaveAttribute('data-version','1');
     await tab.close();

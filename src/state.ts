@@ -22,9 +22,11 @@ export type Game = {
 };
 export const SAVE = 'ellankittyworld-v1';
 export const BACKUP = SAVE + '-backup';
-export const PHASE_DURATION = 3 * 60_000;
+const HOUR_DURATION = 30_000;
+export const PHASE_DURATION = 6 * HOUR_DURATION;
 const DAY_DURATION = phases.length * PHASE_DURATION;
 export const dayPhase = (game: Game) => Math.floor(game.dayElapsed / PHASE_DURATION);
+export const dayHour = (game: Game) => (6 + Math.floor(game.dayElapsed / HOUR_DURATION)) % 24;
 const roomExists = (id: unknown) => rooms.some(room => room.id === id);
 export const costumeKinds = ['outfit','hat','mask','glasses'] as const;
 export type CostumeKind = typeof costumeKinds[number];

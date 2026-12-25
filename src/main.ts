@@ -4,7 +4,7 @@ import { Sounds } from './audio';
 import { chooseTicMove, emptyTicBoard, ticWin } from './tic';
 import { cafeSlots, definition, kitchenCrumbs, kitchenShelfSlots, kitchenSpill, phases, recipes, rooms, stageLights, walkRooms } from './content';
 import type { Def, Room } from './content';
-import { advanceDayTime, assessDrop, BACKUP, canChangeWalkLevel, canMove, canSayGoodbye, changeWalkLevel, children, cook, costumeKinds, costumeOnElla, dayPhase, drop, ellaIsSleeping, enterRoom, fillingPair, find, followRoute, hasPerformer, invite, isCostume, isHomeClothing, isOnKitchenToolShelf, itemKind, nearbyAction, neighborRoom, newGame, nextDay, playAtHome, readSave, recipeState, recipeSupply, restock, returnCostume, roamVisitors, SAVE, sayGoodbye, serving, stageSeatX, stopHomePlay, storageItems, takeKitchenInput, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useRoomAction, visitors, visitorTurn, wakeElla, walk, walkLevel, wearFromHomeCabinet, wornCostume, writeSave } from './state';
+import { advanceDayTime, assessDrop, BACKUP, canChangeWalkLevel, canMove, canSayGoodbye, changeWalkLevel, children, cook, costumeKinds, costumeOnElla, dayHour, dayPhase, drop, ellaIsSleeping, enterRoom, fillingPair, find, followRoute, hasPerformer, invite, isCostume, isHomeClothing, isOnKitchenToolShelf, itemKind, nearbyAction, neighborRoom, newGame, nextDay, playAtHome, readSave, recipeState, recipeSupply, restock, returnCostume, roamVisitors, SAVE, sayGoodbye, serving, stageSeatX, stopHomePlay, storageItems, takeKitchenInput, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useRoomAction, visitors, visitorTurn, wakeElla, walk, walkLevel, wearFromHomeCabinet, wornCostume, writeSave } from './state';
 import type { Effect, Entity, Result, Side } from './state';
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -99,6 +99,7 @@ function persist(reset = false) {
   }
 }
 const clockLabel = () => 'Päivä '+game.day+' · '+phases[dayPhase(game)];
+const clockTime = () => String(dayHour(game)).padStart(2,'0')+'.00';
 const clockIcon = () => dayPhase(game) === 3 ? 'moon' : 'sun';
 const roomPhaseLabel = () => game.room === 'cafe' ? game.cafeOpen ? 'Auki' : 'Suljettu' : phases[dayPhase(game)];
 function updateDayDisplay() {
@@ -107,7 +108,8 @@ function updateDayDisplay() {
   if ((board.dataset.dayPhase === '3') !== (index === 3)) {
     clock.querySelector('svg')?.replaceWith(shell(art(clockIcon())));
   }
-  clock.querySelector('span')!.textContent = clockLabel();
+  clock.querySelector('.clock-phase')!.textContent = clockLabel();
+  clock.querySelector('.clock-hour')!.textContent = clockTime();
   head.querySelector('.room-chip span')!.textContent = roomPhaseLabel();
   board.dataset.dayPhase = String(index);
 }
@@ -115,7 +117,8 @@ function draw(after?: Result) {
   updateHomeTimer();
   const room = rooms.find(entry => entry.id === game.room)!;
   const activeConcert = game.room === 'stage' && game.concert && !quiet;
-  top.replaceChildren(shell(control(clockLabel(), 'clock', clockIcon(),'clock')+
+  top.replaceChildren(shell(control('<span class="clock-phase">'+clockLabel()+'</span> <span class="clock-hour">'+clockTime()+'</span>',
+    'clock', clockIcon(),'clock')+
     control('Puhelin', 'phone', 'phone','phone-toggle','#f3a5bb')+
     control(game.muted ? 'Äänet pois' : 'Äänet', 'mute', 'note','sound-toggle')+
     control('Asetukset', 'settings','gear','settings-toggle')));
@@ -1373,7 +1376,8 @@ function birthday() {
       '<i style="--i:'+i+';--column:'+(3+(i*37)%94)+'%;--rest:'+(8+(i*23)%84)+'%"></i>').join('')+'</div>'+
     '<div class="party-art">'+character('nova','glitter')+character('luna')+birthdayCake()+character('mango')+character('ella','party')+'</div>'+
     '<p>Yhdeksän kynttilää ja kokonainen maailma omaa leikkiä.</p>'+
-    '<div class="dialog-actions">'+control('Jatka leikkiä','close',undefined,'primary')+'</div>','birthday');
+    '<div class="dialog-actions">'+control('Jatka leikkiä','close',undefined,'primary')+
+      control('Käynnistä konfettisade','birthday-rain',undefined,'birthday-rain-toggle')+'</div>','birthday');
   sound.playBirthday();
 }
 function action(key: string) {
@@ -1501,8 +1505,13 @@ function action(key: string) {
     case 'effect': apply(toggleConfetti(game)); break;
     case 'stage-cue': playStageCue(value); break;
     case 'clock':
-      openDialog('Vuorokausi','<p>Aika etenee, kun peli on näkyvissä. Aamu tulee itsestään. Jos haluat aloittaa uuden aamun heti, laita Ella nukkumaan ja avaa sängyn univalinnat.</p>');
+      openDialog('Vuorokausi','<p>Kello kulkee kaksi tuntia minuutissa, kun peli on näkyvissä. Aamu tulee itsestään kello 06.00. Voit aloittaa uuden aamun heti sängyn univalinnoista.</p>');
       break;
+    case 'birthday-rain': {
+      const active = dialog.classList.toggle('birthday-rain-on');
+      dialog.querySelector('.birthday-rain-toggle span')!.textContent = active ? 'Pysäytä konfettisade' : 'Käynnistä konfettisade';
+      break;
+    }
     case 'wake':
     case 'morning':
       sampleDayClock();
@@ -1655,9 +1664,9 @@ function sampleDayClock(suspending = false) {
   const now = performance.now();
   const elapsed = now - dayClockSample;
   dayClockSample = now;
-  // Pitkä katkos ilman näkyvyystapahtumaa voi olla laitteen lepotila.
-  if (elapsed > 5000) return;
+  const previousDay = game.day;
   const previousPhase = dayPhase(game);
+  const previousHour = dayHour(game);
   const sleeping = ellaIsSleeping(game);
   advanceDayTime(game,elapsed);
   if (sleeping && !ellaIsSleeping(game)) {
@@ -1665,10 +1674,10 @@ function sampleDayClock(suspending = false) {
     cancelDrag();
     const result = {text:'Hyvää huomenta, Ella!',changed:false,reaction:'ella'};
     apply(result,selected,false);
-  } else if (dayPhase(game) !== previousPhase) {
+  } else if (dayHour(game) !== previousHour || game.day !== previousDay) {
     updateDayDisplay();
   }
-  if (!suspending && dayPhase(game) !== previousPhase) persist();
+  if (!suspending && (dayPhase(game) !== previousPhase || game.day !== previousDay)) persist();
 }
 window.setInterval(sampleDayClock,250);
 window.setInterval(() => {

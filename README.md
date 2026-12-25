@@ -22,7 +22,7 @@ Kävele Ellalla nuolinäppäimillä tai pelialueen alla olevilla nuolipainikkeil
 
 Vedä esine hahmolle, huonekalulle tai vapaaseen kohtaan. Voit myös napauttaa ensin esinettä ja sitten kohdetta. Korostus ja ✓ näyttävät sopivat pudotuskohteet heti valinnan tai vedon alussa. Napauta kissaa silittääksesi. Valittu esine kulkee Ellan mukana, kun käytät reittinuolta. **Puhelin** löytyy kellon vierestä jokaisessa huoneessa. Valitse **Soita kaverille** -näkymästä ystävä tai kissa. Osa vieraista kulkee hiljaa edestakaisin lattialla. Valitse huoneessa oleva vieras ja napauta **Heippa** tai vedä vieras reunanuolelle.
 
-Kello näyttää päivän ja vaiheen. Aamu, päivä, ilta ja yö kestävät kukin kolme minuuttia pelin ollessa näkyvissä. Kaikki leikit ovat käytettävissä ympäri vuorokauden. Voit jatkaa selaimeen tallentuneesta kohdasta, kun palaat peliin.
+Kello näyttää päivän, vaiheen ja pelin kellonajan. Yksi näkyvissä pelattu minuutti vie kelloa kaksi tuntia eteenpäin. Aamu alkaa kello 06.00. Aamu, päivä, ilta ja yö kestävät kukin kolme minuuttia. Kaikki leikit ovat käytettävissä ympäri vuorokauden. Voit jatkaa selaimeen tallentuneesta kohdasta, kun palaat peliin.
 
 Kissakahvilassa voit laskea esineen tai kissan lattialle ja nostaa mukin pöydälle. Napauta vitriinin **Täydennä vitriini** -toimintoa, kun tarvitset lisää herkkuja tai astioita. Vitriinin koko valikoima ja lattian tyhjä ruokakuppi ovat valmiina uuden pelin alussa. Oikeanpuoleisesta ovesta voi avata ja sulkea kahvilan. Vedä kannu mukille, kakku tai muffinssi lautaselle ja kissanruokapussi ruokakuppiin. Vedä kissa WC-ovelle tai käytä ✓-merkkiä. Ellan WC-merkki löytyy taaemmalta tasolta vasemman oven kohdalta.
 
