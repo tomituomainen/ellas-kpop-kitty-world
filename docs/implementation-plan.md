@@ -29,3 +29,7 @@ TypeScript määrittelee pelitilan, katalogin ja säännöt. Vite kokoaa staatti
 ## Liikkumisen jatkotyö
 
 [Story 11 · Ellan liikkuminen huoneissa](stories/11-ellan-liikkuminen.md) määrittelee sivuttaiskävelyn, kaksi syvyystasoa ja lähietäisyydeltä käytettävät toiminnot. Kosketuksen tuntuman ja reittien löydettävyyden voi kirjata [manuaalitestauspohjaan](stories/11-manuaalitestaus.md).
+
+## Kahvilan jatkotyö
+
+[Story 12 · Vapaampi leikki kissakahvilassa](stories/12-kissakahvilan-vapaa-leikki.md) etenee sijoittelusta ja huoneessa näkyvästä palautteesta tarjoiluun ja kissojen leikkiin. Kolmas vaihe kattaa vitriinin, WC-käynnin ja vieraan poistumisen.

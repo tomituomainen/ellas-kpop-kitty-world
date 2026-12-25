@@ -160,8 +160,10 @@ async function useMark(page: Page, source: string, target: string, touch: boolea
   }
 }
 
-async function cafeOrientation(page: Page, touch: boolean) {
-  if (touch && process.env.KITTY_CAFE_LANDSCAPE === '1') await page.setViewportSize({width:851,height:393});
+const androidLandscape = process.env.KITTY_ANDROID_LANDSCAPE === '1' || process.env.KITTY_CAFE_LANDSCAPE === '1';
+
+async function applyAndroidOrientation(page: Page, touch: boolean) {
+  if (touch && androidLandscape) await page.setViewportSize({width:851,height:393});
 }
 
 async function bringLuna(page: Page) {
@@ -181,7 +183,7 @@ test.afterEach(async ({page}) => expect(checks.get(page)).toEqual([]));
 
 test('Kodin viimeistely · lahjan lähimerkki, kupla ja kiertävä hiiri', async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
-  await cafeOrientation(page,touch);
+  await applyAndroidOrientation(page,touch);
   await room(page,'home');
   await walkTo(page,52,touch);
   await expect(nearby(page,'gift')).toHaveCount(0);
@@ -231,7 +233,7 @@ test('Kodin viimeistely · lahjan lähimerkki, kupla ja kiertävä hiiri', async
   await expect(page.getByRole('dialog')).toContainText('Hyvää 9-vuotissyntymäpäivää, Ella!');
   await expect(page.locator('audio')).toHaveAttribute('src', /synttari-mid\.mp3$/);
   await expect(page.getByRole('button',{name:'Juhli uudestaan'})).toHaveCount(0);
-  await expect(page.getByRole('button',{name:'Jatka leikki?'})).toBeInViewport({ratio:1});
+  await expect(page.getByRole('button',{name:'Jatka leikkiä'})).toBeInViewport({ratio:1});
   const confetti = page.locator('.birthday-confetti i').first();
   await expect(confetti).toHaveCSS('animation-iteration-count','infinite');
   const [high,low] = await animationPositions(confetti,'birthday-rain',[900,2700],false);
@@ -248,7 +250,7 @@ test('Kodin viimeistely · lahjan lähimerkki, kupla ja kiertävä hiiri', async
 
 test('Kodin leikit, puhelin ja vierailu reunanuolesta', async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
-  await cafeOrientation(page,touch);
+  await applyAndroidOrientation(page,touch);
   const press = async (target: Locator) => { if (touch) await target.tap(); else await target.click(); };
   await room(page,'home');
   await expect(page.locator('.home-board .device-command, [data-item="home-domino"], [data-item="towel"], [data-item="juice"]')).toHaveCount(0);
@@ -297,7 +299,7 @@ test('Kodin leikit, puhelin ja vierailu reunanuolesta', async ({page},info) => {
 
 test('Story 17 · Ella ja puhelin toimivat myös offline-tilassa', async ({page,context},info) => {
   const touch = info.project.name === 'android-emulaatio';
-  await cafeOrientation(page,touch);
+  await applyAndroidOrientation(page,touch);
   await ready(page);
   const board = (await page.locator('#board').boundingBox())!;
   const start = (await item(page,'ella').boundingBox())!;
@@ -363,7 +365,7 @@ test('Story 17 · avoin puhelin ja taustalla vietetty aika pysäyttävät vierai
 });
 
 test('Vieraat liikkuvat rauhassa myös valinnan ja vähennetyn liikkeen aikana', async ({page},info) => {
-  await cafeOrientation(page,info.project.name === 'android-emulaatio');
+  await applyAndroidOrientation(page,info.project.name === 'android-emulaatio');
   await page.emulateMedia({reducedMotion:'reduce'});
   const screenX = (locator: Locator) => locator.evaluate(node => {
     const rect = node.getBoundingClientRect();
@@ -391,7 +393,7 @@ test('Vieraat liikkuvat rauhassa myös valinnan ja vähennetyn liikkeen aikana',
 });
 
 test('Puhelimella kutsutut vieraat saavat omat paikat täydentyvässä kahvilassa', async ({page},info) => {
-  await cafeOrientation(page,info.project.name === 'android-emulaatio');
+  await applyAndroidOrientation(page,info.project.name === 'android-emulaatio');
   await page.emulateMedia({reducedMotion:'reduce'});
   for (const id of ['aava','sumi','nova','luna','disco','helmi','mochi']) {
     await call(page,id);
@@ -439,7 +441,7 @@ test('Story 17 · vieras liikkuu reunalta ja vähennetty liike näyttää palaut
 
 test('Kodin pelipalaute · vaatekaappi ja hammasharja', async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
-  await cafeOrientation(page,touch);
+  await applyAndroidOrientation(page,touch);
   const press = async (target: Locator) => { if (touch) await target.tap(); else await target.click(); };
   await room(page,'home');
   await press(item(page,'cabinet'));
@@ -463,7 +465,7 @@ test('Kodin pelipalaute · vaatekaappi ja hammasharja', async ({page},info) => {
 
 test('Kodin pelipalaute · risti-nolla toimii offline-tilassa', async ({page,context},info) => {
   const touch = info.project.name === 'android-emulaatio';
-  await cafeOrientation(page,touch);
+  await applyAndroidOrientation(page,touch);
   const press = async (target: Locator) => { if (touch) await target.tap(); else await target.click(); };
   const cell = (index: number) => control(page,'tic-cell:'+index);
   await room(page,'home');
@@ -491,7 +493,7 @@ test('Kodin pelipalaute · risti-nolla toimii offline-tilassa', async ({page,con
 
 test('Vapaa leikki kahvilassa · pöytätaso, matto ja hylkäykset', async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
-  await cafeOrientation(page,touch);
+  await applyAndroidOrientation(page,touch);
   await bringLuna(page);
   await fixture(page,'counter').click();
   await fixture(page,'cafe-entrance').click();
@@ -559,7 +561,7 @@ test('Vapaa leikki kahvilassa · pöytätaso, matto ja hylkäykset', async ({pag
 
 test('Vapaa leikki kahvilassa · tarjoilu ja kissat', async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
-  await cafeOrientation(page,touch);
+  await applyAndroidOrientation(page,touch);
   await bringLuna(page);
   await fixture(page,'counter').click();
   await call(page,'aava');
@@ -612,7 +614,7 @@ test('Vapaa leikki kahvilassa · tarjoilu ja kissat', async ({page},info) => {
 for (const [source, vessel, fill] of [['pot','cup','coffee'], ['catfood','bowl','catfood']] as const) {
   test('Astioiden täyttö eri paikoissa · ' + (fill === 'coffee' ? 'kahvi' : 'kissanruoka'), async ({page},info) => {
     const touch = info.project.name === 'android-emulaatio';
-    await cafeOrientation(page,touch);
+    await applyAndroidOrientation(page,touch);
     await fixture(page,'cafe-entrance').click();
     const initial = await save(page);
     for (const [place, reverse, dragSource] of [
@@ -674,7 +676,7 @@ for (const [source, vessel, fill] of [['pot','cup','coffee'], ['catfood','bowl',
 
 test('Kahvilan alkutila ja kilahdus · ruokakuppi ja Ellan hiljainen siirto', async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
-  await cafeOrientation(page,touch);
+  await applyAndroidOrientation(page,touch);
   await ready(page);
   await page.context().setOffline(true);
   await page.evaluate(() => {
@@ -700,7 +702,7 @@ test('Kahvilan alkutila ja kilahdus · ruokakuppi ja Ellan hiljainen siirto', as
 
 test('Vapaa leikki kahvilassa · vitriini, WC, vieras ja offline', async ({page,context},info) => {
   const touch = info.project.name === 'android-emulaatio';
-  await cafeOrientation(page,touch);
+  await applyAndroidOrientation(page,touch);
   await ready(page);
   for (const id of ['coffee','apron','luna']) await expect(item(page,id)).toHaveCount(0);
   await expect(page.locator('.sprite-cat')).toHaveCount(2);
@@ -848,8 +850,8 @@ test('Vieras, tarjoilu ja tiskaus', async ({page},info) => {
 
 test('Keittiön vapaa leikki · kolme reseptiä ja annos kahvilaan', async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
-  await cafeOrientation(page,touch);
-  if (process.env.KITTY_CAFE_LANDSCAPE === '1') await page.emulateMedia({reducedMotion:'reduce'});
+  await applyAndroidOrientation(page,touch);
+  if (androidLandscape) await page.emulateMedia({reducedMotion:'reduce'});
   await ready(page);
   await room(page,'kitchen');
   await pointTap(page,await boardPoint(page,56,47),touch);
@@ -910,7 +912,7 @@ test('Keittiön vapaa leikki · kolme reseptiä ja annos kahvilaan', async ({pag
 
 test('Keittiön vapaa leikki · jääkaappi, matto ja Lumi', async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
-  await cafeOrientation(page,touch);
+  await applyAndroidOrientation(page,touch);
   await room(page,'kitchen');
   await useMark(page,'glass','fridge',touch);
   await tap(page,'fridge');
@@ -938,7 +940,7 @@ test('Keittiön vapaa leikki · jääkaappi, matto ja Lumi', async ({page},info)
 
 test('Keittiön testipalaute · käsienpesu, siivous ja kissan herkku', async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
-  await cafeOrientation(page,touch);
+  await applyAndroidOrientation(page,touch);
   await room(page,'kitchen');
   const wash = item(page,'sink').getByText('Pese kädet',{exact:true});
   const toolPlaces = [['mop',94.5],['cloth',85]] as const;
@@ -991,8 +993,8 @@ test('Keittiön testipalaute · käsienpesu, siivous ja kissan herkku', async ({
 
 test('Keikan ohjaimet · Ella lavalle, valot ja offline-uudelleenlataus', async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
-  await cafeOrientation(page,touch);
-  if (process.env.KITTY_CAFE_LANDSCAPE === '1') await page.emulateMedia({reducedMotion:'reduce'});
+  await applyAndroidOrientation(page,touch);
+  if (androidLandscape) await page.emulateMedia({reducedMotion:'reduce'});
   const press = async (action: string) => {
     const button = control(page,action);
     if (touch) await button.tap();
@@ -1071,7 +1073,7 @@ test('Keikan ohjaimet · Ella lavalle, valot ja offline-uudelleenlataus', async 
 
 test('Keikkasalin vierailut ja vaaterekki toimivat suoraan huoneesta', async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
-  await cafeOrientation(page,touch);
+  await applyAndroidOrientation(page,touch);
   await room(page,'stage');
   for (const obsolete of ['artist','stage-rack','stage-hat-off','stage-exit']) await expect(control(page,obsolete)).toHaveCount(0);
   const modal = page.getByRole('dialog');
@@ -1116,7 +1118,7 @@ test('Keikkasalin vierailut ja vaaterekki toimivat suoraan huoneesta', async ({p
 
 test('Keikka ja kuultavan musiikin elinkaari', async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
-  await cafeOrientation(page,touch);
+  await applyAndroidOrientation(page,touch);
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   await page.context().setOffline(true);
   const tracks = ['halloween', 'kesäloma', 'kultaa', 'meow', 'synttari'];
@@ -1199,14 +1201,17 @@ test('Keikka ja kuultavan musiikin elinkaari', async ({page},info) => {
 });
 
 test('Iltatoimet, päivän vaihto, juhla ja turvallinen nollaus', async ({page},info) => {
+  const touch = info.project.name === 'android-emulaatio';
+  await applyAndroidOrientation(page,touch);
   await room(page,'kitchen');
   await send(page,'mop','cafe');
   await pair(page,'mop','spill');
   await expect(item(page,'spill')).toHaveCount(0);
   await room(page,'home');
   await click(page,'clock');
-  await click(page,'phase:5');
-  await expect(page.locator('#board')).toHaveClass(/night/);
+  await expect(page.getByRole('dialog')).toContainText('Aamu tulee itsestään');
+  await expect(page.getByRole('dialog').getByRole('button')).toHaveCount(1);
+  await page.getByRole('button',{name:'Sulje',exact:true}).click();
   await tap(page,'cabinet');
   await click(page,'home-wear:pajamas');
   await page.getByRole('button',{name:'Sulje',exact:true}).click();
@@ -1222,11 +1227,16 @@ test('Iltatoimet, päivän vaihto, juhla ja turvallinen nollaus', async ({page},
   await walkTo(page,34);
   await nearby(page,'bed').click();
   await expect(item(page,'ella')).toHaveClass(/sleeping/);
-  await click(page,'clock');
+  await nearby(page,'bed').click();
+  await click(page,'wake');
+  await expect(item(page,'ella')).not.toHaveClass(/sleeping/);
+  await expect(control(page,'clock')).toHaveText('Päivä 1 · Aamu');
+  await nearby(page,'bed').click();
+  await nearby(page,'bed').click();
+  await screenshot(page,info.outputPath('univalinnat.png'));
   await click(page,'morning');
-  await click(page,'clock');
-  await click(page,'morning');
-  await expect(control(page,'clock')).toContainText('Päivä 2');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+  await expect(control(page,'clock')).toHaveText('Päivä 2 · Aamu');
   await expect(item(page,'crumbs')).toBeVisible();
   await tap(page,'secret');
   await expect(page.getByRole('dialog')).toContainText('Tähtikissa');
@@ -1250,6 +1260,84 @@ test('Iltatoimet, päivän vaihto, juhla ja turvallinen nollaus', async ({page},
   await page.evaluate(() => localStorage.setItem('ellankittyworld-v1-backup','{'));
   await page.reload();
   await expect(message(page)).toContainText('ei voitu avata');
+});
+
+test('Vuorokausi jatkuu näkyvässä pelissä ja säilyy offline-latauksessa', async ({page,context},info) => {
+  const touch = info.project.name === 'android-emulaatio';
+  await applyAndroidOrientation(page,touch);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await ready(page);
+  await room(page,'kitchen');
+  await page.clock.install();
+  await page.evaluate(() => {
+    const key = 'ellankittyworld-v1';
+    const game = JSON.parse(localStorage.getItem(key)!);
+    game.dayElapsed = 3 * 180_000 - 2000;
+    localStorage.setItem(key,JSON.stringify(game));
+  });
+  await page.reload();
+  const clock = control(page,'clock');
+  const light = page.locator('.daylight');
+  await expect(clock).toHaveText('Päivä 1 · Ilta');
+  await expect(light).toHaveCSS('background-color','rgb(239, 180, 199)');
+  await page.clock.runFor(2500);
+  await expect(clock).toHaveText('Päivä 1 · Yö');
+  await expect(light).toHaveCSS('background-color','rgb(131, 128, 204)');
+  for (const locator of [clock,control(page,'phone'),control(page,'route:right'),depthControl(page,'Up')]) {
+    await expect(locator).toBeInViewport();
+  }
+  await pointTap(page,await boardPoint(page,56,47),touch);
+  for (const ingredient of ['milk','berry','glass']) await click(page,'recipe-add:'+ingredient);
+  await click(page,'cook:blender');
+  await expect(page.getByRole('region',{name:'Mansikkasmoothie · ohje'})).toBeVisible();
+  await screenshot(page,info.outputPath('yo-keittiossa.png'));
+  await page.evaluate(() => {
+    Object.defineProperty(document,'hidden',{configurable:true,value:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  const hidden = await save(page);
+  await page.clock.fastForward(24 * 60 * 60_000);
+  expect(await save(page)).toEqual(hidden);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(clock).toHaveText('Päivä 1 · Yö');
+  expect(await savedItem(page,'glass')).toMatchObject({parent:'blender',fill:'smoothie'});
+  expect((await save(page)).dayElapsed).toBe(hidden.dayElapsed);
+  await room(page,'stage');
+  await page.locator('#board').getByRole('button',{name:'Aloita keikka'}).click();
+  await expect(page.locator('#board')).toHaveClass(/concert/);
+  await expect(clock).toHaveText('Päivä 1 · Yö');
+  await call(page,'mochi');
+  await expect(item(page,'mochi')).toBeVisible();
+  const resumed = await save(page);
+  expect(resumed.dayElapsed).toBeGreaterThan(hidden.dayElapsed);
+  expect(resumed.dayElapsed).toBeLessThan(hidden.dayElapsed + 30_000);
+  await screenshot(page,info.outputPath('yo-keikkasalissa.png'));
+});
+
+test('Vuorokausi herättää Ellan ja sulkee avoimet univalinnat', async ({page},info) => {
+  await applyAndroidOrientation(page,info.project.name === 'android-emulaatio');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await room(page,'home');
+  await item(page,'bed').press('Enter');
+  await expect(item(page,'ella')).toHaveClass(/sleeping/);
+  await page.clock.install();
+  await page.evaluate(() => {
+    const key = 'ellankittyworld-v1';
+    const game = JSON.parse(localStorage.getItem(key)!);
+    game.dayElapsed = 4 * 180_000 - 5000;
+    localStorage.setItem(key,JSON.stringify(game));
+  });
+  await page.reload();
+  await nearby(page,'bed').click();
+  await expect(control(page,'morning')).toBeVisible();
+  await page.clock.runFor(5250);
+  await expect(control(page,'clock')).toHaveText('Päivä 2 · Aamu');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+  await expect(item(page,'ella')).not.toHaveClass(/sleeping/);
+  await expect(message(page)).toHaveText('Hyvää huomenta, Ella!');
+  expect((await save(page)).day).toBe(2);
+  await screenshot(page,info.outputPath('aamu-kotona.png'));
 });
 
 test('Tuotantoversio ja äänet toimivat ilman verkkoa', async ({page,context},info) => {

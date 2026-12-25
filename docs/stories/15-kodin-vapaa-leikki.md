@@ -16,6 +16,8 @@ Kahvilan tapaan jokaisesta toiminnosta seuraa lyhyt reaktio ja teksti kohteen vi
 
 ## Leikit
 
+**Puhelin ja dominot korvattu.** [Story 16](16-kodin-pelipalautteen-muutokset.md) kuvaa puhelun, jossa ystävä jää omaan huoneeseensa, sekä risti-nollan.
+
 | Kohde ja toiminto | Mitä pelaaja näkee ja voi tehdä seuraavaksi |
 | --- | --- |
 | Sänky · **Nukkumaan** | Ella käy nykyiseen sänkyyn etualalta, vetää peiton päälle ja ruudulla näkyy ”Hyvää yötä, Ella!” **Herää** nostaa Ellan sängyn viereen saman päivän aikana. Kello tarjoaa edelleen **Aloita aamu**, joka aloittaa seuraavan päivän nykyisten sääntöjen mukaan. Sängyssä on yksi paikka. Jos siinä on vieras, Ella jää paikalleen ja näkyy ”Sänky on varattu”. |
@@ -28,6 +30,8 @@ Kahvilan tapaan jokaisesta toiminnosta seuraa lyhyt reaktio ja teksti kohteen vi
 Ella tekee yhtä leikkiä kerrallaan. Uuden leikin aloittaminen päättää aiemman ja vapauttaa sen paikan. Jos toimintopaikka ja sen vieressä oleva paluupaikka ovat varattuja, Ella pysyy paikallaan ja pelaaja näkee ”Tee vähän tilaa”. Renkaiden ja maton toiminnot kuuluvat Ellalle. Kirja, puhelin, renkaat, matot ja laatikko ovat kodin kiinteitä kohteita. Vaatekaappi, pesunurkkaus, kissanpeti, lahja ja yövalo toimivat nykyisten sääntöjensä mukaan. [Kodin nykyiset säännöt](../room-rules/home.md)
 
 ## Rakenna dominorata
+
+**Alkuperäinen suunnitelma.** [Story 16](16-kodin-pelipalautteen-muutokset.md) korvasi dominot risti-nollalla.
 
 - Laatikossa on 12 palaa ja rakennusmatossa neljä saraketta ja kolme riviä. Napauta tyhjää ruutua ottaaksesi palan laatikosta. Asetettua palaa voi siirtää valitsemalla sen ja napauttamalla tyhjää ruutua tai vetämällä palan. **Palauta pala** siirtää valitun palan takaisin laatikkoon. Varattu ruutu tai maton ulkopuolelle pudottaminen jättää palan lähtöpaikkaan ja näyttää ”Valitse vapaa ruutu”.
 - **Kaada rata** pyytää valitsemaan aloituspalan. Napautuksesta kaatuvat vuorotellen kaikki siihen sivuistaan liittyvät palat. Tyhjä ruutu katkaisee ketjun. Tee mutka, haara tai kaksi erillistä rataa. Lopuksi näkyy esimerkiksi ”Kuusi palaa kaatui!” ja **Nosta palat**, joka nostaa ne pystyyn samoihin ruutuihin. Tyhjällä matolla näkyy kehotus lisätä ensimmäinen pala.
@@ -48,6 +52,6 @@ Riippuvuudet ovat [kodin sijoittelu](10-ellan-kodin-sijoittelu.md), [Ellan liikk
 | Avaa koti uutena pelaajana. | Kaikki kuusi leikkiä löytyvät huoneesta ilman erillistä ohjetta. Kosketuskohteet ovat käytettävissä myös Androidin pienessä vaakanäkymässä. |
 | Laita Ella nukkumaan, herätä ja aloita myöhemmin aamu kellosta. Kokeile myös sänkyä vieraan ollessa siinä. | Uni ja **Herää** jättävät päivän samaksi. **Aloita aamu** toimii nykyisellä päivälogiikalla. Varattu sänky antaa palautteen ja pitää molemmat hahmot paikoillaan. |
 | Käännä kirjan sivua ja vaihda huonetta. Seiso käsillä ja keinu. Keskeytä molemmat vuorollaan nuolella ja huoneenvaihdolla. | Kirja pysyy lukupaikalla ja viimeisin sivu löytyy uudelleen. Asennot ja renkaiden liike näkyvät. Ella voi jatkaa kävelyä eikä jää varattuun tai väärään syvyystasoon. |
-| Soita Aavalle kahdesti, ohjaa hänet ovesta, kutsu uudelleen ja lataa peli kesken vilkutuksen. | Yksi Aava saapuu näkyvälle paikalle oven viereen. Uusi soitto ei siirrä jo paikalla olevaa Aavaa. Lähtö ja uudelleenkutsu toimivat, ja tallenteesta palautuu yksi Aava oikeaan huoneeseen tavaroineen. |
-| Rakenna haarautuva dominorata ja erillinen pala. Kokeile varattua ruutua, kaada rata, lataa peli uudelleen ja nosta palat. | Virheellinen siirto säilyttää palat. Vain aloituspalaan liittyvä rata kaatuu. Sulkemisen ja latauksen jälkeen paikat ja kaatunut tila säilyvät. Nostamisen jälkeen sama rata on jälleen pelattavissa. |
+| **Korvattu [storyssa 16](16-kodin-pelipalautteen-muutokset.md).** Soita Aavalle kahdesti, ohjaa hänet ovesta, kutsu uudelleen ja lataa peli kesken vilkutuksen. | Yksi Aava saapuu näkyvälle paikalle oven viereen. Uusi soitto ei siirrä jo paikalla olevaa Aavaa. Lähtö ja uudelleenkutsu toimivat, ja tallenteesta palautuu yksi Aava oikeaan huoneeseen tavaroineen. |
+| **Korvattu [storyssa 16](16-kodin-pelipalautteen-muutokset.md).** Rakenna haarautuva dominorata ja erillinen pala. Kokeile varattua ruutua, kaada rata, lataa peli uudelleen ja nosta palat. | Virheellinen siirto säilyttää palat. Vain aloituspalaan liittyvä rata kaatuu. Sulkemisen ja latauksen jälkeen paikat ja kaatunut tila säilyvät. Nostamisen jälkeen sama rata on jälleen pelattavissa. |
 | Aja toteutuksen tilatestit ja tuotantoversion selainpolut työpöydällä sekä Android-emulaation pysty- ja vaakasuunnassa. | Vanhasta tallenteesta näkyvät uudet kohteet ilman kopioita ja aiempi koti toimii. Kosketus, näppäimistö, mykistys, vähennetty liike ja offline-uudelleenlataus toimivat. Kirjaa fyysisen laitteen kokeilu erikseen. |

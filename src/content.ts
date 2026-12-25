@@ -60,10 +60,7 @@ export const walkRooms: Record<Room, RoomWalk> = {
     ],
   },
 };
-export const phases = [
-  ['08.00', 'Aamu'], ['10.00', 'Kahvila-aika'], ['17.00', 'Valmistelut'],
-  ['19.00', 'Keikka-aika'], ['22.00', 'Iltapuuhat'], ['23.00', 'Uniaika'],
-] as const;
+export const phases = ['Aamu', 'Päivä', 'Ilta', 'Yö'] as const;
 
 export type Kind = 'person' | 'cat' | 'food' | 'ingredient' | 'catfood' | 'toy' | 'outfit' | 'hat' | 'mask' | 'glasses' |
   'dish' | 'dirty' | 'tool' | 'mess' | 'trash' | 'seat' | 'petbed' | 'tree' |

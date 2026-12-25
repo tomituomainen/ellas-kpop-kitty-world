@@ -15,13 +15,16 @@ export type Entity = {
   outfit?: Def; dirty?: boolean; pasted?: true; pose?: 'sleep' | 'sit' | 'play' | 'wash' | 'teeth' | HomePose;
 };
 export type Game = {
-  version: 1; room: Room; day: number; phase: number; serial: number; entities: Entity[];
+  version: 2; room: Room; day: number; dayElapsed: number; serial: number; entities: Entity[];
   cafeOpen: boolean; concert: boolean; lights: StageLight; effect: boolean; muted: boolean;
-  volume: number; slept: boolean; birthday: number; found: boolean;
+  volume: number; birthday: number; found: boolean;
   bookPage: number; homeLayout: 2; ticBoard: TicCell[];
 };
 export const SAVE = 'ellankittyworld-v1';
 export const BACKUP = SAVE + '-backup';
+export const PHASE_DURATION = 3 * 60_000;
+const DAY_DURATION = phases.length * PHASE_DURATION;
+export const dayPhase = (game: Game) => Math.floor(game.dayElapsed / PHASE_DURATION);
 const roomExists = (id: unknown) => rooms.some(room => room.id === id);
 export const costumeKinds = ['outfit','hat','mask','glasses'] as const;
 export type CostumeKind = typeof costumeKinds[number];
@@ -80,8 +83,8 @@ export function wearFromHomeCabinet(game: Game, item: Entity): Result {
 
 export function newGame(): Game {
   const game: Game = {
-    version: 1, room: 'cafe', day: 1, phase: 0, serial: 0, cafeOpen: false, concert: false,
-    lights: 'white', effect: false, muted: false, volume: .55, slept: false, birthday: 0, found: false,
+    version: 2, room: 'cafe', day: 1, dayElapsed: 0, serial: 0, cafeOpen: false, concert: false,
+    lights: 'white', effect: false, muted: false, volume: .55, birthday: 0, found: false,
     bookPage: 0, homeLayout: 2, ticBoard: emptyTicBoard(),
     entities: spawns.map(([id, def, room, x, y, size]) => ({
       id, def, room, x, y, size,
@@ -245,7 +248,7 @@ export function changeWalkLevel(game: Game, level: WalkLevel) {
 export function nearbyAction(game: Game) {
   const ella = find(game, 'ella')!;
   if (ella.room === 'home' && game.room === 'home') {
-    if (ella.parent === 'bed') return {target:'bed',label:'Herää',markerX:36};
+    if (ella.parent === 'bed') return {target:'bed',label:'Univalinnat',markerX:36};
     if (ella.pose === 'read') return {target:'home-book',label:'Käännä sivua',markerX:45};
     if (ella.pose === 'swing') return {target:'home-rings',label:'Lopeta keinuminen',markerX:78};
   }
@@ -305,17 +308,27 @@ export function stopHomePlay(game: Game, pose: HomePose): Result {
   return okay(pose === 'read' ? 'Kirja kiinni.' : pose === 'swing' ? 'Ella laskeutui lattialle.' : '',pose === 'read' ? 'home-book' : undefined);
 }
 
+export const ellaIsSleeping = (game: Game) => {
+  const ella = find(game,'ella');
+  return ella?.parent === 'bed' && ella.pose === 'sleep';
+};
+
+function getOutOfBed(game: Game) {
+  const ella = find(game,'ella')!;
+  detach(ella);
+  placeOnWalk(ella,'front',homeSpot(game,34,floorWalk.y,'ella') ? 34 : 40);
+}
+
+export function wakeElla(game: Game): Result {
+  if (!ellaIsSleeping(game)) return no();
+  getOutOfBed(game);
+  return okay('Ella heräsi. Sama päivä jatkuu.','bed');
+}
+
 export function playAtHome(game: Game, id: 'bed' | keyof typeof homeActivities): Result {
   const ella = find(game,'ella')!;
   if (ella.room !== 'home' || game.room !== 'home') return no();
-  if (id === 'bed') {
-    if (ella.parent === 'bed') {
-      detach(ella);
-      placeOnWalk(ella,'front',homeSpot(game,34,floorWalk.y,'ella') ? 34 : 40);
-      return okay('Ella heräsi. Sama päivä jatkuu.','bed');
-    }
-    return drop(game,'ella',0,0,'bed');
-  }
+  if (id === 'bed') return drop(game,'ella',0,0,'bed');
   const activity = homeActivities[id];
   if (ella.pose === 'read' && id === 'home-book') {
     game.bookPage = (game.bookPage + 1) % 3;
@@ -726,8 +739,7 @@ function planDrop(game: Game, id: string, x: number, y: number, targetId?: strin
       }
       if (cafe) return okay(sleeping ? 'Hyvää yötä!' : 'Istumaan!', item.id, sleeping ? 'sleep' : 'land');
       if (dest === 'bed' && item.def === 'ella') {
-        game.slept = true;
-        return okay('Hyvää yötä, Ella! Aamun voi aloittaa kellosta.', item.id, 'sleep');
+        return okay('Hyvää yötä, Ella! Sängystä löydät univalinnat.', item.id, 'sleep');
       }
       return okay(dest === 'stage' ? definition(item.def).name + ' on valmiina esitykseen!' : name + ' sai oman paikan.', item.id, sleeping ? 'sleep' : undefined);
     }, seatSlot);
@@ -1013,37 +1025,48 @@ export function toggleConfetti(game: Game): Result {
   return okay(game.effect ? 'Konfettia!' : 'Konfetti sammui.');
 }
 
+function beginDay(game: Game, days: number, elapsed: number) {
+  game.day += days;
+  game.dayElapsed = elapsed;
+  if (ellaIsSleeping(game)) getOutOfBed(game);
+}
+
 export function nextDay(game: Game): Result {
-  if (!game.slept && game.phase === 0) return no('Tämä aamu on jo alkanut!');
-  game.day++;
-  game.phase = 0;
-  game.slept = false;
-  game.concert = false;
-  game.effect = false;
-  const ella = find(game, 'ella');
-  if (ella?.pose === 'sleep') {
-    detach(ella);
-    placeOnWalk(ella, 'front', 34);
-  }
+  if (!ellaIsSleeping(game)) return no('Ella on jo hereillä.');
+  beginDay(game,1,0);
   return okay('Hyvää huomenta, Ella!', 'ella');
 }
 
-export function phase(game: Game, index: number): Result {
-  if (!phases[index]) return no();
-  game.phase = index;
-  return okay(phases[index][1] + '.');
+export function advanceDayTime(game: Game, elapsed: number) {
+  if (!Number.isFinite(elapsed) || elapsed <= 0) return;
+  const total = game.dayElapsed + elapsed;
+  const days = Math.floor(total / DAY_DURATION);
+  if (days) beginDay(game,days,total % DAY_DURATION);
+  else game.dayElapsed = total;
 }
 
-const booleanKeys = ['cafeOpen','concert','effect','muted','slept','found'] as const;
+const legacyPhases = [0,1,1,2,2,3];
+const booleanKeys = ['cafeOpen','concert','effect','muted','found'] as const;
 const isInt = (value: unknown) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 const validCoordinate = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100;
 
 export function decode(raw: string | null): Game | undefined {
   if (!raw) return;
   try {
-    const game = JSON.parse(raw) as Game & {dominoes?: unknown};
-    if (!game || game.version !== 1 || !roomExists(game.room) || !isInt(game.day) || game.day < 1 ||
-        !isInt(game.phase) || !phases[game.phase] || !isInt(game.serial) || !isInt(game.birthday) ||
+    const saved = JSON.parse(raw) as Omit<Game,'version'> & {version: number; phase?: number; slept?: boolean; dominoes?: unknown};
+    if (!saved) return;
+    if (saved.version === 1) {
+      if (saved.phase === undefined || !isInt(saved.phase) || saved.phase >= legacyPhases.length || typeof saved.slept !== 'boolean') return;
+      saved.dayElapsed = legacyPhases[saved.phase] * PHASE_DURATION;
+      saved.version = 2;
+      delete saved.phase;
+      delete saved.slept;
+    }
+    if (saved.version !== 2) return;
+    const game = saved as Game & {dominoes?: unknown};
+    if (!roomExists(game.room) || !isInt(game.day) || game.day < 1 ||
+        typeof game.dayElapsed !== 'number' || !(game.dayElapsed >= 0 && game.dayElapsed < DAY_DURATION) ||
+        !isInt(game.serial) || !isInt(game.birthday) ||
         !booleanKeys.every(key => typeof game[key] === 'boolean') ||
         typeof game.volume !== 'number' || game.volume < 0 || game.volume > 1 ||
         !Array.isArray(game.entities) || game.entities.length > 2000) return;

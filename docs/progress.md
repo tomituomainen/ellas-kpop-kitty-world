@@ -63,6 +63,14 @@ Lint, 149 tila- ja sääntötestiä sekä tuotantokooste läpäisivät. Työpöy
 
 Lopullinen selaintestien koontiajo `npm.cmd run test:e2e -- --workers=2 --output=test-results/story17-lopullinen` läpäisi 54 testiä. Kaksi testiä ohitettiin selainprofiilin perusteella. Vaakanäkymän kohdennettu ajo käyttää asetusta `$env:KITTY_ANDROID_LANDSCAPE='1'` ja komentoa `npm.cmd run test:e2e -- --project=android-emulaatio --grep 'Story 17|vaakasuunta' --output=test-results/story17-lopullinen-vaaka`.
 
+## 22.12.2026 · Agentti- ja testausohjeiden päivitys
+
+Agenttiohjeet kuvaavat käytössä olevan HTML/SVG-toteutuksen ja ohjaavat merkitsemään pelipalautteen korvaamat storykohdat. Näin merkittiin storyjen 12, 13 ja 15 muuttuneet kohdat. Windows-testiajon vianhaku ja Androidin vaaka-ajon komento löytyvät [testausohjeesta](install.md#paikalliset-tarkistukset).
+
+Rajatussa ajossa `npm.cmd run check` pysähtyi Noden testiajurin virheeseen `spawn EPERM`. Tilatestien suora ajo läpäisi kaikki 155 testiä. Hyväksytyllä paikallisajolla koko koontitarkistus läpäisi, mukaan lukien 155 tila- ja sääntötestiä sekä 48 selaintestiä. Kaksi selaintestiä ohitettiin selainprofiilin perusteella.
+
+Keikkasalin ohjainten ja offline-uudelleenlatauksen testi läpäisi Android-emulaatiossa sekä uudella `KITTY_ANDROID_LANDSCAPE=1`-asetuksella että aiemmalla `KITTY_CAFE_LANDSCAPE=1`-asetuksella. Molemmat kuvakaappaukset olivat 851 × 393 pikseliä. Fyysisen Android-laitteen kokeilu on avoin. [Uuden asetuksen kuvakaappaus](../test-results/harness-vaaka-uusi/game.e2e.ts-Keikan-ohjaime-5c711--ja-offline-uudelleenlataus-android-emulaatio/keikka-kaynnissa.png) · [Aiemman asetuksen kuvakaappaus](../test-results/harness-vaaka-vanha/game.e2e.ts-Keikan-ohjaime-5c711--ja-offline-uudelleenlataus-android-emulaatio/keikka-kaynnissa.png)
+
 ## 22.12.2026 · Lahja, saippuakupla ja hiirileikki
 
 Lahja löytyy kodin oikeasta laidasta myös vanhasta tallenteesta. Ellan lähimerkki avaa juhlan etualalta. Käsiä pestessä kodin ja keittiön altaalta kohoaa pieni saippuakupla. Leikkihiiri kiertää kissan ja jää tämän viereen, ja uusi paikka tallentuu. Vähennetyn liikkeen tilassa näkyy kupla paikallaan ja hiiri siirtyy suoraan kissan viereen. [Story 16](stories/16-kodin-pelipalautteen-muutokset.md#lahja-saippuakupla-ja-leluhiiri) · [Kodin säännöt](room-rules/home.md)
@@ -224,6 +232,10 @@ Androidin vaakanäkymässä 851 × 393 läpäisi neljä testiä. Aseta PowerShel
 Kuvakoosteet löytyvät [työpöydältä](../test-results/story-12-visuaalinen/tyopoyta.png), [Androidin pystynäkymästä](../test-results/story-12-visuaalinen/android-pysty.png) ja [Androidin vaakanäkymästä](../test-results/story-12-visuaalinen/android-vaaka.png). Varsinaisen Android-laitteen kosketuksen tuntuma ja toimintojen löydettävyys ilman ohjetta ovat avoinna. Kohdelaitetta ja Androidin USB-työkalua ei ollut käytettävissä.
 
 `node scripts/package.mjs` loi [paikallisen ZIP-paketin](../release/ellas-kpop-kitty-world.zip). Sen yhdeksän tiedostoa täsmäävät tuotantokoosteeseen. SHA-256 `b2f005e78fb38f41b3bf166dd284f3df6cbe173dd3fd13feacf485ea5c700a83`.
+
+## 18.12.2026 · Kahvilan sääntöehdotus
+
+[Story 12](stories/12-kissakahvilan-vapaa-leikki.md) kuvaa sovitun lattia- ja pöytäsijoittelun sekä uudet tarjoilu-, vitriini-, vieras- ja kissatoiminnot. Jokaiselle toiminnolle kuvattiin lyhyt animaatio ja huoneessa näkyvä teksti. Toimintoketjut ja lisäideat ovat arvioitavana nykyisten sääntöjen ja lähdekoodin pohjalta. Pelikoodia ei muutettu eikä pelitestejä ajettu.
 
 ## 9.12.2026 · Pienemmät reittinuolet
 

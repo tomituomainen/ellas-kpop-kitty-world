@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { art, birthdayCake, character, roomArt } from '../src/art.js';
 import { catalog, definition, floorWalk, recipes, rooms, spawns, walkRooms } from '../src/content.js';
-import { assessDrop, BACKUP, SAVE, changeWalkLevel, children, cook, costumeOnElla, decode, drop, enterRoom, find, followRoute, invite, nearbyAction, newGame, nextDay, phase, playAtHome, readSave, recipeSupply, restock, returnCostume, roamVisitors, sayGoodbye, storageItems, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useNearbyAction, useRoomAction, visitorTurn, visitors, walk, walkLevel, wearFromHomeCabinet, writeSave } from '../src/state.js';
+import { advanceDayTime, assessDrop, BACKUP, SAVE, PHASE_DURATION, changeWalkLevel, children, cook, costumeOnElla, dayPhase, decode, drop, enterRoom, find, followRoute, invite, nearbyAction, newGame, nextDay, playAtHome, readSave, recipeSupply, restock, returnCostume, roamVisitors, sayGoodbye, storageItems, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useNearbyAction, useRoomAction, visitorTurn, visitors, wakeElla, walk, walkLevel, wearFromHomeCabinet, writeSave } from '../src/state.js';
 import type { Game } from '../src/state.js';
 import { chooseTicMove, emptyTicBoard, ticWin, validTicBoard } from '../src/tic.js';
 import type { TicCell } from '../src/tic.js';
@@ -48,9 +48,12 @@ test('Kodin vapaa leikki säilyttää unipäivän ja kirjan sivun sekä lopettaa
   enterRoom(game,'home');
   assert.ok(playAtHome(game,'bed').changed);
   assert.equal(at(decode(JSON.stringify(game))!,'ella').parent,'bed');
-  assert.equal(nearbyAction(game)?.label,'Herää');
-  assert.ok(useNearbyAction(game,'bed').changed);
+  assert.equal(nearbyAction(game)?.label,'Univalinnat');
+  advanceDayTime(game,PHASE_DURATION + 2000);
+  assert.ok(wakeElla(game).changed);
   assert.equal(game.day,1);
+  assert.equal(game.dayElapsed,PHASE_DURATION + 2000);
+  assert.ok(playAtHome(game,'bed').changed);
   assert.ok(nextDay(game).changed);
   assert.equal(game.day,2);
   assert.ok(playAtHome(game,'home-book').changed);
@@ -186,7 +189,9 @@ test('Tallennemigraatio poistaa seinäpuhelimen ja vierailuovet', () => {
     {id:'home-door',def:'homeDoor',room:'home',x:94,y:41},
     {id:'home-phone',def:'homePhone',room:'home',x:62,y:19},
   ];
-  const restored = decode(JSON.stringify({...game,entities:[...game.entities,...legacy]}));
+  const raw = JSON.stringify({...game,version:1,phase:0,slept:false,dayElapsed:undefined,
+    room:'cafe',entities:[...game.entities,...legacy]});
+  const restored = readSave({getItem: () => raw}).game;
   assert.deepEqual(restored,JSON.parse(JSON.stringify(game)));
 });
 
@@ -442,7 +447,6 @@ test('Kissa leikkii, nukkuu ja siirtyy syliin, eikä Ellan uni riipu sotkusta', 
   assert.equal(nextDay(game).changed,false);
   assert.equal(game.day,2);
   assert.ok(find(game,'crumbs'));
-  assert.ok(phase(game,4).changed);
   assert.ok(transfer(game,'mop','home').changed);
   assert.ok(drag(game,'mop','crumbs').changed);
   assert.equal(find(game,'crumbs'),undefined);
@@ -561,8 +565,61 @@ test('Lähitoiminto vaatii oikean tason, sijainnin ja vapaan paikan', () => {
   assert.ok(walk(game,2));
   assert.equal(ella.parent,undefined);
   assert.equal(game.day,1);
-  assert.ok(nextDay(game).changed);
   assert.equal(nextDay(game).changed,false);
+});
+
+test('Vuorokausi vaihtuu täsmälleen vaiherajoilla ja uusi aamu säilyttää leikit', () => {
+  const game = newGame();
+  enterRoom(game,'stage');
+  assert.ok(toggleConcert(game).changed);
+  assert.ok(toggleConfetti(game).changed);
+  enterRoom(game,'home');
+  assert.ok(playAtHome(game,'bed').changed);
+  const otherEntities = structuredClone(game.entities.filter(item => item.id !== 'ella'));
+  for (let index = 0; index < 4; index++) {
+    advanceDayTime(game,PHASE_DURATION - 1);
+    assert.equal(dayPhase(game),index);
+    assert.equal(game.day,1);
+    advanceDayTime(game,1);
+    assert.equal(dayPhase(game),(index + 1) % 4);
+  }
+  assert.equal(game.day,2);
+  assert.equal(game.dayElapsed,0);
+  assert.equal(at(game,'ella').parent,undefined);
+  assert.equal(at(game,'ella').pose,undefined);
+  assert.equal(nextDay(game).changed,false);
+  assert.equal(game.day,2);
+  assert.deepEqual(game.entities.filter(item => item.id !== 'ella'),otherEntities);
+  assert.ok(game.concert && game.effect);
+
+  advanceDayTime(game,4 * PHASE_DURATION - 1);
+  assert.ok(playAtHome(game,'bed').changed);
+  assert.ok(nextDay(game).changed);
+  advanceDayTime(game,1);
+  assert.equal(game.day,3);
+  assert.equal(game.dayElapsed,1);
+  assert.ok(game.concert && game.effect);
+});
+
+test('Kuusi vanhaa kellovaihetta ja kesken vaiheen tallennettu peliaika palautuvat', () => {
+  const game = newGame();
+  enterRoom(game,'home');
+  assert.ok(playAtHome(game,'bed').changed);
+  game.day = 7;
+  for (const [phase,expected] of [0,1,1,2,2,3].entries()) {
+    const raw = JSON.stringify({...game,version:1,phase,slept:true,dayElapsed:undefined});
+    const restored = readSave({getItem: () => raw}).game;
+    assert.equal(restored.version,2);
+    assert.equal(restored.day,7);
+    assert.equal(restored.dayElapsed,expected * PHASE_DURATION);
+    assert.equal(restored.room,'home');
+    assert.deepEqual(restored.entities,game.entities);
+  }
+  advanceDayTime(game,2 * PHASE_DURATION + 1250.5);
+  assert.equal(readSave({getItem: () => JSON.stringify(game)}).game.dayElapsed,game.dayElapsed);
+  for (const dayElapsed of [-1,4 * PHASE_DURATION,null,undefined]) {
+    assert.equal(decode(JSON.stringify({...game,dayElapsed})),undefined);
+  }
 });
 
 test('Lavalle kävely ei varaa esiintyjäpaikkaa eikä ohita kapasiteettia', () => {

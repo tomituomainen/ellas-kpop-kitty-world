@@ -18,6 +18,41 @@ npm.cmd run preview
 
 Avaa http://localhost:4173. Tämä ajaa saman staattisen version, joka pakataan ZIPiin. Käynnissä oleva esikatselu on suljettava ennen selaintestejä, koska testit käynnistävät oman esikatselunsa porttiin 4173. `npm.cmd run package` tekee tarkistetun paketin polkuun `release/ellas-kpop-kitty-world.zip`.
 
+## Paikalliset tarkistukset
+
+Aja tavalliseen varmennukseen `npm.cmd run check` tai paketin tekemiseen `npm.cmd run package`. Jos tarvitset kohdennetun selainajon lisäksi täydet tarkistukset, voit ajaa vaiheet erikseen.
+
+```powershell
+npm.cmd run lint
+npm.cmd test
+npm.cmd run build
+npm.cmd run test:e2e
+```
+
+Build sisältää TypeScript-tarkistuksen. Jos olet tekemässä pakettia, aja kaikkien tarkistusten läpäistyä `node scripts/package.mjs`.
+
+### Androidin vaakanäkymä
+
+Playwrightin Android-profiili käyttää tavallisesti pystynäkymää. Alla oleva esimerkki ajaa keikkasalin ohjaintestin tuotantokoosteella 851 × 393 ‑vaakanäkymässä. Testi ottaa käyttöön myös vähennetyn liikkeen.
+
+```powershell
+$env:KITTY_ANDROID_LANDSCAPE = '1'
+try {
+    npm.cmd run test:e2e -- --project=android-emulaatio --grep 'Keikan ohjaimet' --workers=1 --output=test-results/keikkasali-vaaka
+} finally {
+    Remove-Item Env:KITTY_ANDROID_LANDSCAPE
+}
+```
+
+Aiemmissa työlokeissa käytetty `KITTY_CAFE_LANDSCAPE=1` toimii edelleen samalla tavalla. Animaatiomuutoksissa varmista ruudulla näkyvä liike esimerkiksi vertaamalla sijaintia kahdessa animaation vaiheessa. Tarkista vähennetyn liikkeen tilassa toiminnolle määritelty liike tai vaihtoehtoinen näkyvä palaute. Kirjaa emulaatio ja fyysisen laitteen kokeilu erikseen.
+
+### Windowsin vianhaku
+
+- **`spawn EPERM` buildissa tai tilatesteissä.** Tarkista, missä vaiheessa aliprosessin käynnistys estyy. Rajaa tilatestien ongelmaa ajamalla `npm.cmd exec -- tsc -p tsconfig.test.json` ja onnistuneen käännöksen jälkeen `node .delivery-cache/unit/tests/state.test.js`. Jos ympäristö estää aliprosessit, uusi epäonnistunut normaalikomento ympäristön hyväksymällä paikallisajolla. Kirjaa vianrajaus ja normaalin komennon tulos erikseen.
+- **Portti 4173 käytössä.** Tarkista `Get-NetTCPConnection -LocalPort 4173 -State Listen -ErrorAction SilentlyContinue`. Sulje oma esikatselu tai odota edellisen selaintestiajon päättymistä ja tarkista portti uudelleen ennen uutta ajoa.
+- **Pitkä kosketuspainallus aikakatkaistaan rinnakkaisajossa.** Uusi sama testi samassa selainprofiilissa käyttäen testin nimen `--grep`-rajausta ja asetusta `--workers=1`. Kirjaa alkuperäinen aikakatkaisu ja uusinnan tulos.
+- **Git ilmoittaa `dubious ownership`.** Varmista projektin tarkka polku ja käytä kyseisessä komennossa hakemistokohtaista asetusta. Esimerkki projektin juuresta: `git -c "safe.directory=$((Get-Location).Path -replace '\\','/')" status --short`.
+
 ## Ensilataus Androidilla
 
 Tarjoa koko `dist/` yksityisenä staattisena sivustona HTTPS:n kautta tai käytä alla olevaa paikallista USB-yhteyttä. Säilytä kaikki tiedostot ja suhteelliset polut. Palvelutyöntekijä toimii HTTPS:llä tai laitteen localhostissa. [Palvelutyöntekijän selainvaatimukset](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API)

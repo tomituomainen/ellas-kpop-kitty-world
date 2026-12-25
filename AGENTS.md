@@ -1,7 +1,26 @@
 # Agentin ohjeet – Ella's K-Pop Kitty World
 
 ## Tehtävä
-Toteuta viimeistelty, offline-tilassa toimiva Android-selainpeli 9-vuotissyntymäpäivälahjaksi. Lue README.md ja kaikki docs-hakemiston lähtödokumentit ennen suunnittelua. Pelaajalle näkyvät tekstit, projektin dokumentaatio, storyt ja promptit kirjoitetaan suomeksi. Koodi ja tunnisteet voivat olla englanniksi. Pelin tarkka nimi on **Ella's K-Pop Kitty World** ja päähenkilö on Ella.
+Toteuta viimeistelty, offline-tilassa toimiva Android-selainpeli 9-vuotissyntymäpäivälahjaksi. Aloita README.md:stä ja lue tehtävään liittyvät dokumentit alla kuvatulla tavalla. Pelaajalle näkyvät tekstit, projektin dokumentaatio, storyt ja promptit kirjoitetaan suomeksi. Koodi ja tunnisteet voivat olla englanniksi. Pelin tarkka nimi on **Ella's K-Pop Kitty World** ja päähenkilö on Ella.
+
+## Projektin dokumentaatio
+
+| Sijainti | Käyttö |
+| --- | --- |
+| `docs/implementation-plan.md`, `docs/progress.md` | Lue työn alussa työjärjestys, nykyinen tila, varmennukset ja avoimet esteet. |
+| `docs/stories/` | Lue käsiteltävä story ja sen riippuvuudet. Story määrittelee muutoksen tavoitteen, rajauksen ja hyväksymiskriteerit. Suunnittelussa olevat ideat ovat ehdotuksia. |
+| `docs/room-rules/` | Lue `README.md`:stä yhteiset säännöt ja tehtävään liittyvä huonesivu. Ne kuvaavat nykyisen pelin testattavia sääntöjä. |
+| `docs/game-vision.md`, `docs/game-design.md`, `docs/game-mechanics.md` | Lähtösuunnitelmat pelin tavoitteille, huoneille ja yhteisille mekaniikoille. Käytä niitä suunnittelun taustana. Tarkista nykyinen käyttäytyminen huonesäännöistä, koodista ja testeistä. |
+| `docs/game-content.md`, `docs/art-direction.md` | Ehdotuksia sisällöksi sekä ilmeen ja äänen ohjeet. Tarkista käytössä oleva sisältö katalogista ja materiaalimanifestista. |
+| `docs/acceptance-criteria.md` | Julkaisun hyväksymiskriteerit ja vaadittavat todisteet. Toteutuneet tulokset kirjataan edistymisraporttiin. |
+| `docs/install.md`, `docs/technical-harness.md`, `docs/materials.md` | Paikalliset käynnistys-, testaus- ja asennusohjeet, tekniset suunnitteluperiaatteet sekä käytössä olevien materiaalien lähteet. Tarkista toteutuneet tekniset valinnat toteutussuunnitelmasta ja komennot `package.json`:sta. |
+| `docs/work-logs/` | Aiemman työn päätökset ja havainnot. Lue, kun tarvitset päätöksen taustan tai aiemman tarkistuksen tuloksen. |
+
+### Huonesääntöjen päivittäminen
+
+1. Kirjaa ehdotetut muutokset storyyn. Käytä huonesääntöjä nykytilan vertailukohtana suunnittelun aikana.
+2. Kun toteutat säännön, päivitä samalla toteutus, sääntöteksti ja soveltuvat testit. Sijoita vain yhtä huonetta koskeva sääntö sen huonesivulle. Päivitä `docs/room-rules/README.md`, kun yhteinen sääntö muuttuu. Kun pelipalaute korvaa toteutetun toiminnon, merkitse korvattu kohta alkuperäiseen storyyn ja linkitä korvaavaan palautekohtaan tai uuteen storyyn.
+3. Kirjaa hyväksytyt ja hylätyt toiminnot, näkyvä lopputulos sekä kapasiteetti ja tallennettava tilamuutos, kun ne vaikuttavat pelaamiseen. Säilytä sääntötunnisteiden ja `## Testitapaukset` -taulukon yhteys. `tests/room-rules.ts` lukee taulukot osana `npm.cmd test` -ajoa. Käytä selain- tai tilatestejä tapauksiin, joita taulukkomuoto ei kata.
 
 ## Autonomia
 - Vastaa arkkitehtuurista, ympäristön alustamisesta, työjonosta, toteutuksesta, testauksesta ja paikallisesta julkaisupaketista. Tee palautettavissa olevat päätökset itsenäisesti; älä pyydä rutiinihyväksyntöjä.
@@ -13,7 +32,7 @@ Toteuta viimeistelty, offline-tilassa toimiva Android-selainpeli 9-vuotissyntym�
 - Älä jätä pakollisia vaatimuksia huomaamatta äläkä esitä väliaikaisia materiaaleja lopullisina. Kirjaa oletukset, kompromissit, puuttuvat materiaalit ja todentamisaukot. Suosi pientä toimivaa kokonaisuutta rikkinäisen laajan toteutuksen sijaan. Valinnaisia ominaisuuksia voi siirtää perustellusti.
 
 ## Tekniset reunaehdot
-- Oletusteknologia: Phaser + TypeScript + Vite; käytä ylläpidettyjä yhteensopivia versioita, lockfilea, strict TypeScriptiä ja yhteensopivaa Node LTS -versiota. Tarkista viralliset asennusohjeet. Staattinen PWA, ei backendia, tunnuksia, telemetriaa, mainoksia, ostoksia tai ulkoisia ajonaikaisia riippuvuuksia. Ei tarpeettomia kehyksiä.
+- Peli käyttää HTML-painikkeita, SVG-piirroskerroksia, TypeScriptiä ja Viteä. Käytä ylläpidettyjä yhteensopivia versioita, lockfilea, strict TypeScriptiä ja yhteensopivaa Node LTS -versiota. Tarkista viralliset asennusohjeet. Staattinen PWA, ei backendia, tunnuksia, telemetriaa, mainoksia, ostoksia tai ulkoisia ajonaikaisia riippuvuuksia. Katso [arkkitehtuurin perustelut](docs/implementation-plan.md) ja [asennus- ja testausohje](docs/install.md).
 - Huoneet, esineet, kyvykkyydet, reseptit, aikataulut ja asut ovat datapohjaisia. Validoi tunnisteet, viittaukset ja materiaalimanifestit. Erota deterministinen pelitila ja vuorovaikutukset piirtämisestä ja syötteistä. Suosi yksinkertaista yhdisteltävyyttä yleiskäyttöisten sääntömoottorien sijaan.
 - Tarjoa npm-komennot dev, build, preview, typecheck, lint, test, test:e2e ja dokumentoitu koontitarkistus. Lisää VS Code -tehtävät ja F5-käynnistys. Käytä paikallista selainautomaatiota (ensisijaisesti Playwright), kosketus- ja näyttökokotestejä. Deterministiset satunnaissiemenet ja debug-ohjaimet vain kehitys- ja testiversioissa.
 - Käytä turvallista paikallista tallennusta, skeemaversiota, migraatiota tai hallittua palautumista sekä nollauksen vahvistusta. Tallenna merkittävien toimien ja elinkaaritapahtumien yhteydessä. Todennä offline-toiminta tuotantobuildilla, älä päättele sitä kehityspalvelimesta.
@@ -23,9 +42,12 @@ Toteuta viimeistelty, offline-tilassa toimiva Android-selainpeli 9-vuotissyntym�
 ## Storyn valmistumiskriteerit (Definition of Done)
 1. Toiminta täyttää hyväksymiskriteerit; ei näennäisiä painikkeita tai kovakoodattuja demooikoteitä tuotannossa.
 2. Testit kattavat onnistumisen, virhetilanteet ja tallennuksen soveltuvin osin. Aja tarkistukset ja kirjaa todelliset tulokset.
-3. Tarkasta muuttuneet näkymät oikeassa selaimessa tietokone- ja mobiilikoossa. Tallenna kuvakaappaukset tai niiden polut mahdollisuuksien mukaan. Jos työkalu puuttuu, kirjaa todentamisaukko; älä väitä visuaalista tarkastusta tehdyksi.
+3. Tarkasta muuttuneet näkymät oikeassa selaimessa tietokone- ja mobiilikoossa. Varmenna animaatiomuutoksissa näkyvä liike ja vähennetyn liikkeen tilan mukainen palaute. Katso [testausohje](docs/install.md#paikalliset-tarkistukset). Tallenna kuvakaappaukset tai niiden polut mahdollisuuksien mukaan. Jos työkalu puuttuu, kirjaa todentamisaukko; älä väitä visuaalista tarkastusta tehdyksi.
 4. Sisältö, materiaalit, dokumentaatio ja edistyminen on päivitetty; ei uusia tiedossa olevia kriittisiä virheitä.
 5. Paikallinen commit, jos sallittu. Jatka seuraavaan toteutuskelpoiseen storyyn.
 
 ## Istunnon jatkaminen
 Lue docs/progress.md, toteutussuunnitelma ja avoimet storyt. Tarkasta Git-tila, aja soveltuvat tarkistukset ja jatka tärkeimmästä esteettömästä storysta. Älä tee valmista työtä uudelleen. Päätä istunto tiiviiseen raporttiin valmistuneista töistä, tarkoista komennoista, testituloksista, esteistä ja seuraavasta toimesta.
+
+## Istunnon päättäminen
+Kun käyttäjä pyytää päättämään istunnon, käytä tämän projektin [ellas-end-session-skilliä](.agents/skills/ellas-end-session/SKILL.md). Se ohjaa promptien tallennusvalinnan, työlokin ja erillisen harness-havainto-osion.

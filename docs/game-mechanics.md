@@ -1,6 +1,6 @@
 # Pelimekaniikat ja pelitilan säännöt
 
-Suunnittele pieni deterministinen vuorovaikutuskerros riippumatta Phaser-näkymistä. Käytä yksinkertaisia tyypitettyjä olioita ja puhtaita funktioita tarvittaessa; älä rakenna skriptikieltä. Ehdotettu tietomalli on ohjeellinen, ei pakollinen skeema.
+Lähtösuunnitelmassa vuorovaikutuskerros on pieni ja deterministinen. Pelitila on riippumaton näkymistä. Käytä yksinkertaisia tyypitettyjä olioita ja puhtaita funktioita tarvittaessa. Alla oleva tietomalli on ohjeellinen.
 
 ## Pelin oliot
 Määritelmät (muuttumaton katalogi) ja instanssit (ajonaikainen tila) erotetaan. Huone määrittää taustan, rajat, kävely- ja sijoitusalueet, tasot, laitteiden paikat ja navigoinnin. Oliolla on vakaa yksilöllinen tunniste, määritelmän tunniste, huone/sijainti, koordinaatit, tila, mahdollinen säiliö/paikka/kantaja, ulkoasu ja katselusuunta. Hahmoilla on asu, kannettavat esineet, asento ja valinnaiset tarpeet. Kissoilla on ulkoasu, persoonallisuus ja itsenäinen toiminta. Laitteilla on nimetyt paikat, tuetut toiminnot ja tila. Jokaisella siirreltävällä esineellä on täsmälleen yksi omistaja tai sijainti; estä sisäkkäisten säiliöiden syklit ja kaksoiskappaleet. Validoi viittaukset buildissa tai testeissä.
@@ -33,6 +33,8 @@ Ellaa ohjataan nuolinäppäimillä tai kosketuspainikkeilla. Etualan reitti jatk
 Tue hiirtä ja kosketusta yhdenmukaisesti: erota napautus ja vetäminen liikerajan avulla, käytä pointer capturea tai vastaavaa, säilytä vetämisen siirtymä, valitse päällimmäinen kelvollinen kohde, korosta pudotuspaikat ja käsittele vapautus sekä peruutus. Estä vahinkonapautukset vedettäessä ja selaimen vieritys/zoomaus pelialueella. Huoneohjaimet ovat suuria (noin 44–48 CSS-pikseliä tai enemmän). Älä vaadi monikosketusta. Virheellisessä pudotuksessa palauta aiempaan sijaintiin ja anna lyhyt lempeä palaute. Esineet eivät katoa. Pidä tärkeät esineet saavutettavissa ja tarjoa palautustoiminto kadonneille sijainneille. Suosi pientä pomppua, ääntä tai hiukkasefektiä pitkien dialogien sijaan. Vältä nopeaa vilkkumista.
 
 ## Reseptien säännöt
+Nykyinen valmistus ja tarjoilu kuvataan [keittiön säännöissä](room-rules/kitchen.md) ja [kahvilan säännöissä](room-rules/cafe.md).
+
 Resepti määrittelee ainekset ja määrät, laitteen, tuotoksen ja mahdollisen jääneen astian. Laitteessa on näkyvät syöttöpaikat ja aktivointitoiminto. Kuluta ainekset vasta onnistuneen validoinnin jälkeen ja luo tuotos saavutettavaan paikkaan. Varastojen täydennys on helppoa ja rajatonta. Datapohjaiset vaihtoehdot jakavat mekaniikan. Esimerkiksi maito + mansikka tehosekoittimessa → smoothie; taikina uunissa → keksit; kaakao + maito juomalaitteessa → kuuma kaakao. Luovat täytteet voivat yhdistää perustuotteen ja yhden tai useita näkyviä koristeita ilman satoja reseptejä.
 
 ## Päivä ja yö, vieraat ja tarpeet

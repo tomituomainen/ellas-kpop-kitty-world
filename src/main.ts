@@ -4,7 +4,7 @@ import { Sounds } from './audio';
 import { chooseTicMove, emptyTicBoard, ticWin } from './tic';
 import { cafeSlots, definition, kitchenCrumbs, kitchenShelfSlots, kitchenSpill, phases, recipes, rooms, stageLights, walkRooms } from './content';
 import type { Def, Room } from './content';
-import { assessDrop, BACKUP, canChangeWalkLevel, canMove, canSayGoodbye, changeWalkLevel, children, cook, costumeKinds, costumeOnElla, drop, enterRoom, fillingPair, find, followRoute, hasPerformer, invite, isCostume, isHomeClothing, isOnKitchenToolShelf, itemKind, nearbyAction, neighborRoom, newGame, nextDay, phase, playAtHome, readSave, recipeState, recipeSupply, restock, returnCostume, roamVisitors, SAVE, sayGoodbye, serving, stageSeatX, stopHomePlay, storageItems, takeKitchenInput, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useRoomAction, visitors, visitorTurn, walk, walkLevel, wearFromHomeCabinet, wornCostume, writeSave } from './state';
+import { advanceDayTime, assessDrop, BACKUP, canChangeWalkLevel, canMove, canSayGoodbye, changeWalkLevel, children, cook, costumeKinds, costumeOnElla, dayPhase, drop, ellaIsSleeping, enterRoom, fillingPair, find, followRoute, hasPerformer, invite, isCostume, isHomeClothing, isOnKitchenToolShelf, itemKind, nearbyAction, neighborRoom, newGame, nextDay, playAtHome, readSave, recipeState, recipeSupply, restock, returnCostume, roamVisitors, SAVE, sayGoodbye, serving, stageSeatX, stopHomePlay, storageItems, takeKitchenInput, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useRoomAction, visitors, visitorTurn, wakeElla, walk, walkLevel, wearFromHomeCabinet, wornCostume, writeSave } from './state';
 import type { Effect, Entity, Result, Side } from './state';
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -50,7 +50,7 @@ function control(label: string, action: string, icon?: string, extra = '', color
 
 app.replaceChildren(shell(
   '<header class="topbar"><div class="brand"><div class="brand-icon">'+art('paw','#ecb7e9')+'</div><h1>Ella&#39;s K-Pop<br class="brand-break"> Kitty World</h1></div><div class="top-actions" id="top-actions"></div></header>'+
-  '<section class="layout"><div class="room-card"><header id="room-head"><div class="room-head" id="room-summary"></div><div id="cafe-feedback"></div></header><div class="board" id="board" aria-label="Leikkihuone" role="group" tabindex="-1" aria-keyshortcuts="Enter Space"><div class="scenery" id="scenery"></div><div class="tint"></div><div id="sprites"></div><div class="effects" id="effects" aria-hidden="true"></div><div id="placements"></div><div id="routes"></div><div id="drop-preview" aria-hidden="true" hidden></div><div id="room-feedback" aria-hidden="true" hidden></div><div id="concert-controls" hidden></div></div>'+
+  '<section class="layout"><div class="room-card"><header id="room-head"><div class="room-head" id="room-summary"></div><div id="cafe-feedback"></div></header><div class="board" id="board" aria-label="Leikkihuone" role="group" tabindex="-1" aria-keyshortcuts="Enter Space"><div class="scenery" id="scenery"></div><div class="tint"></div><div class="daylight"></div><div id="sprites"></div><div class="effects" id="effects" aria-hidden="true"></div><div id="placements"></div><div id="routes"></div><div id="drop-preview" aria-hidden="true" hidden></div><div id="room-feedback" aria-hidden="true" hidden></div><div id="concert-controls" hidden></div></div>'+
   '<div class="walk-controls" id="walk-controls" role="group" aria-label="Ohjaa Ellaa"><span>Ohjaa Ellaa</span><button type="button" data-walk="ArrowLeft" aria-label="Kävele vasemmalle">←</button><button type="button" data-walk="ArrowUp" aria-label="Siirry taaemmas">↑</button><button type="button" data-walk="ArrowDown" aria-label="Palaa etualalle">↓</button><button type="button" data-walk="ArrowRight" aria-label="Kävele oikealle">→</button></div>'+
   '<div class="message"><span class="message-icon">'+art('star','#ffdd8e')+'</span><span id="feedback" aria-live="polite"></span></div>'+
   '<div id="selection" class="selection" hidden></div><div id="kitchen-controls" hidden></div></div></section>'+
@@ -98,17 +98,29 @@ function persist(reset = false) {
     inform('Tallennus ei juuri nyt onnistu. Voit jatkaa leikkiä.');
   }
 }
+const clockLabel = () => 'Päivä '+game.day+' · '+phases[dayPhase(game)];
+const clockIcon = () => dayPhase(game) === 3 ? 'moon' : 'sun';
+const roomPhaseLabel = () => game.room === 'cafe' ? game.cafeOpen ? 'Auki' : 'Suljettu' : phases[dayPhase(game)];
+function updateDayDisplay() {
+  const index = dayPhase(game);
+  const clock = top.querySelector<HTMLButtonElement>('.clock')!;
+  if ((board.dataset.dayPhase === '3') !== (index === 3)) {
+    clock.querySelector('svg')?.replaceWith(shell(art(clockIcon())));
+  }
+  clock.querySelector('span')!.textContent = clockLabel();
+  head.querySelector('.room-chip span')!.textContent = roomPhaseLabel();
+  board.dataset.dayPhase = String(index);
+}
 function draw(after?: Result) {
   updateHomeTimer();
   const room = rooms.find(entry => entry.id === game.room)!;
-  const night = game.phase >= 3;
   const activeConcert = game.room === 'stage' && game.concert && !quiet;
-  top.replaceChildren(shell(control('Päivä '+game.day+' · '+phases[game.phase][0], 'clock', night ? 'moon' : 'sun','clock')+
+  top.replaceChildren(shell(control(clockLabel(), 'clock', clockIcon(),'clock')+
     control('Puhelin', 'phone', 'phone','phone-toggle','#f3a5bb')+
     control(game.muted ? 'Äänet pois' : 'Äänet', 'mute', 'note','sound-toggle')+
     control('Asetukset', 'settings','gear','settings-toggle')));
   head.replaceChildren(shell('<div><h2>'+room.title+'</h2>'+(!roomStatus() ? '<p>'+room.detail+'</p>' : '')+'</div>'+
-    '<div class="room-chip">'+art(room.icon)+'<span>'+(game.room === 'cafe' ? game.cafeOpen ? 'Auki' : 'Suljettu' : phases[game.phase][1])+'</span></div>'));
+    '<div class="room-chip">'+art(room.icon)+'<span>'+roomPhaseLabel()+'</span></div>'));
   if (renderedRoom !== game.room) {
     recipeDevice = '';
     fridgeOpen = false;
@@ -121,7 +133,7 @@ function draw(after?: Result) {
     scenery.replaceChildren(shell(roomArt(game.room)));
     renderedRoom = game.room;
   }
-  board.classList.toggle('night', night);
+  board.dataset.dayPhase = String(dayPhase(game));
   board.classList.toggle('cafe-board', floorRoom());
   board.classList.toggle('kitchen-board', game.room === 'kitchen');
   board.classList.toggle('stage-board', game.room === 'stage');
@@ -365,7 +377,7 @@ function itemName(item: Entity) {
 
 function homeCommand(id: string) {
   switch (id) {
-    case 'bed': return ella().parent === 'bed' ? 'Herää' : 'Nukkumaan';
+    case 'bed': return ellaIsSleeping(game) ? 'Univalinnat' : 'Nukkumaan';
     case 'home-book': return ella().pose === 'read' ? 'Käännä sivua' : 'Lue kirjaa';
     case 'home-mat': return 'Seiso käsillä';
     case 'home-rings': return ella().pose === 'swing' ? 'Lopeta keinuminen' : 'Keinu renkaissa';
@@ -390,6 +402,15 @@ function updateHomeTimer() {
 
 function useHomeTarget(id: string) {
   stopWalking();
+  if (id === 'bed') {
+    const sleeping = ellaIsSleeping(game);
+    sampleDayClock();
+    if (sleeping) {
+      if (ellaIsSleeping(game)) openDialog('Ellan uni','<div class="dialog-actions">'+
+        control('Herää','wake','sun')+control('Aloita uusi aamu','morning','sun','primary')+'</div>','bed-dialog');
+      return;
+    }
+  }
   switch (id) {
     case 'bed':
     case 'home-book':
@@ -410,7 +431,7 @@ function useHomeTarget(id: string) {
 
 function stopEllaForHomeDialog(id: string) {
   const pose = ella().pose;
-  if (ella().parent === 'bed') playAtHome(game,'bed');
+  if (ellaIsSleeping(game)) wakeElla(game);
   else if (pose === 'read' || pose === 'handstand' || pose === 'swing') stopHomePlay(game,pose);
   else return;
   draw();
@@ -1256,6 +1277,7 @@ dialog.addEventListener('close', () => {
   if (dialogFocus?.isConnected) dialogFocus.focus();
   else if (dialogFocus?.dataset.action === 'phone') top.querySelector<HTMLElement>('.phone-toggle')?.focus();
   else if (dialogFocus?.dataset.item) sprites.querySelector<HTMLElement>('[data-item="'+dialogFocus.dataset.item+'"]')?.focus();
+  else if (dialogFocus?.dataset.nearby === 'bed') sprites.querySelector<HTMLElement>('[data-item="bed"]')?.focus();
 });
 function openStorage(item: Entity) {
   if (item.id === 'rack') { openWardrobe(); return; }
@@ -1479,12 +1501,16 @@ function action(key: string) {
     case 'effect': apply(toggleConfetti(game)); break;
     case 'stage-cue': playStageCue(value); break;
     case 'clock':
-      openDialog('Päivä '+game.day,'<div class="dialog-actions">'+phases.map(([time,label],index) =>
-        control(time+' · '+label,'phase:'+index,index>=3?'moon':'sun',index===game.phase?'primary':'')).join('')+'</div>'+
-        control('Aloita seuraava aamu','morning','sun'));
+      openDialog('Vuorokausi','<p>Aika etenee, kun peli on näkyvissä. Aamu tulee itsestään. Jos haluat aloittaa uuden aamun heti, laita Ella nukkumaan ja avaa sängyn univalinnat.</p>');
       break;
-    case 'phase': dialog.close(); apply(phase(game,Number(value))); break;
-    case 'morning': dialog.close(); apply(nextDay(game)); break;
+    case 'wake':
+    case 'morning':
+      sampleDayClock();
+      if (dialog.open && dialog.classList.contains('bed-dialog') && ellaIsSleeping(game)) {
+        dialog.close();
+        apply(name === 'morning' ? nextDay(game) : wakeElla(game));
+      }
+      break;
     case 'mute': {
       game.muted = !game.muted;
       apply({text:game.muted ? 'Äänet pois.' : 'Äänet päällä.',changed:true},selected,false);
@@ -1498,6 +1524,7 @@ function action(key: string) {
     case 'reset-confirm':
       sound.clearTrack();
       game = newGame();
+      dayClockSample = document.hidden ? undefined : performance.now();
       dialog.close();
       apply({text:'Tervetuloa takaisin kissakahvilaan!',changed:false});
       persist(true);
@@ -1616,8 +1643,30 @@ window.setInterval(() => {
 const visitInterval = 5 * 60_000;
 let nextVisit = performance.now() + visitInterval;
 let turn = 0;
+let dayClockSample = document.hidden ? undefined : performance.now();
+function sampleDayClock(suspending = false) {
+  if (dayClockSample === undefined || (document.hidden && !suspending)) return;
+  const now = performance.now();
+  const elapsed = now - dayClockSample;
+  dayClockSample = now;
+  // Pitkä katkos ilman näkyvyystapahtumaa voi olla laitteen lepotila.
+  if (elapsed > 5000) return;
+  const previousPhase = dayPhase(game);
+  const sleeping = ellaIsSleeping(game);
+  advanceDayTime(game,elapsed);
+  if (sleeping && !ellaIsSleeping(game)) {
+    if (dialog.open && dialog.classList.contains('bed-dialog')) dialog.close();
+    cancelDrag();
+    const result = {text:'Hyvää huomenta, Ella!',changed:false,reaction:'ella'};
+    apply(result,selected,false);
+  } else if (dayPhase(game) !== previousPhase) {
+    updateDayDisplay();
+  }
+  if (!suspending && dayPhase(game) !== previousPhase) persist();
+}
+window.setInterval(sampleDayClock,250);
 window.setInterval(() => {
-  if (visitorActivityPaused() || walkFrame) return;
+  if (visitorActivityPaused() || walkFrame || dayClockSample === undefined) return;
   const now = performance.now();
   if (now < nextVisit) return;
   nextVisit = now + visitInterval;
@@ -1625,11 +1674,19 @@ window.setInterval(() => {
   if (result.changed) apply(result,'',false);
 },1000);
 function saveOnLeave() {
+  sampleDayClock(true);
+  dayClockSample = undefined;
   stopWalking(undefined,false);
   // Älä kirjoita taustalle jäävän näkymän sijainteja uudemman tallenteen päälle.
   try {
     if ([SAVE,BACKUP].every(key => localStorage.getItem(key) === observedSaves.get(key))) persist();
   } catch { /* Tallennus voi olla estetty selaimen asetuksissa. */ }
+}
+function resumeDayClock() {
+  if (document.hidden || dayClockSample !== undefined) return;
+  dayClockSample = performance.now();
+  lastRoam = dayClockSample;
+  nextVisit = dayClockSample + visitInterval;
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -1637,15 +1694,16 @@ document.addEventListener('visibilitychange', () => {
   if (quiet) {
     cancelDrag();
     saveOnLeave();
-  }
-  lastRoam = performance.now();
-  nextVisit = performance.now() + visitInterval;
+  } else resumeDayClock();
   draw();
 });
 window.addEventListener('pagehide', () => { sound.pause(); saveOnLeave(); });
 window.addEventListener('pageshow', event => {
+  resumeDayClock();
   if (event.persisted) sound.update(game.concert,game.muted,game.volume,document.hidden);
 });
+document.addEventListener('freeze',saveOnLeave);
+document.addEventListener('resume',resumeDayClock);
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   const refreshOffline = () => {
     offlineReady = Boolean(navigator.serviceWorker.controller);
