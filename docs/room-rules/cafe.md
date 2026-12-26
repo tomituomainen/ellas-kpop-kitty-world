@@ -2,24 +2,28 @@
 
 [Yhteiset säännöt](README.md) kattavat tarjoilun, kissan ruokinnan ja leikin sekä sotkun siivoamisen. Oikeanpuoleisesta kahvilan ovesta voi avata ja sulkea kahvilan. Vie likainen astia keittiön pesualtaalle pestäväksi.
 
-Ella istuu tuoliin etualan ✓-merkistä. Taaemmalle tasolle pääsee pöydän kummaltakin puolelta. Ylätasolla pöytä katkaisee kävelyreitin. Kävele WC:n kohdalle saadaksesi Ellan toimintomerkin. Leikki alkaa Mangon ja Nokin kanssa. Lunan voi tuoda Ellan kodista.
+Ella istuu tuoliin ✓-merkistä. Pöydän sivuilla on kaksi tuolia ja takana kolmas. Taaemmalle tasolle pääsee pöydän kummaltakin puolelta. Ylätasolla pöytä katkaisee kävelyreitin. Kävele WC:n kohdalle saadaksesi Ellan toimintomerkin. Leikki alkaa Mangon ja Nokin kanssa. Lunan voi tuoda Ellan kodista.
 
 Irtoesineen, vieraan tai kissan voi laskea näkyvälle lattialle, myös maton reunaan ja pöydän jalkojen väliin. Vedossa sijoitusmerkki seuraa esineen pohjaa tai hahmon jalkoja. ✓, näkyvä toimintokohta tai vapaa lattia hyväksyy pudotuksen. Hylkäys näkyy ristinä ja huoneen palautetekstinä. Seinän napautus peruu valinnan. Seinälle, yli huoneen rajan tai varattuun kalustepaikkaan pudotettu olio jää lähtöpaikkaan. Sama sijoittelu toimii valinnan jälkeen napauttamalla. Ellaa ohjataan nuolilla.
 
 | Sääntö | Kohde | Siirrettävä | Ehto ja kapasiteetti | Tulos tai hylkäys |
 | --- | --- | --- | --- | --- |
-| C1 | Tuolit `chair`, `chair2` | Ihminen | Yksi henkilö tuolia kohti. | Hahmo istuu tuolissa. Kissa ja irtoesineet hylätään. |
+| C1 | Tuolit `chair`, `chair2`, `chair3` | Ihminen | Yksi henkilö tuolia kohti. Uusi istuja tarvitsee puhtaan asiakaspaikan. | Hahmo istuu tuolissa. Kissa ja irtoesineet hylätään. |
 | C2 | Pöytä `table` | Irtoesine | Neljä paikkaa. | Esine asettuu lähimpään vapaaseen paikkaan. Kakkulautanen vie yhden paikan. Täysi pöytä hylkää uuden esineen. |
-| C3 | Vitriini `counter` | Irtoesine tai kissa | 15 näkyvää paikkaa. | Esine näkyy hyllyllä ja sen voi ottaa suoraan vetämällä tai napauttamalla. Kissa palaa vitriinin viereen. Herkut poistuvat vitriinistä, omat astiat jäävät likaisina ja muut tavarat säilyvät. |
+| C3 | Vitriini `counter` | Irtoesine tai kissa | 15 yleistä paikkaa ja siivousliinan oma paikka. | Esine näkyy hyllyllä ja sen voi ottaa suoraan vetämällä tai napauttamalla. Kissa palaa vitriinin viereen. Herkut poistuvat vitriinistä, omat astiat jäävät likaisina ja muut tavarat säilyvät. |
 | C4 | Kiipeilypuu `tree` | Kissa | Kolme kissaa, yksi kullakin tasolla. | Kissa asettuu lähimpään vapaaseen paikkaan. Täysi puu hylkää pudotuksen. |
 | C5 | Kissanpeti `petbed` | Kissa | Yksi kissa. | Kissa nukkuu pedissä. Ihmiset ja irtoesineet hylätään. |
 | C6 | WC `door` | Ella, vieras tai kissa | Ellan lähitoiminto, vieraan tai kissan ✓ tai veto ovelle. | Hahmo palaa hetkessä oven viereen, ja paluupaikka tallentuu. |
-| C11 | Kahvilan ovi `cafe-entrance` | — | Kiinteä sisäänkäynti. | Napautus avaa tai sulkee kahvilan ja tila tallentuu. Pudotus ovelle hylätään. |
+| C11 | Kahvilan ovi `cafe-entrance` | — | Kiinteä sisäänkäynti. Kahvilan voi avata kaikkina vuorokaudenaikoina. | Napautus avaa tai sulkee oven ja tila tallentuu. Pudotus ovelle hylätään. |
 | C8 | Lautanen tai maistaja | Kakkupala, muffinssi tai jälkiruokalautanen | Yksi herkku puhtaalle lautaselle. Kakku käy kissalle ja ihmiselle. Muffinssi käy ihmiselle. | Herkku ja lautanen kulkevat yhdessä tai herkun voi irrottaa. Annos kuluu kerran ja jäljelle jää likainen lautanen. |
 | C9 | Muki tai juoja | Kahvikannu tai täysi muki | Täytä tyhjä ja puhdas muki [yhteisen täyttösäännön](README.md) mukaan. | Ihminen juo täydestä mukista. Muki jää tarjoilun jälkeen likaiseksi pöydälle tai juojan vierelle. |
 | C10 | Kissan ruokakuppi | Kissa | Täytä kuppi [yhteisen täyttösäännön](README.md) mukaan. Kissa voi syödä lattialla olevasta täydestä kupista. | Kissa asettuu kupin viereen ja sama kuppi jää tyhjänä ja likaisena. Täyden kupin voi myös tarjota kissalle. |
 
 **Täydennä vitriini** tuo kakkupalan, muffinssin, kissanruokapussin, kahvikannun, mukin, lautasen ja ruokakupin vapaille tarjoilupaikoille. Napauta vitriinin korostettua toimintoa. Uuden pelin alussa koko valikoima on vitriinissä ja lattialla on erillinen tyhjä ruokakuppi. Yläosan palaute kertoo, mitä leikkitoiminnossa tapahtui. Vitriinissä käyvä kissa syö hyllyjen herkut ja jättää pöydällä ja lattialla olevat herkut rauhaan.
+
+Avaa kahvila ovesta. Ensimmäinen asiakas tulee heti vapaaseen ja puhtaaseen tuoliin. Seuraavaa yritetään tuoda minuutin välein. Tarjoa ruoka tai juoma minuutin sisällä asiakkaalle tai hänen korostettuun paikkaansa pöydällä. Tyhjä astia ei kelpaa. Onnistunut tarjoilu näyttää **Hyvää palvelua!**, jättää paikalle murut ja käynnistää minuutin istuma-ajan. Sen lopuksi asiakas poistuu ja sanoo **Heippa Ella!**. Jos asiakas jää ilman tarjoilua, hän lähtee minuutin kuluttua ja palaute on **Huonoa palvelua!**.
+
+Muruiselle paikalle ei voi istua. **Pöytä kaipaa siivousta** näkyy, jos tyhjän paikan murut estävät istumisen tai saapumisen. Vedä vitriinin liina muruihin tai valitse liina ja napauta murukohtaa. Tämän jälkeen liina palaa vitriiniin. Kun kahvila suljetaan ovesta tai Ella käy nukkumaan, vieraat lähtevät ja murut sekä astiat jäävät paikoilleen. Mango ja Noki ovat kahvilan omia kissoja. Aukiolo, murut, asiakaspaikat ja ajastus tallentuvat. Ajastus etenee näkyvässä pelissä kaikissa huoneissa ja pysähtyy taustalla.
 
 ## Testitapaukset
 
@@ -27,6 +31,7 @@ Irtoesineen, vieraan tai kissan voi laskea näkyvälle lattialle, myös maton re
 | --- | --- | --- | --- | --- |
 | C1 | - | ella > chair | kyllä | {"ella":{"parent":"chair","pose":"sit"}} |
 | C1 | - | ella > chair2 | kyllä | {"ella":{"parent":"chair2","pose":"sit"}} |
+| C1 | - | ella > chair3 | kyllä | {"ella":{"parent":"chair3","pose":"sit"}} |
 | C1 | - | mango > chair | ei | - |
 | C1 | aava saapuu; aava > chair | ella > chair | ei | - |
 | C2 | - | cup > table | kyllä | {"cup":{"parent":"table","link":"surface"}} |

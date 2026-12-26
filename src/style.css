@@ -195,6 +195,8 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 .sprite.ghost { opacity: .93; z-index: 600 !important; pointer-events: none; cursor: grabbing; }
 .cafe-board .sprite { transform: translate(-50%,var(--anchor,-58%)); height: var(--size); }
 .cafe-board .art-counter { height: calc(var(--size) / 1.45); }
+.cafe-board .cafe-place { min-width: 24px; min-height: 24px; }
+.cafe-board .cafe-place .figure { transform: scale(.8); }
 .cafe-board .sprite:is(.sprite-food,.sprite-catfood,.sprite-dish,.sprite-dirty,.art-pot) { min-width: 20px; min-height: 20px; }
 .cafe-board .sprite[data-link="display"] { min-width: 20px; min-height: 20px; }
 .cafe-board .sprite[data-link="topping"] { min-width: 12px; min-height: 12px; clip-path: inset(0 10% 15% 10%); }
@@ -485,7 +487,7 @@ dialog select { min-height: 44px; max-width: 100%; margin: 6px 0 11px; border: 1
 }
 @media (orientation: portrait) and (max-width: 500px) {
   [data-item="counter"] .fixture-command { --name-top: -12%; }
-  [data-item="cafe-entrance"] .fixture-command { --name-top: -55%; }
+  [data-item="cafe-entrance"] .fixture-command { width: 53px; padding-inline: 3px; }
   #concert-controls { left: auto; right: 5px; transform: none; max-width: calc(100% - 85px); }
   .stage-cues { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) max-content; }
 }

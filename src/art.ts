@@ -95,6 +95,9 @@ export function art(key: string, c = '#dbb1ec', filled = false) {
     case 'cafe-entrance': return wrap(rect(21,5,58,87,c,7)+rect(29,13,42,71,'#fff0d6',4)+
       rect(34,20,32,28,'#bde7f5',4)+path('M50 20v28M34 34h32')+ellipse(65,61,3,3,'#80518b')+
       rect(35,68,31,9,'#f3bfd9',3));
+    case 'cafe-entrance-open': return wrap(rect(21,5,58,87,c,7)+rect(29,13,42,71,'#634669',4)+
+      path('M33 84V16L61 9v82Z','#fff0d6')+path('M38 23l17-4v24l-17 1Z','#bde7f5')+ellipse(55,59,2,3,'#80518b'));
+    case 'cafe-place': return wrap(ellipse(50,53,40,25,'#fff0bc')+ellipse(50,53,25,14,'#fff9ec'));
     case 'stage-bar': return wrap(rect(11,45,78,43,c,5)+rect(6,37,88,12,'#efcdea',5)+
       rect(19,54,62,24,'#ae88dc',4)+path('M31 66h38','#fff0ff'));
     case 'door': return wrap(path('M22 88V36a28 28 0 0 1 56 0v52Z',c)+path('M32 79V37a18 18 0 0 1 36 0v42Z','#80518b')+

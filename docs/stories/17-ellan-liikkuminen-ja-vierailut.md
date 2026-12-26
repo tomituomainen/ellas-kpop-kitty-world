@@ -2,7 +2,7 @@
 
 **Tila** · Toteutettu. Varmennukset kirjataan [edistymisraporttiin](../progress.md).
 
-> [Story 19](19-huonetoiminnot-ja-aanipalaute.md) pidentää automaattisen vierailukierron viiteen minuuttiin ja lisää hyvästelyn ennen poistumisliikettä.
+> [Story 19](19-huonetoiminnot-ja-aanipalaute.md) lisää hyvästelyn ennen poistumisliikettä. [Story 23](23-kahvilan-avaaminen-ja-vieraat.md) korvaa huoneiden automaattisen vierailukierron auki olevan kahvilan asiakasvierailuilla.
 
 ## Tavoite
 

@@ -1,5 +1,13 @@
 # Edistyminen
 
+## 26.12.2026 · Kahvilan avaaminen ja vieraat
+
+[Story 23](stories/23-kahvilan-avaaminen-ja-vieraat.md) toi kahvilaan kolme asiakaspaikkaa, aukioloajan asiakasvuorot, tarjoilu- ja hyvästelypalautteet sekä murujen siivouksen. Kahvila sulkeutuu ovesta tai Ellan mennessä nukkumaan. Muut vierailut hoituvat puhelimella ja **Heippa**-toiminnolla. Peli tallentaa vierailun vaiheen, jäljellä olevan ajan ja murut. Vanhat tallenteet saavat uuden tuolin ja liinan.
+
+`npm.cmd run lint`, `npm.cmd test` (163 testiä) ja `npm.cmd run build` läpäisivät. Koko selainajossa läpäisi 67 testiä, kaksi ohitettiin selainprofiilin mukaan ja kolmessa Androidin kahvilatestissä vieraan valinta laukaisi samalla uuden **Heippa**-painikkeen. Korjauksen jälkeen kaikki 14 kohdennettua testiä läpäisivät työpöydällä ja Androidin pystyemulaatiossa. Androidin vaakaemulaatiossa läpäisi erillinen kahvilatesti. Tarkistin kuvakaappauksista kolmannen tuolin, oven, vitriinin liinan ja murut. Selaintesti mittasi saapumisliikkeen, varmisti palautteen vähennetyn liikkeen tilassa ja latasi auki olevan kahvilan offline-tilassa. [Työpöytä ja pystynäkymä](../test-results/story23-final/) · [Vaakanäkymä](../test-results/story23-final-vaaka/)
+
+[Paikallinen ZIP](../release/ellas-kpop-kitty-world.zip) sisältää 24 tiedostoa, jotka täsmäävät tuotantokoosteeseen. SHA-256 `22fdb28d0c71f18510198429ac4efee895bac4c9691c145844f77222cf1e29b3`. Fyysisen Android-laitteen kokeilu on avoin.
+
 ## 26.12.2026 · GitHub Pages -julkaisun valmistelu
 
 [Story 22](stories/22-github-pages-julkaisu.md) sai käsin käynnistettävän [GitHub Actions -työnkulun](../.github/workflows/pages.yml) sekä [julkaisu-, palautus- ja Android-ohjeet](install.md#github-pages--julkaisu). Ajolla voi tarkistaa koonnin ja julkaista hyväksytyn version `main`-haaran historiasta.

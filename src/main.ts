@@ -2,9 +2,10 @@ import './style.css';
 import { art, birthdayCake, character, homeBookPage, homeRings, roomArt, stageEffectsArt } from './art';
 import { Sounds } from './audio';
 import { chooseTicMove, emptyTicBoard, ticWin } from './tic';
-import { cafeSlots, definition, kitchenCrumbs, kitchenShelfSlots, kitchenSpill, phases, recipes, rooms, stageLights, walkRooms } from './content';
+import { cafePlaces, cafeSlots, definition, kitchenCrumbs, kitchenShelfSlots, kitchenSpill, phases, recipes, rooms, stageLights, walkRooms } from './content';
 import type { Def, Room } from './content';
-import { advanceDayTime, assessDrop, BACKUP, canChangeWalkLevel, canMove, canSayGoodbye, changeWalkLevel, children, cook, costumeKinds, costumeOnElla, dayHour, dayPhase, drop, ellaIsSleeping, enterRoom, fillingPair, find, followRoute, hasPerformer, invite, isCostume, isHomeClothing, isOnKitchenToolShelf, itemKind, nearbyAction, neighborRoom, newGame, nextDay, playAtHome, readSave, recipeState, recipeSupply, restock, returnCostume, roamVisitors, SAVE, sayGoodbye, serving, stageSeatX, stopHomePlay, storageItems, takeKitchenInput, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useRoomAction, visitors, visitorTurn, wakeElla, walk, walkLevel, wearFromHomeCabinet, wornCostume, writeSave } from './state';
+import { advanceDayTime, assessDrop, BACKUP, canChangeWalkLevel, canMove, canSayGoodbye, changeWalkLevel, children, cook, costumeKinds, costumeOnElla, dayHour, dayPhase, drop, ellaIsSleeping, enterRoom, fillingPair, find, followRoute, hasPerformer, invite, isCostume, isHomeClothing, isOnKitchenToolShelf, itemKind, nearbyAction, neighborRoom, newGame, nextDay, playAtHome, readSave, recipeState, recipeSupply, restock, returnCostume, roamVisitors, SAVE, sayGoodbye, serving, stageSeatX, stopHomePlay, storageItems, takeKitchenInput, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useRoomAction, visitors, wakeElla, walk, walkLevel, wearFromHomeCabinet, wornCostume, writeSave } from './state';
+import { advanceCafeTime, toggleCafe } from './state';
 import type { Effect, Entity, Result, Side } from './state';
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -153,12 +154,15 @@ function draw(after?: Result) {
   effects.classList.toggle('confetti-on', activeConcert && game.effect);
   if (!activeConcert) clearStageCues();
 
-  sprites.replaceChildren(...game.entities.filter(item =>
-    item.room === game.room && item.link !== 'wear' && (item.link !== 'store' || (fridgeOpen && item.parent === 'fridge'))).map(sprite));
+  sprites.replaceChildren(...game.entities.filter(item => {
+    if (item.room !== game.room || item.link === 'wear' || (item.link === 'store' && !(fridgeOpen && item.parent === 'fridge'))) return false;
+    const place = cafePlaces.find(place => place.target === item.id);
+    return !place || game.cafeService.dirty.includes(place.chair) || game.cafeService.visits.some(visit => visit.chair === place.chair);
+  }).map(sprite));
   if (floorRoom()) {
     for (const node of sprites.querySelectorAll<HTMLElement>('[data-item]')) {
       const item = find(game, node.dataset.item!)!;
-      if (item.parent || item.id === kitchenCrumbs[0]) placeSprite(node, item, ...position(item));
+      if (item.parent || item.id === kitchenCrumbs[0] || cafePlaces.some(place => place.target === item.id)) placeSprite(node, item, ...position(item));
     }
   }
   const selectedItem = find(game, selected);
@@ -174,7 +178,11 @@ function draw(after?: Result) {
     (!['person','cat'].includes(itemKind(selectedItem)) ? control('Siirrä huoneeseen','move','door') : '')+
     control('Peru valinta','deselect') : ''));
   if (localSelection) selectionControls.querySelector('.selected-name')!.textContent = itemName(selectedItem);
-  const targets = showPlacements(localSelection ? selected : '');
+  if (drag?.ghost && find(game,drag.id)?.room === game.room) {
+    sprites.querySelector('[data-item="'+drag.id+'"]')?.classList.add('held');
+    sprites.append(drag.ghost);
+  }
+  const targets = showPlacements(drag?.moved ? drag.id : localSelection ? selected : '');
   updateDepthControls();
   if (after || localSelection) {
     const hint = localSelection && !(floorRoom() && after?.effect) ? placementHint(targets, selected) : '';
@@ -297,6 +305,8 @@ function openKitchenPanel(id: string) {
 
 function position(item: Entity): [number, number] {
   if (item.id === kitchenCrumbs[0]) return fixturePoint(find(game,'worktop')!,[53,44]);
+  const place = cafePlaces.find(place => place.target === item.id);
+  if (place) return fixturePoint(find(game,'table')!,place.point);
   const parent = item.parent ? find(game, item.parent) : undefined;
   if (!parent) return [item.x,item.y];
   const [x,y] = position(parent);
@@ -368,6 +378,8 @@ function cafeAnchor(item: Entity) {
 }
 
 function itemName(item: Entity) {
+  const place = cafePlaces.find(place => place.target === item.id);
+  if (place) return game.cafeService.dirty.includes(place.chair) ? 'Pöydän murut' : 'Asiakkaan tarjoilupaikka';
   if (item.id === kitchenSpill[0]) return 'Vesilätäkkö';
   const name = definition(item.def).name;
   if (item.dirty) return 'Likainen ' + name;
@@ -477,11 +489,15 @@ function sprite(item: Entity) {
   placeSprite(button, item, x, y);
   if (canMove(item)) button.setAttribute('aria-pressed', String(item.id === selected));
   const accessories = isElla ? ellaAccessories() : undefined;
+  const place = cafePlaces.find(place => place.target === item.id);
+  if (place) button.classList.add('cafe-place');
   for (const [kind,def] of Object.entries(accessories ?? {})) {
     if (def) button.dataset[kind] = def;
   }
   let visual = isCharacter ? character(item.def,isElla ? costumeOnElla(game,'outfit') : item.outfit,item.pose,accessories)
-    : art(item.id === kitchenCrumbs[0] ? 'cookie-crumbs' : fridgeOpen && item.id === 'fridge' ? 'fridge-open' : d.art,
+    : art(place ? game.cafeService.dirty.includes(place.chair) ? 'cookie-crumbs' : 'cafe-place' :
+      item.id === 'cafe-entrance' && game.cafeOpen ? 'cafe-entrance-open' :
+      item.id === kitchenCrumbs[0] ? 'cookie-crumbs' : fridgeOpen && item.id === 'fridge' ? 'fridge-open' : d.art,
       kind === 'switch' ? currentStageLight().switchColor : item.dirty ? '#c8a9c5' : item.id === kitchenSpill[0] ? '#80c6e8' : item.fill === 'smoothie' || item.fill === 'water'
       ? definition(item.fill).color : d.color, item.fill !== undefined || d.kind === 'food' || item.pasted === true) +
       (item.fill === 'cookies' ? '<span class="cookie-on-plate">'+art('cookie',definition('cookies').color)+'</span>' : '');
@@ -524,7 +540,8 @@ function placeSprite(button: HTMLElement, item: Entity, x: number, y: number) {
 function moveSprite(button: HTMLElement, item: Entity, x: number, y: number) {
   button.style.setProperty('--x', x+'%');
   button.style.setProperty('--y', y+'%');
-  const layer = item.id === 'home-mat' ? 100 : itemKind(item) === 'home-play' ? 215 :
+  const layer = cafePlaces.some(place => place.target === item.id) ? 205 :
+    item.id === 'home-mat' ? 100 : itemKind(item) === 'home-play' ? 215 :
     item.id === 'stage-switch' ? 106 : item.id === kitchenCrumbs[0] ? 112 : item.id === 'ella' && !item.parent ? 117
     : canMove(item) ? 120+Math.round(y)+(item.link === 'carry' ? 100 : 0) : Math.round(y);
   button.style.zIndex = String(item.link === 'topping' ? 350 : ['display','store','input','output'].includes(item.link ?? '') ? 250 : layer);
@@ -538,29 +555,37 @@ function positionEllaMarker(marker: HTMLElement, node: HTMLElement) {
 }
 
 function apply(result: Result, selection = '', successSound = result.changed) {
-  const { motion } = result;
-  const actors = motion ? [motion.id,...children(game,motion.id,'carry').map(item => item.id)] : [];
-  const oldActors = new Map(actors.map(id => [id, sprites.querySelector<HTMLElement>('[data-item="'+id+'"]')]));
+  const motions = [...(result.motion ? [result.motion] : []),...(game.room === 'cafe' ? result.cafeMotions ?? [] : [])];
+  const actors = motions.map(motion => [motion.id,...children(game,motion.id,'carry').map(item => item.id)].map(id =>
+    [id,sprites.querySelector<HTMLElement>('[data-item="'+id+'"]')] as const));
   selected = selection;
   reaction = result.reaction ?? '';
   reactionEffect = result.effect;
   draw(result);
-  if (motion && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    for (const [id,old] of oldActors) {
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const [index,motion] of motions.entries()) for (const [id,old] of actors[index]) {
       const current = sprites.querySelector<HTMLElement>('[data-item="'+id+'"]');
       const node = motion.leaves && old ? old.cloneNode(true) as HTMLElement : current;
       if (!node) continue;
       const x = Number.parseFloat(node.style.getPropertyValue('--x'));
-      const offset = motion.edge ? ((motion.edge === 'left' ? -8 : 108)-x)*board.clientWidth/100
+      const cafeMotion = game.room === 'cafe' && (result.cafeMotions?.includes(motion) || result.effect === 'sign');
+      const offset = motion.edge ? ((cafeMotion ? 93 : motion.edge === 'left' ? -8 : 108)-x)*board.clientWidth/100
         : ((Number.parseFloat(old?.style.getPropertyValue('--x') ?? '') || x)-x)*board.clientWidth/100;
-      const edgeFrame = {translate: offset+'px',opacity:motion.edge ? .2 : 1};
-      const normalFrame = {translate:'0px',opacity:1};
+      const y = Number.parseFloat(node.style.getPropertyValue('--y'));
+      const rise = cafeMotion ? (55-y)*board.clientHeight/100 : 0;
+      const edgeFrame = {translate: offset+'px '+rise+'px',opacity:motion.edge ? .2 : 1};
+      const normalFrame = {translate:'0px 0px',opacity:1};
       if (motion.leaves) {
         node.removeAttribute('data-item');
         node.setAttribute('aria-hidden','true');
         node.tabIndex = -1;
         node.classList.add('departing');
-        if (id === motion.id) node.append(shell('<span class="bubble farewell">Hei!</span>'));
+        if (id === motion.id) {
+          const bubble = document.createElement('span');
+          bubble.className = 'bubble farewell';
+          bubble.textContent = motion.farewell ?? 'Hei!';
+          node.append(bubble);
+        }
         sprites.append(node);
       }
       const animation = node.animate(motion.leaves ? [normalFrame,edgeFrame] : [edgeFrame,normalFrame],
@@ -767,6 +792,11 @@ function choose(item: Entity) {
     applyPlacement(previous.id, [item.x, item.y], item.id);
     return;
   }
+  const place = cafePlaces.find(place => place.target === item.id);
+  if (place) {
+    apply({text:game.cafeService.dirty.includes(place.chair) ? 'Pöytä kaipaa siivousta' : 'Tarjoa asiakkaalle syötävää tai juotavaa.',changed:false});
+    return;
+  }
   if (game.room === 'home' && homeCommand(item.id)) {
     useHomeTarget(item.id);
     return;
@@ -802,9 +832,8 @@ function choose(item: Entity) {
   }
   if (fixtureCommand(item.id)) {
     if (item.id === 'cafe-entrance') {
-      game.cafeOpen = !game.cafeOpen;
-      apply({text:game.cafeOpen ? 'Kahvila on auki!' : 'Kahvila suljettiin. Leikki jatkuu.',
-        changed:true,reaction:item.id,effect:'sign'});
+      sampleDayClock();
+      apply(toggleCafe(game));
     } else if (item.id === 'platform') startConcert();
     else {
       const result = restock(game);
@@ -861,6 +890,10 @@ function screenPoint([x,y]: [number,number]) {
 }
 
 function visibleAt(node: HTMLElement, x: number, y: number, surfaceOnly: boolean) {
+  if (node.classList.contains('cafe-place')) {
+    const rect = node.getBoundingClientRect();
+    return Math.hypot(x-rect.x-rect.width/2,y-rect.y-rect.height/2) < rect.width*.37;
+  }
   const selector = surfaceOnly ? '[data-surface]' : '.figure svg :is(path,rect,ellipse,circle,polygon)';
   return Array.from(node.querySelectorAll<SVGGeometryElement>(selector)).some(shape => {
     const matrix = shape.getScreenCTM();
@@ -925,6 +958,8 @@ function cafeTarget(x: number, y: number, source: string, foot: [number, number]
     .filter(node => node.dataset.item && visibleAt(node, px, py, ['table','worktop'].includes(node.dataset.item)))
     .map(node => node.dataset.item!);
   const explicit = visible(pointerHits, x, y);
+  const cafePlace = explicit.find(id => cafePlaces.some(place => place.target === id));
+  if (cafePlace) return cafePlace;
   const direct = explicit.find(id => assessDrop(game,source,id).allowed);
   if (direct && canMove(find(game,direct)!)) return direct;
   const [footX,footY] = screenPoint(foot);
@@ -953,6 +988,7 @@ function preferredSlots(target: string | undefined, point: [number, number]) {
 }
 
 function applyPlacement(source: string, point: [number, number], target?: string, slots?: number[]) {
+  if (game.cafeOpen) sampleDayClock();
   const result = drop(game, source, ...point, target, slots);
   if (game.room === 'kitchen' && result.changed && target && recipes.some(recipe => recipe.device === target)) {
     recipeDevice = target;
@@ -1591,13 +1627,16 @@ function placeFromTap(node: HTMLElement, x: number, y: number) {
   return true;
 }
 board.addEventListener('click', event => {
+  if (handledTouch && event.detail) {
+    handledTouch = false;
+    tapPoint = undefined;
+    event.stopPropagation();
+    return;
+  }
   if ((event.target as HTMLElement).closest('.route, #concert-controls')) return;
   const [x,y] = tapPoint ?? [event.clientX, event.clientY];
   tapPoint = undefined;
-  if (handledTouch && event.detail) {
-    handledTouch = false;
-    event.stopPropagation();
-  } else if (selected && event.detail) {
+  if (selected && event.detail) {
     if (placeFromTap(event.target as HTMLElement, x, y)) event.stopPropagation();
     else if (event.target === board) apply({text:'Valinta peruttu.',changed:false});
   } else if (floorRoom() && event.detail) {
@@ -1640,7 +1679,6 @@ function positionRoamingVisitor(item: Entity) {
   for (const carried of children(game,item.id,'carry')) positionRoamingVisitor(carried);
 }
 
-const visitorActivityPaused = () => document.hidden || drag || selected || dialog.open || recipeDevice || fridgeOpen;
 window.setInterval(() => {
   const now = performance.now();
   const elapsed = Math.min(now-lastRoam,100);
@@ -1649,9 +1687,6 @@ window.setInterval(() => {
   for (const item of roamVisitors(game,elapsed)) positionRoamingVisitor(item);
 },50);
 
-const visitInterval = 5 * 60_000;
-let nextVisit = performance.now() + visitInterval;
-let turn = 0;
 const dayClockNow = () => performance.timeOrigin + performance.now();
 let pageActive = true;
 let dayClockSample = document.hidden ? undefined : dayClockNow();
@@ -1666,6 +1701,16 @@ function sampleDayClock(suspending = false, now = dayClockNow()) {
   const previousHour = dayHour(game);
   const sleeping = ellaIsSleeping(game);
   advanceDayTime(game,elapsed);
+  const cafeUpdate = advanceCafeTime(game,elapsed);
+  if (cafeUpdate && !suspending) {
+    if (game.room === 'cafe') {
+      if (drag && find(game,drag.id)?.room !== game.room) cancelDrag();
+      apply(cafeUpdate,find(game,selected)?.room === game.room ? selected : '',false);
+    } else {
+      if (game.room === 'kitchen' && cafeUpdate.cafeMotions?.some(motion => motion.leaves)) draw();
+      persist();
+    }
+  }
   if (sleeping && !ellaIsSleeping(game)) {
     if (dialog.open && dialog.classList.contains('bed-dialog')) dialog.close();
     cancelDrag();
@@ -1694,14 +1739,6 @@ function startDayClock() {
     startFallback();
   }
 }
-window.setInterval(() => {
-  if (visitorActivityPaused() || walkFrame || dayClockSample === undefined) return;
-  const now = performance.now();
-  if (now < nextVisit) return;
-  nextVisit = now + visitInterval;
-  const result = visitorTurn(game,turn++);
-  if (result.changed) apply(result,'',false);
-},1000);
 function saveOnLeave() {
   sampleDayClock(true);
   dayClockSample = undefined;
@@ -1714,7 +1751,6 @@ function saveOnLeave() {
 function resumeDayClock() {
   if (!pageActive || document.hidden || dayClockSample !== undefined) return;
   lastRoam = performance.now();
-  nextVisit = lastRoam + visitInterval;
   dayClockSample = performance.timeOrigin + lastRoam;
 }
 

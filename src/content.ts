@@ -13,13 +13,14 @@ export const floorWalk = { y: 92, left: 7, right: 93 };
 export const walkRooms: Record<Room, RoomWalk> = {
   cafe: {
     back: {
-      y: 72, spans: [{ left: 7, right: 40 }, { left: 62, right: 93 }],
+      y: 72, spans: [{ left: 7, right: 35 }, { left: 57, right: 93 }],
       blockedHint: 'Pöytä on tiellä. Kokeile sen sivulta.',
     }, arrival: 34,
     actions: [
       { target: 'door', level: 'back', label: 'Käy WC:ssä', x: 12 },
       { target: 'chair', level: 'front', label: 'Istumaan' },
       { target: 'chair2', level: 'front', label: 'Istumaan' },
+      { target: 'chair3', level: 'back', label: 'Istumaan', x: 35, reach: 5 },
     ],
   },
   kitchen: {
@@ -155,8 +156,17 @@ export const catalog = {
 export type Def = keyof typeof catalog;
 export const definition = (id: Def): Definition => catalog[id];
 export type Spawn = [id: string, def: Def, room: Room, x: number, y: number, size?: number];
+export const cafePlaces = [
+  { chair: 'chair', target: 'cafe-place-left', point: [18,51] },
+  { chair: 'chair2', target: 'cafe-place-right', point: [82,51] },
+  { chair: 'chair3', target: 'cafe-place-back', point: [50,38] },
+] as const;
+export const cafeCloth: Spawn = ['cafe-cloth','cloth','cafe',70,38];
+export const cafeClothSlot = 15;
 export const cafeFixtures: Spawn[] = [
   ['cafe-entrance','cafeEntrance','cafe',93,36,13],
+  ['chair3','chair','cafe',46,49,12],
+  ...cafePlaces.map(({ target }): Spawn => [target,'crumbs','cafe',46,62,7]),
 ];
 export const stageProps: Spawn[] = [
   ['stage-bar','stageBar','stage',12,62,20],
@@ -204,7 +214,7 @@ export const kitchenToolShelf = { mop: [94.5,19.5], cloth: [85,19.5] } as const;
 export const spawns: Spawn[] = [
   ...cafeFixtures,
   ['door','door','cafe',10,35,15], ['tree','tree','cafe',26,44,21], ['counter','counter','cafe',70,38,33],
-  ['table','table','cafe',51,62,20], ['chair','chair','cafe',39,65,13], ['chair2','chair','cafe',63,65,13],
+  ['table','table','cafe',46,62,20], ['chair','chair','cafe',34,65,13], ['chair2','chair','cafe',58,65,13],
   ['petbed','petbed','cafe',85,67,16], ['ella','ella','cafe',34,floorWalk.y,13], ['luna','luna','home',68,75,12],
   ['mango','mango','cafe',81,83,12], ['noki','noki','cafe',22,61,11],
   ['floor-bowl','bowl','cafe',9,91], ['yarn','yarn','cafe',72,86], ['apron','apron','kitchen',9,63], ['spill','spill','cafe',45,86],
@@ -237,7 +247,7 @@ export const cafeFloor = { left: 6, right: 94, top: 290 / 5.6, bottom: 94 };
 export const cafeSlots = {
   table: [[17, 47], [39, 43], [61, 43], [83, 47]],
   tree: [[22, 56], [75, 63], [61, 32]],
-  counter: [30, 52, 74].flatMap(y => [16, 33, 50, 67, 84].map(x => [x,y] as const)),
+  counter: [...[30, 52, 74].flatMap(y => [16, 33, 50, 67, 84].map(x => [x,y] as const)), [84,17] as const],
 } as const;
 export const cafeDisplay = ['cake', 'muffin', 'catfood', 'pot', 'cup', 'plate', 'bowl'] as const;
 export const kitchenDisplay = ['milk', 'berry', 'dough', 'cocoa', 'glass', 'cup', 'plate'] as const;

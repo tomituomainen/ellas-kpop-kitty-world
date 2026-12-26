@@ -340,36 +340,98 @@ test('Story 17 · Ella ja puhelin toimivat myös offline-tilassa', async ({page,
   } finally { await context.setOffline(false); }
 });
 
-test('Story 17 · avoin puhelin ja taustalla vietetty aika pysäyttävät vierailut', async ({page}) => {
-  await page.clock.install();
+test('Story 23 · suljettu kahvila ja muut huoneet eivät kierrätä vieraita', async ({page}) => {
+  await installDayClockTestTime(page);
   await page.reload();
+  await page.clock.fastForward(310_000);
+  await expect(item(page,'aava')).toHaveCount(0);
   await click(page,'route:right');
-  const initial = await save(page);
-  await click(page,'phone');
-  await page.clock.fastForward(295_000);
-  await click(page,'close');
-  await page.clock.runFor(1100);
-  expect(await page.locator('.sprite-cat, .sprite-person').count()).toBe(3);
-  await click(page,'phone');
-  const beforeVisit = await save(page);
-  await page.clock.fastForward(6_000);
-  expect(await save(page)).toEqual(beforeVisit);
-  await click(page,'close');
-  await page.clock.runFor(1100);
-  expect(await save(page)).not.toEqual(initial);
-  expect(await page.locator('.sprite-cat, .sprite-person').count()).toBe(4);
+  await call(page,'aava');
+  await page.clock.fastForward(310_000);
+  await expect(item(page,'aava')).toBeVisible();
+  await expect(item(page,'sumi')).toHaveCount(0);
+  await item(page,'aava').press('Enter');
+  await click(page,'goodbye:left');
+  await expect(item(page,'aava')).toHaveCount(0);
+});
+
+test('Story 23 · tarjoilu, aikarajat ja siivous kahvilassa', async ({page,context},info) => {
+  const touch = info.project.name === 'android-emulaatio';
+  await applyAndroidOrientation(page,touch);
+  await installDayClockTestTime(page);
+  if (!touch) await page.addInitScript(() => {
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function(frames, options) {
+      const animation = animate.call(this,frames,options);
+      if (this.matches('.sprite-person[data-pose="sit"]') && Array.isArray(frames) && 'translate' in frames[0]) animation.pause();
+      return animation;
+    };
+  });
+  await page.reload();
+  const door = fixture(page,'cafe-entrance');
+  const waitForMotion = async (id: string) => {
+    await expect.poll(() => item(page,id).evaluate(node =>
+      node.getAnimations().some(animation => animation.playState === 'running'))).toBe(false);
+  };
+  if (touch) await door.tap();
+  else await door.click();
+  await expect(cafeStatus(page)).toHaveText('Kahvila on auki!');
+  const first = (await save(page)).cafeService.visits[0].guest as string;
+  expect(await savedItem(page,first)).toMatchObject({parent:'chair',pose:'sit'});
+  if (!touch) {
+    const motion = await item(page,first).evaluate(node => {
+      const animation = node.getAnimations().find(entry => entry.effect instanceof KeyframeEffect &&
+        entry.effect.getKeyframes().some(frame => 'translate' in frame));
+      if (!animation?.effect) throw new Error('Saapumisliike puuttuu');
+      animation.pause();
+      animation.currentTime = 0;
+      const start = node.getBoundingClientRect().x;
+      animation.currentTime = (animation.effect.getTiming().duration as number) - 1;
+      const end = node.getBoundingClientRect().x;
+      animation.finish();
+      return start - end;
+    });
+    expect(motion).toBeGreaterThan(50);
+  }
+  await waitForMotion(first);
+  await screenshot(page,info.outputPath('kahvila-auki.png'));
+  await useMark(page,'cake','cafe-place-left',touch);
+  await expect(cafeStatus(page)).toHaveText('Hyvää palvelua!');
+  await expect(item(page,'cafe-place-left')).toHaveAttribute('aria-label','Pöydän murut');
+  await page.clock.fastForward(20_000);
   await page.evaluate(() => {
     Object.defineProperty(document,'hidden',{value:true,configurable:true});
     document.dispatchEvent(new Event('visibilitychange'));
   });
-  const recent = await save(page);
   await page.clock.fastForward(400_000);
   await page.evaluate(() => {
     Object.defineProperty(document,'hidden',{value:false,configurable:true});
     document.dispatchEvent(new Event('visibilitychange'));
   });
-  await page.clock.runFor(1100);
-  expect(await save(page)).toEqual(recent);
+  await expect(item(page,first)).toBeVisible();
+  await ready(page);
+  await context.setOffline(true);
+  try {
+    await page.reload();
+    await expect(item(page,first)).toHaveAttribute('data-pose','sit');
+    await expect(item(page,'cafe-place-left')).toHaveAttribute('aria-label','Pöydän murut');
+    await expect(door).toHaveText('Sulje kahvila');
+  } finally { await context.setOffline(false); }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.clock.fastForward(42_000);
+  await expect(cafeStatus(page)).toHaveText('Heippa Ella!');
+  await expect(item(page,first)).toHaveCount(0);
+  await expect(page.locator('.departing')).toHaveCount(0);
+  await screenshot(page,info.outputPath('kahvila-murut.png'));
+  await gesture(page,'cafe-cloth','cafe-place-left',touch);
+  await expect(cafeStatus(page)).toHaveText('Pöytä on puhdas!');
+  await expect(item(page,'cafe-place-left')).toHaveCount(0);
+  await page.clock.fastForward(61_000);
+  await expect(cafeStatus(page)).toHaveText('Huonoa palvelua!');
+  if (touch) await door.tap();
+  else await door.click();
+  await expect(cafeStatus(page)).toHaveText('Kahvila suljettiin. Leikki jatkuu.');
+  expect((await save(page)).cafeService.visits).toEqual([]);
 });
 
 test('Vieraat liikkuvat rauhassa myös valinnan ja vähennetyn liikkeen aikana', async ({page},info) => {
@@ -504,7 +566,6 @@ test('Vapaa leikki kahvilassa · pöytätaso, matto ja hylkäykset', async ({pag
   await applyAndroidOrientation(page,touch);
   await bringLuna(page);
   await fixture(page,'counter').click();
-  await fixture(page,'cafe-entrance').click();
   await call(page,'aava');
   await page.evaluate(() => {
     const key = 'ellankittyworld-v1';
@@ -623,7 +684,7 @@ for (const [source, vessel, fill] of [['pot','cup','coffee'], ['catfood','bowl',
   test('Astioiden täyttö eri paikoissa · ' + (fill === 'coffee' ? 'kahvi' : 'kissanruoka'), async ({page},info) => {
     const touch = info.project.name === 'android-emulaatio';
     await applyAndroidOrientation(page,touch);
-    await fixture(page,'cafe-entrance').click();
+    await click(page,'mute');
     const initial = await save(page);
     for (const [place, reverse, dragSource] of [
       ['hylly',false,true], ['pöytä',false,false], ['lattia',true,true], ['syli',false,true],
@@ -722,9 +783,8 @@ test('Vapaa leikki kahvilassa · vitriini, WC, vieras ja offline', async ({page,
   expect(await item(page,'floor-bowl').getAttribute('data-link')).toBeNull();
   await expect(page.getByText('Huoneessa',{exact:true})).toHaveCount(0);
   await screenshot(page,info.outputPath('kahvilan-alkutila.png'));
-  await fixture(page,'cafe-entrance').click();
   await call(page,'aava');
-  await screenshot(page,info.outputPath('kahvila-auki.png'));
+  await screenshot(page,info.outputPath('vieras-kutsuttu.png'));
   await fixture(page,'counter').click();
   await expect(page.getByRole('dialog')).not.toBeVisible();
   await expect(cafeStatus(page)).toHaveText('Valikoima on jo esillä.');
@@ -783,7 +843,6 @@ test('Sopivat kohteet näkyvät ennen osumista ja osittain peittynyt tuoli toimi
     await expect(marker(page,'ella')).toHaveCount(0);
   });
   await expect(page.locator('[data-placement]')).toHaveCount(0);
-  await fixture(page,'cafe-entrance').click();
   await call(page,'aava');
   await page.evaluate(() => {
     const key = 'ellankittyworld-v1';
@@ -844,7 +903,6 @@ test('Sormella tai hiirellä ruoki, peru, kanna ja lataa uudelleen', async ({pag
 
 test('Vieras, tarjoilu ja tiskaus', async ({page},info) => {
   await fixture(page,'counter').click();
-  await fixture(page,'cafe-entrance').click();
   await call(page,'aava');
   await pair(page,'aava','chair');
   await useMark(page,'pot','cup',false);

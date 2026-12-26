@@ -2,6 +2,8 @@
 
 **Tila** · Toteutettu. [Varmennukset](../progress.md#25122026--huonetoiminnot-ja-äänipalaute)
 
+> [Story 23](23-kahvilan-avaaminen-ja-vieraat.md) korvaa viiden minuutin automaattisen vierailuvuoron ja liittää kahvilan oveen asiakkaiden saapumisen ja poistumisen.
+
 Pelaaja avaa kahvilan ovesta, täydentää vitriinin ja tarvikehyllyn suoraan kalusteista sekä täydentää keikkaveden baaritiskiltä. Lavasta käynnistetty keikka avaa ohjaimet pelialueelle. Keittiön reseptit avataan laitteista. Valitun esineen siirto ja valinnan peruminen näkyvät pelialueen alla. Kutsu ja huoneesta toiseen kulkeminen käyttävät [storyn 17](17-ellan-liikkuminen-ja-vierailut.md) reittejä.
 
 - Vitriinin koko valikoima on esillä heti uudessa pelissä. Vitriinin kupin lisäksi lattialla on erillinen tyhjä ruokakuppi. Puhtaan kupin voi täyttää pussista vetämällä tai napauttamalla. Likainen tai täysi kuppi hylkää täytön.

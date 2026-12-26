@@ -21,7 +21,7 @@ P0-kriteerit ovat pakollisia, ellei käyttäjä hyväksy poikkeusta. Jos kriteer
 
 ## Vähimmäistason päästä päähän -testiskenaariot
 1. Uusi peli → siirrä Ellaa/kissaa → ruoki/silitä → säilytä/nouda esine → vaihda huonetta kannettavan esineen kanssa → lataa uudelleen → tarkista tila.
-2. Avaa kahvila → istuta vieras → tee kolme reseptiä → tarjoile → pese astia → täydennä varasto. Kokeile virheellistä reseptiä/pudotusta ja varmista, ettei mitään katoa.
+2. Valmista kolme reseptiä keittiössä. Avaa kahvila → varmista asiakkaan saapuminen → tarjoile → pyyhi murut → sulje kahvila. Pese astia ja täydennä varasto. Kokeile virheellistä reseptiä tai pudotusta ja varmista, ettei mitään katoa.
 3. Valmistele → kutsu esiintyjä → käynnistä keikka → vaihda valoja/efektiä → tarjoile fanille → siirrä Ella/kissa lavalle → mykistä/palauta ääni → lopeta keikka → varmista äänen pysähtyminen.
 4. Siivoa yksi sotku, jätä toinen → pyjama → pesu → sänky → aamu → varmista täsmälleen yksi päivän lisäys ja jäljellä oleva sotku.
 5. Syntymäpäiväyllätys → sulje → toista. Nollauksen peruutus ja vahvistus; virheellisestä tallenteesta palautuminen.
