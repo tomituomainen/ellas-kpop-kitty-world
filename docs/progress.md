@@ -26,7 +26,7 @@ Androidin vaakaemulaatiossa läpäisi kolme kohdennettua testiä. Syntymäpäiv�
 
 `npm.cmd run check` läpäisi lintin, TypeScript-tarkistuksen, tuotantokoosteen ja 170 tilatestiä. Selainajossa läpäisi 72 testiä ja kaksi ohitettiin selainprofiilin mukaan. Ensimmäisen uusinta-ajon kaksi Android-tapausta epäonnistui, mutta molemmat läpäisivät heti erillisajossa ja seuraava koko ajo läpäisi. Dokumentoidussa `KITTY_PAGES_TEST=1` -ajossa polussa `/ellas-kpop-kitty-world/` läpäisi seitsemän testiä ja yksi ohitettiin Androidin palvelutyöntekijäpäivityksen simuloinnin takia.
 
-Käyttäjä vahvisti viiden MP3:n syötemateriaalit luvallisiksi, maksulliseen tiliin perustuvan oikeuden tai erillisen luvan sekä julkisen jakelun hyväksynnän 26.12.2026. GitHub Actions -ajo, Pagesin käyttöönotto, julkaisuosoitteen varmennus ja fyysisen Android-laitteen lentotilatesti ovat avoinna.
+Käyttäjä vahvisti viiden MP3:n syötemateriaalit luvallisiksi, maksulliseen tiliin perustuvan oikeuden tai erillisen luvan sekä julkisen jakelun hyväksynnän 26.12.2026. GitHub Actions -ajo [#51953960841](https://github.com/tomituomainen/ellas-kpop-kitty-world/actions/runs/51953960841) läpäisi tarkistuksen ja julkaisi commitin `72c47619a94377bdc4d562f06630927f0b186de9` osoitteeseen https://tomituomainen.github.io/ellas-kpop-kitty-world/. HTTPS-sivu, manifesti ja sen JavaScript- sekä CSS-resurssit vastasivat koodilla 200. Julkaistun osoitteen Playwright-ajossa läpäisi kahdeksan työpöytä- ja Android-emulaatiotestiä: lahja ja konfetti, keikkamusiikki, vuorokausiworker sekä offline-uudelleenlataus. Fyysisen Android-laitteen lentotilatesti on avoin.
 
 ## 25.12.2026 · Worker-kello ja jatkuva konfetti
 
