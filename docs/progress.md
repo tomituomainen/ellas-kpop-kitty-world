@@ -1,5 +1,13 @@
 # Edistyminen
 
+## 26.12.2026 · Kahvilan astiat ja poistumisovi
+
+[Story 24](stories/24-kahvilan-astiat-ja-poistumisovi.md) toi asiakkaiden pöytäpaikoille lautaset ja kahvimukit. Vitriinin astianpesukone pesee astiat kuplien ja pesuäänen kera. Tyhjennys palauttaa lautasen ja mukin vitriiniin, kun molemmille on paikka. Asiakkaan voi hyvästellä myös kahvilan ovesta. Vanhaan auki olevan kahvilan tallenteeseen lisätään astiat ja kone, ja pesukoneen kuorma säilyy uudelleenlatauksessa.
+
+`npm.cmd run lint`, `npm.cmd test` (170 testiä) ja `npm.cmd run build` läpäisivät. Kuusi kahvilan selaintestiä läpäisi työpöydällä ja Androidin pystyemulaatiossa. Androidin vaakaemulaatiossa läpäisi erillinen kattaus-, pesu- ja poistumistesti. Testit mittasivat kuplien liikkeen, vahvistivat pesuäänen, tarkistivat vähennetyn liikkeen kuplat ja tyhjensivät koneen offline-uudelleenlatauksen jälkeen. [Työpöytä ja pystynäkymä](../test-results/story24-verification/) · [Vaakanäkymä](../test-results/story24-verification-vaaka/)
+
+[Paikallinen ZIP](../release/ellas-kpop-kitty-world.zip) sisältää 24 tiedostoa, jotka täsmäävät tuotantokoosteeseen. SHA-256 `833f94d04ee48708e83894cfcafef7930f35f07a98e739162087022f2bd77384`. Fyysisen Android-laitteen kokeilu on avoin.
+
 ## 26.12.2026 · Kahvilan avaaminen ja vieraat
 
 [Story 23](stories/23-kahvilan-avaaminen-ja-vieraat.md) toi kahvilaan kolme asiakaspaikkaa, aukioloajan asiakasvuorot, tarjoilu- ja hyvästelypalautteet sekä murujen siivouksen. Kahvila sulkeutuu ovesta tai Ellan mennessä nukkumaan. Muut vierailut hoituvat puhelimella ja **Heippa**-toiminnolla. Peli tallentaa vierailun vaiheen, jäljellä olevan ajan ja murut. Vanhat tallenteet saavat uuden tuolin ja liinan.

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { art, birthdayCake, character, roomArt } from '../src/art.js';
 import { catalog, definition, floorWalk, recipes, rooms, spawns, walkRooms } from '../src/content.js';
+import { operateDishwasher } from '../src/state.js';
 import { advanceCafeTime, advanceDayTime, assessDrop, BACKUP, SAVE, PHASE_DURATION, changeWalkLevel, children, cook, costumeOnElla, dayPhase, decode, drop, enterRoom, find, followRoute, invite, nearbyAction, newGame, nextDay, playAtHome, readSave, recipeSupply, restock, returnCostume, roamVisitors, sayGoodbye, storageItems, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useNearbyAction, useRoomAction, toggleCafe, visitors, wakeElla, walk, walkLevel, wearFromHomeCabinet, writeSave } from '../src/state.js';
 import type { Game } from '../src/state.js';
 import { chooseTicMove, emptyTicBoard, ticWin, validTicBoard } from '../src/tic.js';
@@ -182,6 +183,70 @@ test('Pöytään tarjoilu kuluttaa annoksen, jättää murut ja jatkaa vierailua
   assert.equal(at(game,'cafe-cloth').parent,'counter');
   assert.deepEqual(game.cafeService.dirty,[]);
   assert.equal(game.cafeService.visits.length,1);
+});
+
+test('Asiakkaan kattaukseen voi tarjoilla kahvin ja leivonnaisen kummassa järjestyksessä tahansa', () => {
+  for (const coffeeFirst of [true,false]) {
+    const game = newGame();
+    toggleCafe(game);
+    const [plate,cup] = children(game,'cafe-place-left','setting');
+    const meals: [string,string][] = [['pot',cup.id],['cake',plate.id]];
+    if (!coffeeFirst) meals.reverse();
+    assert.equal(drag(game,...meals[0]).text,'Hyvää palvelua!');
+    advanceCafeTime(game,1000);
+    assert.ok(drag(game,...meals[1]).changed);
+    assert.equal(game.cafeService.visits[0].remaining,59_000);
+    assert.ok(plate.dirty && cup.dirty);
+    assert.equal(plate.parent,'cafe-place-left');
+    assert.equal(cup.parent,'cafe-place-left');
+    assert.ok(decode(JSON.stringify(game)));
+  }
+});
+
+test('Astianpesukone säilyttää kuorman tallennuksessa ja odottaa tilaa molemmille astioille', () => {
+  const game = newGame();
+  toggleCafe(game);
+  const [plate] = children(game,'cafe-place-left','setting');
+  assert.ok(drag(game,'cake',plate.id).changed);
+  assert.ok(drag(game,plate.id,'cafe-dishwasher').changed);
+  assert.equal(operateDishwasher(game,'empty').changed,false);
+  assert.equal(operateDishwasher(game,'start').effect,'wash');
+  while (children(game,'counter','display').length < 15) {
+    const id = 'test-dish-' + children(game,'counter','display').length;
+    game.entities.push({id,def:'plate',room:'cafe',x:10,y:80});
+    assert.ok(drag(game,id,'counter').changed);
+  }
+  const restored = decode(JSON.stringify(game))!;
+  assert.equal(operateDishwasher(restored,'empty').changed,false);
+  assert.equal(at(restored,plate.id).parent,'cafe-dishwasher');
+  assert.ok(drop(restored,'test-dish-14',20,90).changed);
+  assert.equal(operateDishwasher(restored,'empty').text,'kone tyhjä!');
+  assert.equal(at(restored,plate.id).parent,'counter');
+  assert.equal(at(restored,plate.id).dirty,undefined);
+  assert.equal(children(restored,'cafe-dishwasher').length,0);
+  assert.equal(operateDishwasher(restored,'empty').changed,false);
+});
+
+test('Kahvilan ovesta poistuva asiakas vie kannettavan tavaran ja vapauttaa tuolinsa', () => {
+  const game = newGame();
+  toggleCafe(game);
+  const [{guest}] = game.cafeService.visits;
+  assert.ok(drag(game,'yarn',guest).changed);
+  const farewell = drag(game,guest,'cafe-entrance');
+  assert.equal(farewell.cafeMotions?.[0].leaves,true);
+  assert.equal(at(game,'yarn').room,'kitchen');
+  assert.equal(game.cafeOpen,true);
+  assert.equal(game.cafeService.visits.length,0);
+});
+
+test('Aiempi avoin kahvilatallenne saa astianpesukoneen ja kattauksen', () => {
+  const game = newGame();
+  toggleCafe(game);
+  game.entities = game.entities.filter(item => item.id !== 'cafe-dishwasher' && item.link !== 'setting');
+  const restored = decode(JSON.stringify(game))!;
+  assert.ok(at(restored,'cafe-dishwasher'));
+  assert.deepEqual(restored.cafeService.visits,game.cafeService.visits);
+  assert.deepEqual(children(restored,'cafe-place-left','setting').map(dish => dish.def),['plate','cup']);
 });
 
 test('Kahvilan tallenne jatkaa vierailua ja Ellan nukkumaanmeno sulkee kahvilan', () => {

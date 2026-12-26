@@ -71,8 +71,14 @@ export function art(key: string, c = '#dbb1ec', filled = false) {
       path('M53 31V14l9 5 8-5 9 5 7-5v17Z','#f9d1df')+path('M45 45h11m-11 7h11m-11 20h11'));
     case 'table': return wrap(rect(26,55,9,36,'#bd8aa9',3)+rect(65,55,9,36,'#bd8aa9',3)+ellipse(50,49,46,17,c)+
       '<ellipse data-surface cx="50" cy="44" rx="46" ry="14" fill="#fff0e9"/>'+badge(43,34,.14,'#f6b6cb',heart));
-    case 'counter': return wrap(rect(4,75,92,18,c,6)+rect(8,9,84,67,'#f7eafa',9)+path('M10 30h80M10 52h80M10 74h80')+
+    case 'counter': return wrap(rect(4,75,92,18,c,6)+rect(8,9,84,67,'#f7eafa',9)+path('M10 26h80M10 43h80M10 60h80M10 74h80')+
+      '<g aria-hidden="true" stroke="#805875" stroke-width=".7" stroke-linejoin="round">'+
+      [72,70,68].map(y => '<ellipse cx="58" cy="'+y+'" rx="8" ry="2.3" fill="#fff6e8"/>').join('')+
+      '<path d="M74 63h10l-1 6h-8Z M84 64q5-1 2 3h-2" fill="#f3bfd9"/>'+
+      '<path d="M72 67h10l-1 6h-8Z M82 68q5-1 2 3h-2" fill="#fff6e8"/></g>'+
       rect(2,76,96,8,'#fff1dc',4)+badge(44,81,.12,'#fff5dc',heart),'0 -5 100 110');
+    case 'dishwasher': return wrap(rect(13,15,74,70,c,7)+rect(19,35,62,43,'#e9fbff',6)+rect(29,40,42,6,'#7899ad',3)+
+      ellipse(69,25,4,4,'#7fc59b')+ellipse(76,25,3,3,'#ecacc3')+path('M30 62h40m-33 6h26'));
     case 'pantry': return wrap('<rect x="1" y="12" width="98" height="22" rx="3" fill="#fff5ea" stroke="'+c+'" stroke-width=".8"/>'+
       '<path d="M2 28h96v4H2Z" fill="'+c+'"/>'+
       [15,29,43,57,71,85].map(x => '<path d="M'+x+' 15v11" stroke="#e8d1d9" stroke-width=".5"/>').join(''),'0 12 100 22');
@@ -97,7 +103,7 @@ export function art(key: string, c = '#dbb1ec', filled = false) {
       rect(35,68,31,9,'#f3bfd9',3));
     case 'cafe-entrance-open': return wrap(rect(21,5,58,87,c,7)+rect(29,13,42,71,'#634669',4)+
       path('M33 84V16L61 9v82Z','#fff0d6')+path('M38 23l17-4v24l-17 1Z','#bde7f5')+ellipse(55,59,2,3,'#80518b'));
-    case 'cafe-place': return wrap(ellipse(50,53,40,25,'#fff0bc')+ellipse(50,53,25,14,'#fff9ec'));
+    case 'cafe-place': return wrap(path('M29 36h42v35H29Z','#fff0bc')+path('M62 36v9h9M37 61h26'));
     case 'stage-bar': return wrap(rect(11,45,78,43,c,5)+rect(6,37,88,12,'#efcdea',5)+
       rect(19,54,62,24,'#ae88dc',4)+path('M31 66h38','#fff0ff'));
     case 'door': return wrap(path('M22 88V36a28 28 0 0 1 56 0v52Z',c)+path('M32 79V37a18 18 0 0 1 36 0v42Z','#80518b')+

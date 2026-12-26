@@ -358,6 +358,7 @@ test('Story 23 · suljettu kahvila ja muut huoneet eivät kierrätä vieraita', 
 test('Story 23 · tarjoilu, aikarajat ja siivous kahvilassa', async ({page,context},info) => {
   const touch = info.project.name === 'android-emulaatio';
   await applyAndroidOrientation(page,touch);
+  await ready(page);
   await installDayClockTestTime(page);
   if (!touch) await page.addInitScript(() => {
     const animate = Element.prototype.animate;
@@ -409,7 +410,6 @@ test('Story 23 · tarjoilu, aikarajat ja siivous kahvilassa', async ({page,conte
     document.dispatchEvent(new Event('visibilitychange'));
   });
   await expect(item(page,first)).toBeVisible();
-  await ready(page);
   await context.setOffline(true);
   try {
     await page.reload();
@@ -432,6 +432,63 @@ test('Story 23 · tarjoilu, aikarajat ja siivous kahvilassa', async ({page,conte
   else await door.click();
   await expect(cafeStatus(page)).toHaveText('Kahvila suljettiin. Leikki jatkuu.');
   expect((await save(page)).cafeService.visits).toEqual([]);
+});
+
+test('Story 24 · kattaus, astianpesukone ja vieras ovesta', async ({page,context},info) => {
+  const touch = info.project.name === 'android-emulaatio';
+  await applyAndroidOrientation(page,touch);
+  await ready(page);
+  if (touch) await page.emulateMedia({reducedMotion:'reduce'});
+  else await page.addStyleTag({content:'#room-feedback .soap-bubble { animation-play-state: paused; }'});
+  const door = fixture(page,'cafe-entrance');
+  if (touch) await door.tap();
+  else await door.click();
+  const game = await save(page);
+  const [{guest}] = game.cafeService.visits;
+  const dishes = game.entities.filter((dish: {link?:string}) => dish.link === 'setting');
+  const [plate,cup] = dishes.map((dish: {id:string}) => dish.id);
+  await expect(item(page,plate)).toHaveAccessibleName('Lautanen');
+  await expect(item(page,cup)).toHaveAccessibleName('Muki');
+  await screenshot(page,info.outputPath('kattaus.png'));
+  await useMark(page,'cake',plate,touch);
+  await expect(cafeStatus(page)).toHaveText('Hyvää palvelua!');
+  await gesture(page,'pot',cup,touch);
+  await expect(item(page,cup)).toHaveAccessibleName('Likainen Muki');
+  await useMark(page,plate,'cafe-dishwasher',touch);
+  await useMark(page,cup,'cafe-dishwasher',touch);
+  await page.evaluate(() => {
+    document.body.dataset.washSounds = '0';
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function(...args) {
+      document.body.dataset.washSounds = String(Number(document.body.dataset.washSounds) + 1);
+      return start.apply(this,args);
+    };
+  });
+  await tap(page,'cafe-dishwasher');
+  await click(page,'dishwasher:start');
+  await expect(cafeStatus(page)).toHaveText('Astiat ovat puhtaita!');
+  await expect(page.locator('#room-feedback .soap-bubble')).toHaveCount(3);
+  await expect(page.locator('body')).toHaveAttribute('data-wash-sounds','1');
+  if (!touch) {
+    const [start,end] = await animationPositions(page.locator('.soap-bubble').first(),'soap-rise',[100,650],false);
+    expect(start - end).toBeGreaterThan(8);
+  }
+  await screenshot(page,info.outputPath('pesukuplat.png'));
+  await context.setOffline(true);
+  try {
+    await page.reload();
+    await expect(item(page,plate)).toHaveCount(0);
+    await tap(page,'cafe-dishwasher');
+    await click(page,'dishwasher:empty');
+    await expect(cafeStatus(page)).toHaveText('kone tyhjä!');
+    await expect(item(page,plate)).toHaveAttribute('data-link','display');
+    await expect(item(page,cup)).toHaveAttribute('data-link','display');
+    if (touch) await gesture(page,guest,'cafe-entrance',touch);
+    else await useMark(page,guest,'cafe-entrance',touch);
+    await expect(item(page,guest)).toHaveCount(0);
+    await expect(door).toHaveText('Sulje kahvila');
+    expect(await savedItem(page,guest)).toMatchObject({room:'kitchen'});
+  } finally { await context.setOffline(false); }
 });
 
 test('Vieraat liikkuvat rauhassa myös valinnan ja vähennetyn liikkeen aikana', async ({page},info) => {

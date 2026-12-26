@@ -2,10 +2,10 @@ import './style.css';
 import { art, birthdayCake, character, homeBookPage, homeRings, roomArt, stageEffectsArt } from './art';
 import { Sounds } from './audio';
 import { chooseTicMove, emptyTicBoard, ticWin } from './tic';
-import { cafePlaces, cafeSlots, definition, kitchenCrumbs, kitchenShelfSlots, kitchenSpill, phases, recipes, rooms, stageLights, walkRooms } from './content';
+import { cafeDishwasher, cafePlaces, cafeSlots, definition, kitchenCrumbs, kitchenShelfSlots, kitchenSpill, phases, recipes, rooms, stageLights, walkRooms } from './content';
 import type { Def, Room } from './content';
 import { advanceDayTime, assessDrop, BACKUP, canChangeWalkLevel, canMove, canSayGoodbye, changeWalkLevel, children, cook, costumeKinds, costumeOnElla, dayHour, dayPhase, drop, ellaIsSleeping, enterRoom, fillingPair, find, followRoute, hasPerformer, invite, isCostume, isHomeClothing, isOnKitchenToolShelf, itemKind, nearbyAction, neighborRoom, newGame, nextDay, playAtHome, readSave, recipeState, recipeSupply, restock, returnCostume, roamVisitors, SAVE, sayGoodbye, serving, stageSeatX, stopHomePlay, storageItems, takeKitchenInput, takeStored, tap, toggleConcert, toggleConfetti, toggleStageLights, transfer, useRoomAction, visitors, wakeElla, walk, walkLevel, wearFromHomeCabinet, wornCostume, writeSave } from './state';
-import { advanceCafeTime, toggleCafe } from './state';
+import { advanceCafeTime, operateDishwasher, toggleCafe } from './state';
 import type { Effect, Entity, Result, Side } from './state';
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -155,14 +155,14 @@ function draw(after?: Result) {
   if (!activeConcert) clearStageCues();
 
   sprites.replaceChildren(...game.entities.filter(item => {
-    if (item.room !== game.room || item.link === 'wear' || (item.link === 'store' && !(fridgeOpen && item.parent === 'fridge'))) return false;
+    if (item.room !== game.room || item.link === 'wear' || item.link === 'wash' || (item.link === 'store' && !(fridgeOpen && item.parent === 'fridge'))) return false;
     const place = cafePlaces.find(place => place.target === item.id);
     return !place || game.cafeService.dirty.includes(place.chair) || game.cafeService.visits.some(visit => visit.chair === place.chair);
   }).map(sprite));
   if (floorRoom()) {
     for (const node of sprites.querySelectorAll<HTMLElement>('[data-item]')) {
       const item = find(game, node.dataset.item!)!;
-      if (item.parent || item.id === kitchenCrumbs[0] || cafePlaces.some(place => place.target === item.id)) placeSprite(node, item, ...position(item));
+      if (item.parent || item.id === kitchenCrumbs[0] || item.id === cafeDishwasher || cafePlaces.some(place => place.target === item.id)) placeSprite(node, item, ...position(item));
     }
   }
   const selectedItem = find(game, selected);
@@ -305,8 +305,13 @@ function openKitchenPanel(id: string) {
 
 function position(item: Entity): [number, number] {
   if (item.id === kitchenCrumbs[0]) return fixturePoint(find(game,'worktop')!,[53,44]);
+  if (item.id === cafeDishwasher) return fixturePoint(find(game,'counter')!,[28,70]);
   const place = cafePlaces.find(place => place.target === item.id);
   if (place) return fixturePoint(find(game,'table')!,place.point);
+  if (item.link === 'setting') {
+    const setting = cafePlaces.find(place => place.target === item.parent)!;
+    return fixturePoint(find(game,'table')!,setting.dishes[item.slot ?? 0]);
+  }
   const parent = item.parent ? find(game, item.parent) : undefined;
   if (!parent) return [item.x,item.y];
   const [x,y] = position(parent);
@@ -353,6 +358,8 @@ function cafeSize(item: Entity): number {
   if (item.link === 'topping') return Math.max(12,cafeSize(find(game, item.parent!)!) * .68);
   if (item.link === 'display') return Math.max(24,cafeSize(find(game,item.parent!)!) * (item.parent === 'pantry' ? .125 : .105));
   if (item.link === 'surface') return Math.max(20,cafeSize(find(game,item.parent!)!) * .22);
+  if (item.link === 'setting') return Math.max(24,cafeSize(find(game,'table')!) * .21);
+  if (item.id === cafeDishwasher) return Math.max(34,cafeSize(find(game,'counter')!) * .23);
   if (item.link === 'input' || item.link === 'output' || item.link === 'store') {
     return Math.max(item.link === 'output' ? 32 : 21,cafeSize(find(game,item.parent!)!) * .28);
   }
@@ -540,7 +547,8 @@ function placeSprite(button: HTMLElement, item: Entity, x: number, y: number) {
 function moveSprite(button: HTMLElement, item: Entity, x: number, y: number) {
   button.style.setProperty('--x', x+'%');
   button.style.setProperty('--y', y+'%');
-  const layer = cafePlaces.some(place => place.target === item.id) ? 205 :
+  const layer = item.id === cafeDishwasher ? 215 : item.link === 'setting' ? 210 :
+    cafePlaces.some(place => place.target === item.id) ? 205 :
     item.id === 'home-mat' ? 100 : itemKind(item) === 'home-play' ? 215 :
     item.id === 'stage-switch' ? 106 : item.id === kitchenCrumbs[0] ? 112 : item.id === 'ella' && !item.parent ? 117
     : canMove(item) ? 120+Math.round(y)+(item.link === 'carry' ? 100 : 0) : Math.round(y);
@@ -657,14 +665,18 @@ function showRoomFeedback(result: Result) {
       roomFeedback.style.setProperty('--fy', y+'%');
     }
   }
-  if (result.effect === 'wash' && (result.reaction === 'bath' || result.reaction === 'sink')) {
+  if (result.effect === 'wash' && (result.reaction === 'bath' || result.reaction === 'sink' || result.reaction === cafeDishwasher)) {
     const sink = find(game,result.reaction)!;
     const [x,y] = position(sink);
-    const bubble = document.createElement('span');
-    bubble.className = 'soap-bubble';
-    bubble.style.left = (x+3)+'%';
-    bubble.style.top = (y-7)+'%';
-    roomFeedback.append(bubble);
+    const offsets = result.reaction === cafeDishwasher ? [-3,0,3] : [3];
+    for (const [index,offset] of offsets.entries()) {
+      const bubble = document.createElement('span');
+      bubble.className = 'soap-bubble';
+      bubble.style.left = (x+offset)+'%';
+      bubble.style.top = (y-7+(index%2)*2)+'%';
+      bubble.style.animationDelay = (index*85)+'ms';
+      roomFeedback.append(bubble);
+    }
   }
   if (result.effect === 'sign') head.querySelector('.room-chip')?.classList.add('chip-flip');
   roomFeedback.hidden = false;
@@ -790,6 +802,12 @@ function choose(item: Entity) {
   const kind = itemKind(item);
   if (previous && previous.id !== item.id && canMove(previous)) {
     applyPlacement(previous.id, [item.x, item.y], item.id);
+    return;
+  }
+  if (item.id === cafeDishwasher) {
+    openDialog('Astianpesukone','<p id="dishwasher-status" role="status">'+
+      (children(game,cafeDishwasher,'wash').length ? 'Koneessa on astioita.' : 'Kone on tyhjä.')+'</p><div class="dialog-actions">'+
+      control('Laita päälle','dishwasher:start')+control('Tyhjennä kone','dishwasher:empty')+'</div>','dishwasher-dialog');
     return;
   }
   const place = cafePlaces.find(place => place.target === item.id);
@@ -958,6 +976,8 @@ function cafeTarget(x: number, y: number, source: string, foot: [number, number]
     .filter(node => node.dataset.item && visibleAt(node, px, py, ['table','worktop'].includes(node.dataset.item)))
     .map(node => node.dataset.item!);
   const explicit = visible(pointerHits, x, y);
+  const dish = explicit.find(id => find(game,id)?.link === 'setting' && assessDrop(game,source,id).allowed);
+  if (dish) return dish;
   const cafePlace = explicit.find(id => cafePlaces.some(place => place.target === id));
   if (cafePlace) return cafePlace;
   const direct = explicit.find(id => assessDrop(game,source,id).allowed);
@@ -1418,6 +1438,18 @@ function birthday() {
 function action(key: string) {
   const [name,value,location] = key.split(':');
   switch (name) {
+    case 'dishwasher': {
+      if (value !== 'start' && value !== 'empty') break;
+      const result = operateDishwasher(game,value);
+      if (result.changed) {
+        dialog.close();
+        apply(result);
+      } else {
+        const status = dialog.querySelector('#dishwasher-status');
+        if (status) status.textContent = result.text;
+      }
+      break;
+    }
     case 'route': {
       const side = sides.find(side => side === value);
       stopWalking();

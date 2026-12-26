@@ -126,6 +126,7 @@ export const catalog = {
   tree: { name: 'Kiipeilypuu', kind: 'tree', art: 'tree', color: '#b7a3df' },
   table: { name: 'Pöytä', kind: 'table', art: 'table', color: '#efb4c8' },
   counter: { name: 'Vitriini', kind: 'storage', art: 'counter', color: '#f3b1cf' },
+  dishwasher: { name: 'Astianpesukone', kind: 'sink', art: 'dishwasher', color: '#a8dadd' },
   cafeEntrance: { name: 'Kahvilan ovi', kind: 'door', art: 'cafe-entrance', color: '#b572a6' },
   stageBar: { name: 'Baaritiski', kind: 'storage', art: 'stage-bar', color: '#8459ac' },
   pantry: { name: 'Tarvikehylly', kind: 'storage', art: 'pantry', color: '#aa84a8' },
@@ -157,15 +158,18 @@ export type Def = keyof typeof catalog;
 export const definition = (id: Def): Definition => catalog[id];
 export type Spawn = [id: string, def: Def, room: Room, x: number, y: number, size?: number];
 export const cafePlaces = [
-  { chair: 'chair', target: 'cafe-place-left', point: [18,51] },
-  { chair: 'chair2', target: 'cafe-place-right', point: [82,51] },
-  { chair: 'chair3', target: 'cafe-place-back', point: [50,38] },
+  { chair: 'chair', target: 'cafe-place-left', point: [18,54], dishes: [[14,47],[37,47]] },
+  { chair: 'chair2', target: 'cafe-place-right', point: [82,54], dishes: [[63,47],[86,47]] },
+  { chair: 'chair3', target: 'cafe-place-back', point: [50,38], dishes: [[38,32],[62,32]] },
 ] as const;
+export const cafeDishes = ['plate','cup'] as const;
+export const cafeDishwasher = 'cafe-dishwasher';
 export const cafeCloth: Spawn = ['cafe-cloth','cloth','cafe',70,38];
 export const cafeClothSlot = 15;
 export const cafeFixtures: Spawn[] = [
   ['cafe-entrance','cafeEntrance','cafe',93,36,13],
   ['chair3','chair','cafe',46,49,12],
+  [cafeDishwasher,'dishwasher','cafe',70,38,10],
   ...cafePlaces.map(({ target }): Spawn => [target,'crumbs','cafe',46,62,7]),
 ];
 export const stageProps: Spawn[] = [
@@ -247,7 +251,7 @@ export const cafeFloor = { left: 6, right: 94, top: 290 / 5.6, bottom: 94 };
 export const cafeSlots = {
   table: [[17, 47], [39, 43], [61, 43], [83, 47]],
   tree: [[22, 56], [75, 63], [61, 32]],
-  counter: [...[30, 52, 74].flatMap(y => [16, 33, 50, 67, 84].map(x => [x,y] as const)), [84,17] as const],
+  counter: [...[26, 43, 60].flatMap(y => [16, 33, 50, 67, 84].map(x => [x,y] as const)), [84,13] as const],
 } as const;
 export const cafeDisplay = ['cake', 'muffin', 'catfood', 'pot', 'cup', 'plate', 'bowl'] as const;
 export const kitchenDisplay = ['milk', 'berry', 'dough', 'cocoa', 'glass', 'cup', 'plate'] as const;

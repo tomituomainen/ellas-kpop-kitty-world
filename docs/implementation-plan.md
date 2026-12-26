@@ -38,6 +38,8 @@ TypeScript määrittelee pelitilan, katalogin ja säännöt. Vite kokoaa staatti
 
 ## Kahvilan jatkotyö
 
+[Story 24 · Kahvilan astiat ja poistumisovi](stories/24-kahvilan-astiat-ja-poistumisovi.md) lisää asiakaskattauksen, astianpesukoneen ja uuden poistumiskohteen.
+
 [Story 23 · Kahvilan avaaminen ja vieraat](stories/23-kahvilan-avaaminen-ja-vieraat.md) määrittelee asiakkaiden saapumisen aukioloaikana, tarjoilun, pöytäpaikkojen siivouksen ja kahvilan sulkemisen.
 
 [Story 12 · Vapaampi leikki kissakahvilassa](stories/12-kissakahvilan-vapaa-leikki.md) etenee sijoittelusta ja huoneessa näkyvästä palautteesta tarjoiluun ja kissojen leikkiin. Kolmas vaihe kattaa vitriinin, WC-käynnin ja vieraan poistumisen.

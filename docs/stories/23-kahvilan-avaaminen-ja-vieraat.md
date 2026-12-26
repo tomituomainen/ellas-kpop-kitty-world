@@ -2,6 +2,8 @@
 
 **Tila** · Toteutettu. [Varmennukset](../progress.md#26122026--kahvilan-avaaminen-ja-vieraat)
 
+> [Story 24](24-kahvilan-astiat-ja-poistumisovi.md) lisää pöytäpaikoille lautasen ja mukin, astianpesukoneen sekä vieraan poistumisen kahvilan ovesta.
+
 ## Tavoite
 
 Ella voi avata kahvilan, palvella pöytään saapuvia asiakkaita ja siivota heidän jälkensä. Pelaaja päättää kahvilan aukiolosta. Muissa huoneissa vierailut alkavat ja päättyvät pelaajan toimesta.
