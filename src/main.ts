@@ -305,7 +305,7 @@ function openKitchenPanel(id: string) {
 
 function position(item: Entity): [number, number] {
   if (item.id === kitchenCrumbs[0]) return fixturePoint(find(game,'worktop')!,[53,44]);
-  if (item.id === cafeDishwasher) return fixturePoint(find(game,'counter')!,[28,70]);
+  if (item.id === cafeDishwasher) return fixturePoint(find(game,'counter')!,[77,70]);
   const place = cafePlaces.find(place => place.target === item.id);
   if (place) return fixturePoint(find(game,'table')!,place.point);
   if (item.link === 'setting') {

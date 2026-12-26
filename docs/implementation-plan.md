@@ -6,11 +6,11 @@ P0 etenee siivuittain. Jokaisessa vaiheessa pelitila pysyy riippumattomana käyt
 2. Neljä huonetta, hahmot ja kissojen hoito, vuorokausi sekä huonesiirrot.
 3. Kahvila ja keittiö, reseptit, tarjoilu ja astiat.
 4. Konsertti, koti, siivous ja syntymäpäivä.
-5. Palvelutyöntekijä, tuotantotestit, laitteen asennusohje ja paikallinen paketti.
+5. Palvelutyöntekijä, tuotantotestit ja laitteen asennusohje.
 
 ## GitHub Pages -jakelu
 
-[Story 22 · GitHub Pages -julkaisu](stories/22-github-pages-julkaisu.md) määrittelee tuotantokoosteen verkkojakelun, julkaisuluvan ja Androidin offline-varmennuksen.
+[Story 22 · GitHub Pages -julkaisu](stories/22-github-pages-julkaisu.md) määrittelee tuotantokoosteen verkkojakelun, julkaisuluvan ja Androidin offline-varmennuksen. Hyväksytyn version julkaisu tehdään erillisenä työvaiheena storyjen toteutuksen ja paikallisen varmennuksen jälkeen.
 
 ## Keittiön jatkotyö
 

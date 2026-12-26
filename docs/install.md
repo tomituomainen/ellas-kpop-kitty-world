@@ -9,27 +9,40 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Avaa http://localhost:5173 tai paina VS Codessa F5 ja valitse **Avaa peli Chromessa**. `npm.cmd run check` ajaa lintin, tilatestit, typecheckin, tuotantokoosteen ja selaintestit. Selaintestit käyttävät asennettua Chromea. Edgeä varten aseta ensin `$env:KITTY_BROWSER = 'msedge'`. [Viten asennusohje](https://vite.dev/guide/) · [Playwrightin selaimet](https://playwright.dev/docs/browsers)
+Avaa http://localhost:5173 tai paina VS Codessa F5 ja valitse **Avaa peli Chromessa**. [Viten asennusohje](https://vite.dev/guide/)
 
 ```powershell
 npm.cmd run build
 npm.cmd run preview
 ```
 
-Avaa http://localhost:4173. Tämä ajaa saman staattisen version, joka pakataan ZIPiin. Käynnissä oleva esikatselu on suljettava ennen selaintestejä, koska testit käynnistävät oman esikatselunsa porttiin 4173. `npm.cmd run package` tekee tarkistetun paketin polkuun `release/ellas-kpop-kitty-world.zip`.
+Avaa http://localhost:4173. Esikatselu palvelee staattisen tuotantokoosteen hakemistosta `dist/`. Sulje oma esikatselu ennen selaintestejä, sillä Playwright käynnistää oman palvelimensa samassa portissa.
 
 ## Paikalliset tarkistukset
 
-Aja tavalliseen varmennukseen `npm.cmd run check` tai paketin tekemiseen `npm.cmd run package`. Jos tarvitset kohdennetun selainajon lisäksi täydet tarkistukset, voit ajaa vaiheet erikseen.
+### Storyn toteutuksen aikana
+
+Aja vain muutokseen liittyvät yksikkö- ja pelitilatestit. Alla oleva esimerkki rajaa testit nimen perusteella. Vaihda hakusana vastaamaan testattavaa toimintoa.
+
+```powershell
+npm.cmd exec -- tsc -p tsconfig.test.json
+if ($LASTEXITCODE -eq 0) {
+    node --test --test-name-pattern 'kahvila' .delivery-cache/unit/tests/state.test.js
+}
+```
+
+### Toteutuksen jälkeen, ennen storyn sulkemista
+
+Aja lint, yksikkö- ja pelitilatestit sekä tuotantokooste. Build sisältää TypeScript-tarkistuksen. Aja sen jälkeen storyn vaikutusalueen integraatio- ja selaintestit. Käytä muuttuneiden toimintojen ja yhteisten käyttöpolkujen testinimiä alla olevan esimerkin tilalla. Käytä kullekin ajolle omaa tuloshakemistoa.
 
 ```powershell
 npm.cmd run lint
 npm.cmd test
 npm.cmd run build
-npm.cmd run test:e2e
+npm.cmd run test:e2e -- --grep 'Story 24' --output=test-results/story24
 ```
 
-Build sisältää TypeScript-tarkistuksen. Jos olet tekemässä pakettia, aja kaikkien tarkistusten läpäistyä `node scripts/package.mjs`.
+Tarkasta muuttunut ulkoasu työpöytäselaimessa ja Android-emulaatiossa sekä vaakanäkymässä, jos muutos vaikuttaa siihen. Kirjaa ajetut komennot, tulokset, kuvakaappausten polut ja todentamisaukot. Playwright käyttää asennettua Chromea. Edgeä varten aseta `$env:KITTY_BROWSER = 'msedge'`. [Playwrightin selaimet](https://playwright.dev/docs/browsers)
 
 ### Androidin vaakanäkymä
 
@@ -71,6 +84,8 @@ adb reverse tcp:4173 tcp:4173
 5. Jos käytit USB-yhteyttä, poista porttiohjaus komennolla `adb reverse --remove tcp:4173` ja sulje USB-virheenkorjaus, kun laitetesti on valmis.
 
 ## GitHub Pages -julkaisu
+
+Story voidaan sulkea paikallisen varmennuksen jälkeen. GitHub Pages -julkaisu tehdään erikseen hyväksytystä `main`-commitista. Aja julkaisuehdokkaalle paikallisesti `npm.cmd run check`, joka kattaa lintin, tilatestit, TypeScript-tarkistuksen, tuotantokoosteen ja koko Playwright-sarjan. Tarkista myös Pages-alihakemisto [alla kuvatulla tavalla](#tarkista-alihakemisto-selaintesteillä). Käsin käynnistettävä [GitHub Actions -työnkulku](../.github/workflows/pages.yml) kokoaa valitun version ja julkaisee `dist/`-hakemiston, kun `publish` on valittu.
 
 ### Ensimmäinen julkaisu ja päivitykset
 

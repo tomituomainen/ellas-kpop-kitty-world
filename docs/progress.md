@@ -397,7 +397,7 @@ Katalogi, tilalogiikka ja käyttöliittymä ovat erillään. Käytössä ovat Ty
 
 1. Tee kohdelaitteella [Android-asennus ja lentotilatesti](install.md). Tarkista kosketuksen tuntuma, näytön kääntö, ääni, taustalta paluu ja vähintään yksi kokonainen leikkipäivä.
 2. Hyväksy lahjan ilme ja äänet laitekokeilun jälkeen.
-3. Jos testissä löytyy korjattavaa, toista se ensin paikallisesti. Aja muutoksen jälkeen `npm.cmd run package` ja kokoa laitteelle uusi versio. Säilytä sama HTTPS-osoite tai localhost-portti.
+3. Jos testissä löytyy korjattavaa, toista se ensin paikallisesti ja varmista korjaus [storyn testausohjeen](install.md#paikalliset-tarkistukset) mukaan. Julkaise hyväksytty versio erillisessä [GitHub Pages -työvaiheessa](install.md#github-pages--julkaisu). Käytä laitekokeilussa samaa HTTPS-osoitetta tai localhost-porttia, jotta tallenne säilyy.
 4. P1:n lisäteemat, laajemmat vaate- ja reseptivalikoimat, kissojen yksilölliset persoonallisuudet ja tallenteen vienti sekä P2-ideat odottavat mahdollista jatkotyötä.
 
 Kohdelaitteen ja Androidin USB-työkalun saatavuutta ei voitu todentaa tässä työtilassa. Asennuksen paikallinen palvelin ja lahjan jako on kuvattu asennusohjeessa.

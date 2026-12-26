@@ -73,9 +73,9 @@ export function art(key: string, c = '#dbb1ec', filled = false) {
       '<ellipse data-surface cx="50" cy="44" rx="46" ry="14" fill="#fff0e9"/>'+badge(43,34,.14,'#f6b6cb',heart));
     case 'counter': return wrap(rect(4,75,92,18,c,6)+rect(8,9,84,67,'#f7eafa',9)+path('M10 26h80M10 43h80M10 60h80M10 74h80')+
       '<g aria-hidden="true" stroke="#805875" stroke-width=".7" stroke-linejoin="round">'+
-      [72,70,68].map(y => '<ellipse cx="58" cy="'+y+'" rx="8" ry="2.3" fill="#fff6e8"/>').join('')+
-      '<path d="M74 63h10l-1 6h-8Z M84 64q5-1 2 3h-2" fill="#f3bfd9"/>'+
-      '<path d="M72 67h10l-1 6h-8Z M82 68q5-1 2 3h-2" fill="#fff6e8"/></g>'+
+      [72,70,68].map(y => '<ellipse cx="25" cy="'+y+'" rx="8" ry="2.3" fill="#fff6e8"/>').join('')+
+      '<path d="M42 63h10l-1 6h-8Z M52 64q5-1 2 3h-2" fill="#f3bfd9"/>'+
+      '<path d="M40 67h10l-1 6h-8Z M50 68q5-1 2 3h-2" fill="#fff6e8"/></g>'+
       rect(2,76,96,8,'#fff1dc',4)+badge(44,81,.12,'#fff5dc',heart),'0 -5 100 110');
     case 'dishwasher': return wrap(rect(13,15,74,70,c,7)+rect(19,35,62,43,'#e9fbff',6)+rect(29,40,42,6,'#7899ad',3)+
       ellipse(69,25,4,4,'#7fc59b')+ellipse(76,25,3,3,'#ecacc3')+path('M30 62h40m-33 6h26'));
