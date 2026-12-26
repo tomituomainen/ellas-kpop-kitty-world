@@ -8,6 +8,10 @@ P0 etenee siivuittain. Jokaisessa vaiheessa pelitila pysyy riippumattomana käyt
 4. Konsertti, koti, siivous ja syntymäpäivä.
 5. Palvelutyöntekijä, tuotantotestit, laitteen asennusohje ja paikallinen paketti.
 
+## GitHub Pages -jakelu
+
+[Story 22 · GitHub Pages -julkaisu](stories/22-github-pages-julkaisu.md) määrittelee tuotantokoosteen verkkojakelun, julkaisuluvan ja Androidin offline-varmennuksen.
+
 ## Keittiön jatkotyö
 
 [Story 13 · Ohjattu kokkailu ja vapaa leikki keittiössä](stories/13-keittion-vapaa-leikki.md) kattaa ohjatut reseptit, astiat ja tarjoilun sekä työtason, hyllyn, jääkaapin, veden ja kissaleikin. [Keittiön säännöt](room-rules/kitchen.md) kuvaavat käytössä olevat yhdistelmät.

@@ -1,5 +1,9 @@
 # Edistyminen
 
+## 26.12.2026 · GitHub Pages -julkaisun suunnitelma
+
+[Story 22](stories/22-github-pages-julkaisu.md) on määritelty. Työnkulun toteutus, julkisen jakelun ja materiaalien hyväksyntä sekä julkaisu ja laitetesti ovat avoinna.
+
 ## 25.12.2026 · Worker-kello ja jatkuva konfetti
 
 Vuorokausikellon ajastin lähettää monotonisia aikaleimoja omasta Web Workerista. Käyttöliittymä päivittää pelitilan aikaleimojen mukaan. Ennen nollausta tai tuoreempaa näytettä muodostuneet viestit ohitetaan. Näkyvä peli kerää aikaa myös valikkojen ollessa auki. Piilossa tai sivulta poissa kulunut aika ohitetaan. Jos selaimessa ei voi käynnistää työntekijää, kello käyttää tavallista selainajastinta.
@@ -54,7 +58,7 @@ Tarkistin ruutukaappauksista kellon, puhelimen, reunanuolien ja kävelyohjainten
 
 [Paikallinen ZIP](../release/ellas-kpop-kitty-world.zip) sisältää kaikki 23 tuotantokoosteen tiedostoa. Viisi MP3-tiedostoa täsmäävät tavutasolla toimitettuihin tiedostoihin.
 
-Vaakatestin ensimmäisessä ajossa lavalla oleva Nova peitti aloitustekstin. Uusinnassa keikka käynnistettiin ennen vieraiden siirtämistä lavalle. Fyysisen Android-laitteen kuuntelu on avoin. GitHub Pages -julkaisu kuuluu myöhempään storyyn.
+Vaakatestin ensimmäisessä ajossa lavalla oleva Nova peitti aloitustekstin. Uusinnassa keikka käynnistettiin ennen vieraiden siirtämistä lavalle. Fyysisen Android-laitteen kuuntelu on avoin. GitHub Pages -julkaisu kuuluu [storyyn 22](stories/22-github-pages-julkaisu.md).
 
 ## 25.12.2026 · Vieraiden liike ja saapumispaikat
 
