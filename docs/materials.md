@@ -28,8 +28,10 @@ Pages-kooste sisältää ladattavat MP3-tiedostot. Julkinen jakelu osana peliä 
 
 | Tiedosto | Julkinen jakelu osana peliä |
 | --- | --- |
-| `synttari-mid.mp3` | Odottaa käyttäjän vahvistusta |
-| `halloween-mid.mp3` | Odottaa käyttäjän vahvistusta |
-| `kesäloma-mid.mp3` | Odottaa käyttäjän vahvistusta |
-| `kultaa-mid.mp3` | Odottaa käyttäjän vahvistusta |
-| `meow-mid.mp3` | Odottaa käyttäjän vahvistusta |
+| `synttari-mid.mp3` | Käyttäjä vahvisti 26.12.2026 maksullisen tilin tai erillisen luvan. |
+| `halloween-mid.mp3` | Käyttäjä vahvisti 26.12.2026 maksullisen tilin tai erillisen luvan. |
+| `kesäloma-mid.mp3` | Käyttäjä vahvisti 26.12.2026 maksullisen tilin tai erillisen luvan. |
+| `kultaa-mid.mp3` | Käyttäjä vahvisti 26.12.2026 maksullisen tilin tai erillisen luvan. |
+| `meow-mid.mp3` | Käyttäjä vahvisti 26.12.2026 maksullisen tilin tai erillisen luvan. |
+
+Käyttäjä vahvisti 26.12.2026, että kaikkien viiden kappaleen syötemateriaalit ovat luvallisia, ja hyväksyi MP3-tiedostojen julkisen jakelun pelin osana.

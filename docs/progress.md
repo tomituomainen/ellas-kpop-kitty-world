@@ -24,9 +24,9 @@ Paikallisessa tuotantokoosteessa on 24 tiedostoa ja viisi MP3-kappaletta. Kooste
 
 Androidin vaakaemulaatiossa läpäisi kolme kohdennettua testiä. Syntymäpäiväkortti tarkistettiin ruudulta työpöydällä sekä Androidin pysty- ja vaakakoossa. [Vaakanäkymän kuvakaappaukset](../test-results/story22-pages-vaaka/)
 
-`npm.cmd run check` läpäisi lintin, 158 tilatestiä ja tuotantokoosteen. Selainajossa läpäisi 67 testiä, kaksi ohitettiin selainprofiilin mukaan ja päivitystestin ensimmäinen versio epäonnistui tallennekentän tarkistuksessa. Korjasin kentän ja vaihdoin pitkän näppäinpainalluksen reittipainikkeisiin. Korjattu päivitystesti läpäisi kolme peräkkäistä kohdennettua ajoa, ja lint sekä TypeScript-tarkistus läpäisivät uusinnassa. Dokumentoitu `KITTY_PAGES_TEST=1` -ajo läpäisi sekä offline- että päivitystestin.
+`npm.cmd run check` läpäisi lintin, TypeScript-tarkistuksen, tuotantokoosteen ja 170 tilatestiä. Selainajossa läpäisi 72 testiä ja kaksi ohitettiin selainprofiilin mukaan. Ensimmäisen uusinta-ajon kaksi Android-tapausta epäonnistui, mutta molemmat läpäisivät heti erillisajossa ja seuraava koko ajo läpäisi. Dokumentoidussa `KITTY_PAGES_TEST=1` -ajossa polussa `/ellas-kpop-kitty-world/` läpäisi seitsemän testiä ja yksi ohitettiin Androidin palvelutyöntekijäpäivityksen simuloinnin takia.
 
-GitHub Actions -ajo, julkisen jakelun ja [materiaalien hyväksyntä](materials.md#github-pages--jakeluoikeudet), Pagesin käyttöönotto, julkaisuosoitteen varmennus ja fyysisen Android-laitteen lentotilatesti ovat avoinna.
+Käyttäjä vahvisti viiden MP3:n syötemateriaalit luvallisiksi, maksulliseen tiliin perustuvan oikeuden tai erillisen luvan sekä julkisen jakelun hyväksynnän 26.12.2026. GitHub Actions -ajo, Pagesin käyttöönotto, julkaisuosoitteen varmennus ja fyysisen Android-laitteen lentotilatesti ovat avoinna.
 
 ## 25.12.2026 · Worker-kello ja jatkuva konfetti
 
