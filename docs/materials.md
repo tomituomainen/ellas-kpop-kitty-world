@@ -21,3 +21,15 @@ Koneellinen luettelo ja suomenkieliset kuvapromptit ovat tiedostossa `public/ass
 Toimintokohtaiset äänitehosteet ovat paikallisia WAV-tiedostoja. OpenAI Soundilla luodut leikkeet rajattiin pelikäyttöön ja tasattiin. Tehosteet kuuluvat tuotantoversion offline-välimuistiin. [Äänikohtaiset lähdetiedot](../public/assets/manifest.json)
 
 Lahjan musiikki on `synttari-mid.mp3`. Keikan valikoima sisältää tiedostot `halloween-mid.mp3`, `kesäloma-mid.mp3`, `kultaa-mid.mp3` ja `meow-mid.mp3`. Pelissä käytetään toimitettuja MP3-tiedostoja sellaisinaan. Julkisen jakelun ehdot tarkistetaan julkaisustoryssa. [Sunon käyttöehdot](https://suno.com/terms)
+
+## GitHub Pages -jakeluoikeudet
+
+Pages-kooste sisältää ladattavat MP3-tiedostot. Julkinen jakelu osana peliä vahvistetaan kappalekohtaisesti ennen julkaisua. Suno kuvaa ohjeissaan erikseen ilmaisella ja maksullisella tilillä tehtyjen kappaleiden käyttöoikeudet. [Suno · ilmainen tili](https://help.suno.com/en/articles/9601601) · [Suno · maksullinen tilaus](https://help.suno.com/en/articles/9601665)
+
+| Tiedosto | Julkinen jakelu osana peliä |
+| --- | --- |
+| `synttari-mid.mp3` | Odottaa käyttäjän vahvistusta |
+| `halloween-mid.mp3` | Odottaa käyttäjän vahvistusta |
+| `kesäloma-mid.mp3` | Odottaa käyttäjän vahvistusta |
+| `kultaa-mid.mp3` | Odottaa käyttäjän vahvistusta |
+| `meow-mid.mp3` | Odottaa käyttäjän vahvistusta |

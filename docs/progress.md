@@ -1,8 +1,16 @@
 # Edistyminen
 
-## 26.12.2026 · GitHub Pages -julkaisun suunnitelma
+## 26.12.2026 · GitHub Pages -julkaisun valmistelu
 
-[Story 22](stories/22-github-pages-julkaisu.md) on määritelty. Työnkulun toteutus, julkisen jakelun ja materiaalien hyväksyntä sekä julkaisu ja laitetesti ovat avoinna.
+[Story 22](stories/22-github-pages-julkaisu.md) sai käsin käynnistettävän [GitHub Actions -työnkulun](../.github/workflows/pages.yml) sekä [julkaisu-, palautus- ja Android-ohjeet](install.md#github-pages--julkaisu). Ajolla voi tarkistaa koonnin ja julkaista hyväksytyn version `main`-haaran historiasta.
+
+Paikallisessa tuotantokoosteessa on 24 tiedostoa ja viisi MP3-kappaletta. Kooste tarkistettiin polussa `/ellas-kpop-kitty-world/`. Työpöydän ja Androidin pystyemulaation kohdennetussa Playwright-ajossa läpäisi seitsemän testiä ja yksi ohitettiin selainprofiilin mukaan. Tarkistukset kattoivat manifestin, kuvakkeet, palvelutyöntekijän rajauksen, kellon Web Workerin, offline-leikin ja kappaleet. Kahden koosteen simuloitu päivitys säilytti pelitallenteen. [Kuvakaappaukset](../test-results/story22-pages/)
+
+Androidin vaakaemulaatiossa läpäisi kolme kohdennettua testiä. Syntymäpäiväkortti tarkistettiin ruudulta työpöydällä sekä Androidin pysty- ja vaakakoossa. [Vaakanäkymän kuvakaappaukset](../test-results/story22-pages-vaaka/)
+
+`npm.cmd run check` läpäisi lintin, 158 tilatestiä ja tuotantokoosteen. Selainajossa läpäisi 67 testiä, kaksi ohitettiin selainprofiilin mukaan ja päivitystestin ensimmäinen versio epäonnistui tallennekentän tarkistuksessa. Korjasin kentän ja vaihdoin pitkän näppäinpainalluksen reittipainikkeisiin. Korjattu päivitystesti läpäisi kolme peräkkäistä kohdennettua ajoa, ja lint sekä TypeScript-tarkistus läpäisivät uusinnassa. Dokumentoitu `KITTY_PAGES_TEST=1` -ajo läpäisi sekä offline- että päivitystestin.
+
+GitHub Actions -ajo, julkisen jakelun ja [materiaalien hyväksyntä](materials.md#github-pages--jakeluoikeudet), Pagesin käyttöönotto, julkaisuosoitteen varmennus ja fyysisen Android-laitteen lentotilatesti ovat avoinna.
 
 ## 25.12.2026 · Worker-kello ja jatkuva konfetti
 

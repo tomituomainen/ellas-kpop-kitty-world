@@ -1,0 +1,81 @@
+name: GitHub Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Julkaise tarkistettu kooste julkiselle Pages-sivustolle
+        type: boolean
+        default: false
+      revision:
+        description: Valinnainen aiemman main-commitin täysi tunniste palautusta varten
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Tarkista ja kokoa
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      revision: ${{ steps.revision.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Valitse main-haaran versio
+        id: revision
+        env:
+          REQUESTED_REVISION: ${{ inputs.revision }}
+        run: |
+          revision="${REQUESTED_REVISION:-$GITHUB_SHA}"
+          if [[ ! "$revision" =~ ^[0-9a-f]{40}$ ]] || ! git merge-base --is-ancestor "$revision" "$GITHUB_SHA"; then
+            echo "::error::Valitse täydellinen commit-tunniste main-haaran historiasta."
+            exit 1
+          fi
+          git checkout --detach "$revision"
+          echo "sha=$revision" >> "$GITHUB_OUTPUT"
+          printf 'Tarkistettava commit: `%s`\n' "$revision" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Tarkista koosteen aloitustiedosto
+        run: test -f dist/index.html
+      - uses: actions/upload-pages-artifact@v4
+        if: inputs.publish
+        with:
+          path: dist
+
+  deploy:
+    name: Julkaise
+    if: inputs.publish
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - uses: actions/deploy-pages@v4
+        id: deployment
+      - name: Kirjaa julkaistu versio ja osoite
+        env:
+          PUBLISHED_REVISION: ${{ needs.build.outputs.revision }}
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: printf 'Julkaistu commit `%s` osoitteeseen %s\n' "$PUBLISHED_REVISION" "$PAGE_URL" >> "$GITHUB_STEP_SUMMARY"

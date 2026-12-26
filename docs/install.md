@@ -70,6 +70,37 @@ adb reverse tcp:4173 tcp:4173
 4. Sulje peli, irrota USB ja käynnistä kuvakkeesta lentotilassa. Tarkista neljä huonetta, ruokintaveto, keikan ääni, näytön kääntö ja pelitilan säilyminen. Jos laite tarjoaa vain pikakuvakkeen, varmista samalla tavalla, että se avaa oikean osoitteen offline-tilassa.
 5. Jos käytit USB-yhteyttä, poista porttiohjaus komennolla `adb reverse --remove tcp:4173` ja sulje USB-virheenkorjaus, kun laitetesti on valmis.
 
+## GitHub Pages -julkaisu
+
+### Ensimmäinen julkaisu ja päivitykset
+
+1. Hyväksy julkinen jakelu ja tarkista [materiaalien käyttöoikeudet](materials.md#github-pages--jakeluoikeudet). Repon ylläpitäjä tarkistaa Pagesin saatavuuden repon nykyisellä näkyvyydellä ja valitsee **Settings → Pages → Build and deployment → Source → GitHub Actions**. [GitHubin asetusohje](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+2. Avaa repossa **Actions → GitHub Pages → Run workflow** ja valitse `main`. Jätä `publish` pois päältä, kun ajat pelkän koontitarkistuksen. Julkaise hyväksytty versio asettamalla `publish` päälle. Tyhjä `revision` käyttää ajon alkaessa valittua `main`-committia. [GitHubin käynnistysohje](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
+3. Avaa ajon **Summary**. Tarkista **Julkaise**-työn onnistuminen ja kopioi yhteenvedosta julkaistu commit sekä URL. Varmenna julkinen osoite puhtaassa selainprofiilissa ja kirjaa tulos edistymisraporttiin.
+4. Jos julkaisu pitää palauttaa, kopioi edellisen hyväksytyn ajon koko commit-tunniste. Käynnistä uusi ajo `main`-haarasta, täytä tunniste kenttään `revision` ja valitse `publish`. Ajo kokoaa valitun commitin uudelleen ja julkaisee sen samaan osoitteeseen tarkistusten läpäistyä. Tarkista tallenneskeeman yhteensopivuus ennen palautusta, jos pelitallenne muuttui versioiden välillä.
+
+### Asenna Pages-versio Androidille
+
+1. Avaa Android Chromessa julkaisuajon näyttämä osoite. Projektin tavoiteosoite on `https://tomituomainen.github.io/ellas-kpop-kitty-world/`. Odota verkossa, että **Asetukset** näyttää **Valmis offline-leikkiin**.
+2. Valitse Chromen valikosta **Lisää aloitusnäyttöön**. Tallenna pelitilaan helposti tunnistettava muutos, esimerkiksi siirry kotiin ja siirrä kissaa.
+3. Sulje peli, siirry lentotilaan ja avaa peli aloitusnäytön kuvakkeesta. Tarkista tallennettu muutos, käy kaikissa neljässä huoneessa, kokeile sormella vetämistä ja käännä näyttö. Avaa lahja ja käynnistä keikka, jotta voit tarkistaa äänet.
+4. Kun uusi versio on julkaistu, avaa peli verkossa, sulje kaikki peliä näyttävät ikkunat ja avaa peli samasta kuvakkeesta. Tarkista, että pelitila säilyi. Pages ja localhost käyttävät eri selainalkuperää, joten localhost-tallenne ei siirry Pagesiin.
+
+### Tarkista alihakemisto selaintesteillä
+
+Kokoa peli komennolla `npm.cmd run build`. Sulje mahdollinen oma esikatselupalvelin ennen testiä.
+
+```powershell
+$env:KITTY_PAGES_TEST = '1'
+try {
+    npm.cmd run test:e2e -- --grep 'Tuotantoversio ja äänet|musiikin elinkaari|workerin kellonäytteitä|Uusi palvelutyöntekijä'
+} finally {
+    Remove-Item Env:KITTY_PAGES_TEST
+}
+```
+
+Vaakatarkistukseen aseta lisäksi `KITTY_ANDROID_LANDSCAPE=1`. Julkaisun jälkeen saman kohdennetun testin voi ajaa asettamalla `KITTY_TEST_URL`:ksi julkaistun HTTPS-osoitteen loppukauttaviivoineen. Tällöin jätä `Uusi palvelutyöntekijä` pois rajauksesta, sillä se simuloi kahta versiota omassa paikallisessa palvelimessaan.
+
 ## Päivitys ja tallennus
 
 Tarjoa uusi kooste kokonaisena samassa osoitteessa. Chrome valmistelee uuden version, kun peli käynnistetään yhteyden ollessa auki. Sulje kaikki pelin ikkunat ja avaa peli uudelleen, jotta uusi versio saa ohjauksen. Tallenne ja varmuuskopio ovat Chrome-profiilin sivustodatassa samalla alkuperällä. Osoitteen, portin tai selainprofiilin vaihto avaa oman tallennustilansa. Sivustodatan tyhjennys poistaa paikallisen tallenteen ja offline-välimuistin. Tallenteen vienti on P1-idea.

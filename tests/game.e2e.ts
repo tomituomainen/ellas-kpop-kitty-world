@@ -176,7 +176,7 @@ test.beforeEach(async ({page}) => {
   page.on('pageerror',error => errors.push(error.message));
   page.on('console',message => { if (message.type() === 'error') errors.push(message.text()); });
   checks.set(page,errors);
-  await page.goto('/');
+  await page.goto('./');
   await expect(page.getByRole('heading',{name:'Kissakahvila',exact:true})).toBeVisible();
 });
 const checks = new WeakMap<Page,string[]>();
@@ -1446,11 +1446,40 @@ test('Vuorokausi herättää Ellan ja sulkee avoimet univalinnat', async ({page}
 });
 
 test('Tuotantoversio ja äänet toimivat ilman verkkoa', async ({page,context},info) => {
+  await applyAndroidOrientation(page,info.project.name === 'android-emulaatio');
+  const gameUrl = page.url();
   const external: string[] = [];
   page.on('request',request => {
-    if (!request.url().startsWith('http://localhost:4173')) external.push(request.url());
+    if (!request.url().startsWith(gameUrl)) external.push(request.url());
   });
   await ready(page);
+  const assets = await page.evaluate(async () => {
+    const manifestUrl = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')!.href;
+    const manifest = await (await fetch(manifestUrl)).json();
+    const registration = await navigator.serviceWorker.ready;
+    const icons = await Promise.all(manifest.icons.map(async (icon: {src:string}) => {
+      const url = new URL(icon.src,manifestUrl).href;
+      const response = await fetch(url);
+      return {url, type: response.headers.get('content-type'), ok: response.ok};
+    }));
+    return {
+      manifestUrl,
+      start: new URL(manifest.start_url,manifestUrl).href,
+      scope: new URL(manifest.scope,manifestUrl).href,
+      workerScope: registration.scope,
+      icons,
+    };
+  });
+  expect(assets.manifestUrl).toBe(gameUrl + 'game.webmanifest');
+  expect(assets.start).toBe(gameUrl);
+  expect(assets.scope).toBe(gameUrl);
+  expect(assets.workerScope).toBe(gameUrl);
+  expect(assets.icons).toHaveLength(2);
+  for (const icon of assets.icons) {
+    expect(icon.url.startsWith(gameUrl + 'assets/')).toBe(true);
+    expect(icon.ok).toBe(true);
+    expect(icon.type).toMatch(/^image\//);
+  }
   await click(page,'settings');
   await expect(page.getByRole('status')).toContainText('Valmis offline-leikkiin');
   await page.getByRole('button',{name:'Sulje',exact:true}).click();
@@ -1641,11 +1670,13 @@ test('Uusi palvelutyöntekijä odottaa ja versiot vaihtuvat yhdessä',async ({br
   const html = await readFile('dist/index.html','utf8');
   const worker = await readFile('dist/sw.js','utf8');
   const dist = resolve('dist');
+  const basePath = '/ellas-kpop-kitty-world/';
   let version = 1;
   const server = createServer(async (req,res) => {
     try {
       const url = new URL(req.url ?? '/','http://localhost');
-      const path = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
+      if (!url.pathname.startsWith(basePath)) { res.statusCode = 404; res.end(); return; }
+      const path = decodeURIComponent(url.pathname.slice(basePath.length)) || 'index.html';
       const file = resolve(dist,path);
       if (!file.startsWith(dist + sep)) { res.statusCode = 404; res.end(); return; }
       const data = path === 'index.html' ? html.replace('<main id="app">','<main id="app" data-version="'+version+'">')
@@ -1658,13 +1689,18 @@ test('Uusi palvelutyöntekijä odottaa ja versiot vaihtuvat yhdessä',async ({br
     } catch { res.statusCode = 404; res.end(); }
   });
   await new Promise<void>(resolve => server.listen(0,'127.0.0.1',resolve));
-  const origin = 'http://127.0.0.1:'+(server.address() as AddressInfo).port;
+  const gameUrl = 'http://127.0.0.1:'+(server.address() as AddressInfo).port+basePath;
   const context = await browser.newContext();
   try {
     let tab = await context.newPage();
-    await tab.goto(origin);
+    await tab.goto(gameUrl);
     await ready(tab);
     await expect(tab.locator('#app')).toHaveAttribute('data-version','1');
+    for (const heading of ['Keittiö','Keikkasali','Ellan koti']) {
+      await control(tab,'route:right').press('Enter');
+      await expect(tab.getByRole('heading',{name:heading,exact:true})).toBeVisible();
+    }
+    expect((await save(tab)).room).toBe('home');
     version = 2;
     await expect.poll(() => tab.evaluate(async () => {
       const registration = await navigator.serviceWorker.ready;
@@ -1675,12 +1711,13 @@ test('Uusi palvelutyöntekijä odottaa ja versiot vaihtuvat yhdessä',async ({br
     await expect(tab.locator('#app')).toHaveAttribute('data-version','1');
     await tab.close();
     tab = await context.newPage();
-    await tab.goto(origin);
+    await tab.goto(gameUrl);
     await expect.poll(() => tab.evaluate(async () => (await caches.keys()).length)).toBe(1);
     await context.setOffline(true);
     await tab.reload();
     await expect(tab.locator('#app')).toHaveAttribute('data-version','2');
-    await expect(tab.getByRole('heading',{name:'Kissakahvila',exact:true})).toBeVisible();
+    await expect(tab.getByRole('heading',{name:'Ellan koti',exact:true})).toBeVisible();
+    expect((await save(tab)).room).toBe('home');
   } finally {
     await context.close();
     await new Promise<void>(resolve => server.close(() => resolve()));
