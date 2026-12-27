@@ -1,6 +1,6 @@
 # Story 25 · Mobiilipelin käytettävyys
 
-**Tila** · Kohdat 1–7 toteutettu paikallisesti. Aiemman version lint, 185 tila- ja sääntötestiä, tuotantokooste sekä kohdennetut työpöytä- ja Android-selaintestit läpäisivät. Viimeisimmät painallus-, päällekkäisyys- ja ylärivin muutokset jätettiin käyttäjän manuaalisesti tarkistettaviksi; niitä ei testattu tämän istunnon lopussa.
+**Tila** · Kohdat 1–7 toteutettu paikallisesti. Aiemman version lint, 185 tila- ja sääntötestiä, tuotantokooste sekä kohdennetut työpöytä- ja Android-selaintestit läpäisivät. Käyttäjä ilmoitti istunnon viimeisimpien painallus-, päällekkäisyys- ja ylärivimuutosten manuaalitestauksen suoritetuksi. Niitä tai päivitettyä selaintestiä ei ajettu automatisoidusti käyttäjän pyynnöstä.
 
 Vaakapuhelimella huone vie tällä hetkellä alle puolet näytöstä. Pelaaja saa enemmän tilaa leikkiin ohjaamalla Ellaa suoraan huoneessa. Samalla kahvilan astioita voi kerätä pesuun sitä mukaa kuin niitä kertyy.
 

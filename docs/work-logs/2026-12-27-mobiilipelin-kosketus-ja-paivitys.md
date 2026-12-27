@@ -17,8 +17,8 @@ Korjata Story 25:n mobiilipalautteet palvelutyöntekijän päivityksestä, valin
 
 Ennen istunnon viimeisimpiä ohjaus-, päällekkäisyys- ja ylärivimuutoksia `npm.cmd run lint`, 185 tila- ja sääntötestiä, `npm.cmd run build` sekä kohdennettu Playwright-ajo läpäisivät. Playwright-ajossa läpäisi 4 testiä ja 2 ohitettiin selainprofiilin mukaan. Kuvakaappaukset ovat `test-results/story25-release-check/`-hakemistossa.
 
-Tämän istunnon lopussa muutettua tyhjän alueen kävelyä, kohteen vetoa, spritejen päällekkäisyyttä ja otsikkorivin sommittelua ei testattu käyttäjän pyynnöstä. Myöskään päivitettyä selaintestiä ei ajettu. Fyysistä Android-laitetta tai julkaistua GitHub Pages -sivua ei testattu. Aiempi `npm.cmd test` osui Windows-sandboxin `spawn EPERM` -rajaan; tila- ja sääntötestit ajettiin Node 22:ssa ilman prosessieristystä.
+Käyttäjä ilmoitti manuaalitestauksen suoritetuksi. Yksityiskohtaisia testituloksia ei eritelty. Viimeisimpiä ohjaus-, päällekkäisyys- ja ylärivimuutoksia sekä päivitettyä selaintestiä ei ajettu automatisoidusti käyttäjän pyynnöstä. Fyysisen Android-laitteen tai julkaistun GitHub Pages -sivun tarkistuksesta ei annettu erillistä tietoa. Aiempi `npm.cmd test` osui Windows-sandboxin `spawn EPERM` -rajaan; tila- ja sääntötestit ajettiin Node 22:ssa ilman prosessieristystä.
 
 ## Harness-havainnot
 
-`tests/game.e2e.ts`-tiedoston Story 25 -skenaario testasi aiemmin, että hahmon päällä pitkä painallus liikuttaa Ellaa. Viimeinen käyttäjäohje käänsi tämän säännön: hahmon tai tavaran päällä painaminen kuuluu kohteelle, ja Ella liikkuu vain tyhjältä alueelta. Selaintestit päivitettiin kohteen valintaan ja vetoon, mutta päivitystä ei ajettu. Tämä on testattava manuaalisesti ennen Story 25:n seuraavaa sulkemista.
+`tests/game.e2e.ts`-tiedoston Story 25 -skenaario testasi aiemmin, että hahmon päällä pitkä painallus liikuttaa Ellaa. Viimeinen käyttäjäohje käänsi tämän säännön: hahmon tai tavaran päällä painaminen kuuluu kohteelle, ja Ella liikkuu vain tyhjältä alueelta. Selaintesti päivitettiin kohteen valintaan ja vetoon. Käyttäjä ilmoitti manuaalitestauksen suoritetuksi; päivitettyä selaintestiä ei ajettu.

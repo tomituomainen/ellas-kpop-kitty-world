@@ -7,7 +7,8 @@ Tyhjästä pelialueesta painaminen liikuttaa Ellaa; hahmon tai tavaran painamine
 PWA-päivityksessä Viten sisältötiivisteelliset asset-nimet säilyvät. Palvelutyöntekijä ohittaa skriptin HTTP-välimuistin päivitystarkistuksessa, ottaa uuden asennuksen heti käyttöön ja lataa avoimen pelin uuden version controller-vaihdon jälkeen.
 
 - Ennen tämän istunnon viimeisimpiä ohjaus-, päällekkäisyys- ja ylärivimuutoksia `npm.cmd run lint`, 185 tila- ja sääntötestiä sekä `npm.cmd run build` läpäisivät. Kohdennettu Playwright-ajo läpäisi 4 testiä ja ohitti 2 selainprofiilin mukaan. Kuvakaappaukset ovat `test-results/story25-release-check/`-hakemistossa.
-- Viimeisimpiä muutoksia ja päivitettyä selaintestiä ei ajettu käyttäjän pyynnöstä. Fyysistä Android-laitetta tai julkaistua GitHub Pages -sivua ei testattu.
+- Käyttäjä ilmoitti manuaalitestauksen suoritetuksi; eriteltyjä tuloksia ei annettu. Viimeisimpiä muutoksia ja päivitettyä selaintestiä ei ajettu automatisoidusti käyttäjän pyynnöstä.
+- Fyysisen Android-laitteen tai julkaistun GitHub Pages -sivun tarkistuksesta ei annettu erillistä tietoa.
 - Tavallinen `npm.cmd test` oli aiemmin estynyt Windows-sandboxin `spawn EPERM` -rajaan; tila- ja sääntötestit ajettiin Node 22:ssa ilman prosessieristystä.
 
 ## 27.12.2026 · Automaattinen GitHub Pages -julkaisu
