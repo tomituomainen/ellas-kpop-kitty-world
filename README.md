@@ -16,6 +16,18 @@ Avaa http://localhost:5173. VS Codessa voit käynnistää pelin Chromessa myös 
 - [Toteutussuunnitelma](docs/implementation-plan.md)
 - [Materiaalit](docs/materials.md)
 
+## Julkaise GitHub Pagesiin
+
+Julkaisu käynnistetään käsin GitHub Actionsista. `main`-haaraan työntäminen tai tägin tekeminen ei käynnistä julkaisua. Ensimmäisellä kerralla varmista repossa **Settings → Pages → Build and deployment → Source → GitHub Actions**.
+
+1. Aja julkaisuehdokkaalle paikallisesti `npm.cmd run check` ja varmista, että julkaistava sisältö ja materiaalien jakeluoikeudet on hyväksytty. Katso [materiaalien jakeluoikeudet](docs/materials.md#github-pages--jakeluoikeudet).
+2. Avaa GitHub-repossa **Actions → GitHub Pages → Run workflow** ja valitse `main`.
+3. Jätä `publish` pois päältä, kun tarkistat vain koontia. Kytke se päälle, kun haluat julkaista.
+4. Jätä `revision` tyhjäksi, kun julkaiset valitun `main`-haaran uusimman commitin. Palautuksessa anna edellisen hyväksytyn version koko commit-tunniste.
+5. Käynnistä ajo. Tarkista **Summary**-näkymästä **Julkaise**-työn onnistuminen, commit ja sivuston osoite.
+
+Tarkat julkaisu-, palautus- ja Androidin offline-ohjeet ovat [asennusohjeessa](docs/install.md#github-pages--julkaisu).
+
 ## Leiki
 
 Kävele Ellalla nuolinäppäimillä tai pelialueen alla olevilla nuolipainikkeilla. Viereiseen huoneeseen pääset kävelemällä etualan reunan yli tai napauttamalla lattian reittinuolta. Ylös vaihtaa taaemmalle tasolle, kun siinä on kulkutilaa. Kahvilan pöytä ja kodin sänky ovat tiellä omalla kohdallaan. Keikkasalissa ylös pääsee lavan kohdalla. Alas vie takaisin etualalle. Voit myös vetää Ellaa lattialle tai kalusteelle. Napauta toimintokohdetta suoraan tai käytä läheltä löytyvää ✓-merkkiä, Enteriä tai välilyöntiä.
