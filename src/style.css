@@ -25,7 +25,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 button svg { display: block; width: 100%; height: 100%; pointer-events: none; }
 #app { width: min(1450px,100%); margin: 0 auto; padding: max(15px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left)); }
 .topbar, .brand, .top-actions, .room-head, .room-chip, .message { display: flex; align-items: center; }
-.topbar { justify-content: flex-end; gap: 10px; margin-bottom: 6px; }
+.topbar { justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.topbar .room-head { flex: 1 1 auto; min-width: 0; justify-content: flex-start; padding: 0 3px; }
+.topbar #feedback { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brand { gap: 11px; }
 .brand-icon, .message-icon {
   display: grid; place-items: center; flex-shrink: 0;
@@ -73,7 +75,7 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
   border: 0; border-radius: 0; box-shadow: none; display: flex; flex-direction: column; overflow: hidden;
 }
 .room-card:fullscreen .topbar { flex: 0 0 auto; margin-bottom: 4px; }
-.room-card:fullscreen #room-head, .room-card:fullscreen #selection { flex: 0 0 auto; }
+.room-card:fullscreen .room-head, .room-card:fullscreen #selection { flex: 0 0 auto; }
 .room-card:fullscreen .board { flex: 1 1 auto; min-height: 0; width: 100%; height: auto; max-height: none; aspect-ratio: auto; }
 .scenery, .room-art, .tint, .daylight, .effects, #sprites { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .tint { z-index: 105; opacity: 0; }
@@ -476,6 +478,11 @@ dialog select { min-height: 44px; max-width: 100%; margin: 6px 0 11px; border: 1
   .room-head #feedback { font-size: clamp(.78rem,3vw,1rem); }
   .name { font-size: .66rem; padding: 1px 3px; }
 }
+@media (orientation: portrait) and (max-width: 600px) {
+  .topbar { flex-wrap: wrap; }
+  .top-actions { order: 1; width: 100%; justify-content: flex-end; }
+  .topbar .room-head { order: 2; flex: 1 0 100%; }
+}
 @media (max-width: 380px) {
   .topbar { gap: 5px; }
 }
@@ -491,14 +498,14 @@ dialog select { min-height: 44px; max-width: 100%; margin: 6px 0 11px; border: 1
   #app { padding-top: 5px; }
   .topbar { margin-bottom: 4px; }
   .room-card { padding: 5px; }
-  .board { height: max(132px,calc(100dvh - 175px)); aspect-ratio: auto; }
+  .board { height: max(132px,calc(100dvh - 115px)); aspect-ratio: auto; }
   .sprite { max-width: 22dvh; }
   .sprite-stage, .art-counter { max-width: 58dvh; }
   .stage-board :is(.sprite-person,.sprite-cat) .name { top: 82%; }
   .kitchen-board .art-pantry { height: 39px; margin-top: -6px; }
   .room-head { padding: 1px 2px 5px; }
   .room-head h2 { font-size: 1.25rem; }
-  .room-head #feedback { font-size: .86rem; }
+  .room-head #feedback { font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }

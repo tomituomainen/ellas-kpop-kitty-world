@@ -1,5 +1,15 @@
 # Edistyminen
 
+## 27.12.2026 · Mobiilipelin kosketus ja päivitys
+
+Tyhjästä pelialueesta painaminen liikuttaa Ellaa; hahmon tai tavaran painaminen jatkaa kohteen valintaa ja vetoa. Reittinuolen pito kävelyttää Ellaa reitin suuntaan. Hahmojen päällekkäisyysjärjestys on Ella, muut ihmiset, kissat ja tavarat; kannettava tavara jää kantajansa päälle. Valitun kohteen nimirivi ja Peru valinta -teksti poistettiin. Huoneen nimi ja tilaviesti siirrettiin yläreunan painikeriville, ja vaakatilan pelialuetta kasvatettiin.
+
+PWA-päivityksessä Viten sisältötiivisteelliset asset-nimet säilyvät. Palvelutyöntekijä ohittaa skriptin HTTP-välimuistin päivitystarkistuksessa, ottaa uuden asennuksen heti käyttöön ja lataa avoimen pelin uuden version controller-vaihdon jälkeen.
+
+- Ennen tämän istunnon viimeisimpiä ohjaus-, päällekkäisyys- ja ylärivimuutoksia `npm.cmd run lint`, 185 tila- ja sääntötestiä sekä `npm.cmd run build` läpäisivät. Kohdennettu Playwright-ajo läpäisi 4 testiä ja ohitti 2 selainprofiilin mukaan. Kuvakaappaukset ovat `test-results/story25-release-check/`-hakemistossa.
+- Viimeisimpiä muutoksia ja päivitettyä selaintestiä ei ajettu käyttäjän pyynnöstä. Fyysistä Android-laitetta tai julkaistua GitHub Pages -sivua ei testattu.
+- Tavallinen `npm.cmd test` oli aiemmin estynyt Windows-sandboxin `spawn EPERM` -rajaan; tila- ja sääntötestit ajettiin Node 22:ssa ilman prosessieristystä.
+
 ## 27.12.2026 · Automaattinen GitHub Pages -julkaisu
 
 GitHub Actions käynnistyy nyt `main`-haaran pushista ja julkaisee `dist/`-koosteen, kun lint, tilatestit ja build onnistuvat. Käsin käynnistettävä ajo säilyy koontitarkistusta ja aiemman hyväksytyn commitin palautusta varten. README, asennusohje ja Story 22 päivitettiin vastaamaan käynnistystapaa. Testejä ei ajettu; työnkulun ehtomuutokset käytiin läpi ja `git diff --check` läpäisi.

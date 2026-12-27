@@ -50,8 +50,8 @@ function control(label: string, action: string, icon?: string, extra = '', color
 }
 
 app.replaceChildren(shell(
-  '<section class="layout"><div class="room-card" id="room-card"><header class="topbar"><div class="top-actions" id="top-actions"></div></header>'+
-  '<header id="room-head"><div class="room-head" id="room-summary"><h2 id="room-title"></h2><span id="feedback" aria-live="polite"></span><div class="room-chip" hidden><span id="room-phase"></span></div></div></header><div class="board" id="board" aria-label="Leikkihuone" role="group" tabindex="-1" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Enter Space"><div class="scenery" id="scenery"></div><div class="tint"></div><div class="daylight"></div><div id="sprites"></div><div class="effects" id="effects" aria-hidden="true"></div><div id="placements"></div><div id="routes"></div><div id="drop-preview" aria-hidden="true" hidden></div><div id="room-feedback" aria-hidden="true" hidden></div><div id="concert-controls" hidden></div><div id="kitchen-controls" hidden></div></div>'+
+  '<section class="layout"><div class="room-card" id="room-card"><header class="topbar"><div class="room-head" id="room-summary"><h2 id="room-title"></h2><span id="feedback" aria-live="polite"></span><div class="room-chip" hidden><span id="room-phase"></span></div></div><div class="top-actions" id="top-actions"></div></header>'+ 
+  '<div class="board" id="board" aria-label="Leikkihuone" role="group" tabindex="-1" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Enter Space"><div class="scenery" id="scenery"></div><div class="tint"></div><div class="daylight"></div><div id="sprites"></div><div class="effects" id="effects" aria-hidden="true"></div><div id="placements"></div><div id="routes"></div><div id="drop-preview" aria-hidden="true" hidden></div><div id="room-feedback" aria-hidden="true" hidden></div><div id="concert-controls" hidden></div><div id="kitchen-controls" hidden></div></div>'+ 
   '<div id="selection" class="selection" hidden></div></div></section>'+
   '<dialog id="dialog" aria-labelledby="dialog-title"></dialog>'));
 const top = document.querySelector<HTMLElement>('#top-actions')!;
@@ -168,11 +168,8 @@ function draw(after?: Result) {
   const kitchenMarkup = game.room !== 'kitchen' ? '' : fridgeOpen ? fridgePanel() : recipeDevice ? recipePanel() : '';
   kitchenControls.hidden = !kitchenMarkup;
   kitchenControls.replaceChildren(shell(kitchenMarkup));
-  selectionControls.hidden = !localSelection;
-  selectionControls.replaceChildren(shell(localSelection ? '<span class="selected-name"></span>'+
-    (!['person','cat'].includes(itemKind(selectedItem)) ? control('Siirrä huoneeseen','move','door') : '')+
-    control('Peru valinta','deselect') : ''));
-  if (localSelection) selectionControls.querySelector('.selected-name')!.textContent = itemName(selectedItem);
+  selectionControls.hidden = true;
+  selectionControls.replaceChildren();
   if (drag?.ghost && find(game,drag.id)?.room === game.room) {
     sprites.querySelector('[data-item="'+drag.id+'"]')?.classList.add('held');
     sprites.append(drag.ghost);
@@ -573,12 +570,22 @@ function placeSprite(button: HTMLElement, item: Entity, x: number, y: number) {
 function moveSprite(button: HTMLElement, item: Entity, x: number, y: number) {
   button.style.setProperty('--x', x+'%');
   button.style.setProperty('--y', y+'%');
-  const layer = item.id === cafeDishwasher ? 215 : item.link === 'setting' ? 210 :
-    cafePlaces.some(place => place.target === item.id) ? 205 :
-    item.id === 'home-mat' ? 100 : itemKind(item) === 'home-play' ? 215 :
-    item.id === 'stage-switch' ? 106 : item.id === kitchenCrumbs[0] ? 112 : item.id === 'ella' && !item.parent ? 117
-    : canMove(item) ? 120+Math.round(y)+(item.link === 'carry' ? 100 : 0) : Math.round(y);
-  button.style.zIndex = String(item.link === 'topping' ? 350 : ['display','store','input','output'].includes(item.link ?? '') ? 250 : layer);
+  const kind = itemKind(item);
+  const depth = Math.round(y);
+  const spriteRank = Math.round(depth / 5);
+  const objectLayer = item.link === 'topping' ? 270 + spriteRank
+    : ['display','store','input','output'].includes(item.link ?? '') ? 250
+      : 120 + depth;
+  const layer = item.link === 'carry' ? 410 + spriteRank
+    : item.id === 'ella' ? 370 + spriteRank
+      : kind === 'person' ? 340 + spriteRank
+        : kind === 'cat' ? 310 + spriteRank
+          : item.id === cafeDishwasher ? 215 : item.link === 'setting' ? 210
+            : cafePlaces.some(place => place.target === item.id) ? 205
+              : item.id === 'home-mat' ? 100 : kind === 'home-play' ? 215
+                : item.id === 'stage-switch' ? 106 : item.id === kitchenCrumbs[0] ? 112
+                  : canMove(item) ? objectLayer : depth;
+  button.style.zIndex = String(layer);
 }
 
 function positionEllaMarker(marker: HTMLElement, node: HTMLElement) {
@@ -928,6 +935,9 @@ type BoardWalk = { pointer: number; direction?: WalkDirection };
 type Drag = { id: string; pointer: number; x: number; y: number; startX: number; startY: number; moved: boolean; ghost?: HTMLElement; target?: string; candidates: Map<string,string> };
 let drag: Drag | undefined;
 let pointerWalk: BoardWalk | undefined;
+let longPressTimer = 0;
+let longPressPointer: number | undefined;
+let suppressBoardClick = false;
 let tapPoint: [number, number] | undefined;
 let handledTouch = false;
 const stageCoords = (clientX: number, clientY: number) => {
@@ -1065,9 +1075,18 @@ function applyPlacement(source: string, point: [number, number], target?: string
   apply(result,'',result.changed && (source !== 'ella' || target !== undefined));
 }
 board.addEventListener('pointerdown', event => {
+  suppressBoardClick = false;
   tapPoint = undefined;
   handledTouch = false;
   if (!event.isPrimary || event.button !== 0 || drag) return;
+  const route = (event.target as HTMLElement).closest<HTMLElement>('.route:not(.goodbye)');
+  const routeSide = route?.classList.contains('route-left') ? 'left' : route ? 'right' : undefined;
+  if (routeSide) {
+    longPressPointer = event.pointerId;
+    longPressTimer = window.setTimeout(() => beginHeldWalk(event.pointerId,
+      routeSide === 'left' ? 'ArrowLeft' : 'ArrowRight'), 320);
+    return;
+  }
   if (isBoardBackground(event.target)) {
     if (!selected && !dialog.open) beginBoardWalk(event);
     return;
@@ -1199,7 +1218,14 @@ function endDrag(event: PointerEvent, cancel: boolean) {
   applyPlacement(held.id, point, target, floorRoom() ? preferredSlots(target, [x,y]) : undefined);
 }
 board.addEventListener('pointerup', event => {
+  if (longPressPointer === event.pointerId) {
+    window.clearTimeout(longPressTimer);
+    longPressPointer = undefined;
+  }
   if (finishBoardWalk(event.pointerId)) {
+    suppressBoardClick = true;
+    window.setTimeout(() => { suppressBoardClick = false; },750);
+    event.preventDefault();
     if (board.hasPointerCapture(event.pointerId)) board.releasePointerCapture(event.pointerId);
     return;
   }
@@ -1228,10 +1254,12 @@ board.addEventListener('pointerup', event => {
   handledTouch = true;
 });
 board.addEventListener('pointercancel', event => {
+  if (longPressPointer === event.pointerId) { window.clearTimeout(longPressTimer); longPressPointer = undefined; }
   if (!finishBoardWalk(event.pointerId)) endDrag(event,true);
 });
 board.addEventListener('lostpointercapture', event => {
   if (event.target !== board) return;
+  if (longPressPointer === event.pointerId) { window.clearTimeout(longPressTimer); longPressPointer = undefined; }
   if (!finishBoardWalk(event.pointerId)) endDrag(event,true);
 });
 window.addEventListener('pointerup', event => {
@@ -1385,6 +1413,14 @@ function beginBoardWalk(event: PointerEvent) {
   board.setPointerCapture(event.pointerId);
   pointerWalk = {pointer:event.pointerId};
   setBoardWalkDirection(event.pointerId,pointerDirection(event.clientX,event.clientY));
+}
+
+function beginHeldWalk(pointer: number, direction?: WalkDirection) {
+  if (longPressPointer !== pointer || dialog.open || document.hidden) return;
+  longPressPointer = undefined;
+  board.setPointerCapture(pointer);
+  pointerWalk = {pointer,direction};
+  if (direction) startWalking(direction,direction === 'ArrowLeft' || direction === 'ArrowRight' ? pointer : undefined);
 }
 
 function updateBoardWalk(event: PointerEvent) {
@@ -1688,7 +1724,6 @@ function action(key: string) {
       persist(true);
       break;
     case 'close': dialog.close(); break;
-    case 'deselect': apply({text:'Valinta peruttu.',changed:false}); break;
   }
 }
 async function toggleFullscreen() {
@@ -1759,6 +1794,12 @@ function placeFromTap(node: HTMLElement, x: number, y: number) {
   else applyPlacement(selected, point, target, preferredSlots(target, point));
   return true;
 }
+app.addEventListener('click',event => {
+  if (!suppressBoardClick) return;
+  suppressBoardClick = false;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+},true);
 board.addEventListener('click', event => {
   if (handledTouch && event.detail) {
     handledTouch = false;
@@ -1913,14 +1954,20 @@ window.addEventListener('pageshow', event => {
 document.addEventListener('freeze',saveOnLeave);
 document.addEventListener('resume',resumeDayClock);
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  let hadController = Boolean(navigator.serviceWorker.controller);
   const refreshOffline = () => {
     offlineReady = Boolean(navigator.serviceWorker.controller);
     const status = dialog.querySelector('#offline-state');
     if (offlineReady && status) status.textContent = 'Valmis offline-leikkiin.';
   };
-  navigator.serviceWorker.addEventListener('controllerchange',refreshOffline);
+  navigator.serviceWorker.addEventListener('controllerchange',() => {
+    const shouldReload = hadController;
+    hadController = Boolean(navigator.serviceWorker.controller);
+    refreshOffline();
+    if (shouldReload && hadController) location.reload();
+  });
   refreshOffline();
-  void navigator.serviceWorker.register('./sw.js').catch(() => {
+  void navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(registration => registration.update()).catch(() => {
     offlineFailed = true;
     const status = dialog.querySelector('#offline-state');
     if (status) status.textContent = 'Offline-tila ei vielä onnistunut.';

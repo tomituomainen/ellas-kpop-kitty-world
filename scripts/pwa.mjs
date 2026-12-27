@@ -37,7 +37,7 @@ async function mediaRange(response, range) {
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(NAME).then(cache => cache.addAll(
     FILES.map(path => new Request(scoped(path), { cache: 'reload' }))
-  )));
+  )).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys

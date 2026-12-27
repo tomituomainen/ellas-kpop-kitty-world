@@ -11,6 +11,7 @@ const marker = (page: Page,id: string) => page.locator('[data-placement="'+id+'"
 const nearby = (page: Page,id: string) => page.locator('[data-nearby="'+id+'"]');
 const control = (page: Page,action: string) => page.locator('[data-action="'+action+'"]');
 const message = (page: Page) => page.locator('#feedback');
+const cancelSelection = async (page: Page) => page.locator('#board').click({position:{x:20,y:20}});
 const screenshot = (page: Page,path: string) => page.screenshot({path,scale:'css',timeout:15_000});
 const tap = async (page: Page,id: string) => void await item(page,id).click();
 const click = async (page: Page,action: string) => {
@@ -44,7 +45,9 @@ async function room(page: Page,name: string) {
   const from = ids.indexOf(game?.room ?? 'cafe');
   const into = ids.indexOf(name);
   const side = from < into ? 'right' : 'left';
-  if (await control(page,'goodbye:'+side).count()) await click(page,'deselect');
+  if (await control(page,'goodbye:'+side).count()) {
+    await page.locator('#board').click({position:{x:20,y:20}});
+  }
   for (let step = 0; step < Math.abs(into-from); step++) await control(page,'route:'+side).press('Enter');
   if (from !== into) {
     const x = [34,32,50,52][into];
@@ -526,7 +529,7 @@ test('Vieraat liikkuvat rauhassa myös valinnan ja vähennetyn liikkeen aikana',
   await expect.poll(() => screenX(marker(page,'mango'))).toBeLessThan(before - 1);
   expect(await screenX(item(page,'noki'))).toBeCloseTo(resting,0);
   await screenshot(page,info.outputPath('vieras-kavelee.png'));
-  await control(page,'deselect').press('Enter');
+  await cancelSelection(page);
   await item(page,'mango').press('Enter');
   const selected = await screenX(item(page,'mango'));
   await expect.poll(() => screenX(item(page,'mango'))).toBeLessThan(selected - 2);
@@ -963,7 +966,7 @@ test('Sormella tai hiirellä ruoki, peru, kanna ja lataa uudelleen', async ({pag
   await expect(item(page,'catfood')).toHaveAccessibleName('Likainen Ruokakuppi');
   await tap(page,'noki');
   await expect(message(page)).toContainText('kehrää');
-  await click(page,'deselect');
+  await cancelSelection(page);
   await fixture(page,'counter').click();
   await expect(item(page,'cup')).toHaveAttribute('data-link','display');
   await screenshot(page,info.outputPath('ella-vitriinilla.png'));
@@ -1671,11 +1674,14 @@ test('Story 25 · tyhjä kohta liikuttaa ja reunaan siirtyminen vaihtaa huoneen'
   await expect.poll(() => playerX(page)).toBeGreaterThan(start+3);
   await expectPlayerLevel(page,'front');
 
+  await expect(page.locator('#selection')).toBeHidden();
   await tap(page,'yarn');
-  const selectedX = await playerX(page);
-  await pointTap(page,await boardPoint(page,65,12),touch);
+  await expect(item(page,'yarn')).toHaveAttribute('aria-pressed','true');
+  const heldEllaX = await playerX(page);
+  await gesture(page,'yarn',await boardPoint(page,78,88),touch);
   await expect(item(page,'yarn')).toHaveAttribute('aria-pressed','false');
-  expect(await playerX(page)).toBe(selectedX);
+  expect(await playerX(page)).toBe(heldEllaX);
+  expect(await item(page,'yarn').evaluate(el => Number.parseFloat(el.style.getPropertyValue('--x')))).toBeGreaterThan(70);
   await holdBoardPoint(page,await boardPoint(page,90,80),touch,
     () => expect.poll(() => playerX(page)).toBeGreaterThan(65));
   await expect.poll(() => playerX(page)).toBeGreaterThan(65);
@@ -1688,10 +1694,15 @@ test('Story 25 · tyhjä kohta liikuttaa ja reunaan siirtyminen vaihtaa huoneen'
   await page.keyboard.press('ArrowUp');
   await expectPlayerLevel(page,'back');
 
-  await holdBoardPoint(page,await boardPoint(page,98,72),touch,
+  const route = control(page,'route:right');
+  const routeBox = (await route.boundingBox())!;
+  await holdBoardPoint(page,[routeBox.x+routeBox.width/2,routeBox.y+routeBox.height/2],touch,
     () => expect(page.getByRole('heading',{name:'Keittiö',exact:true})).toBeVisible());
   await expect(page.getByRole('heading',{name:'Keittiö',exact:true})).toBeVisible();
-  await gesture(page,'ella',await boardPoint(page,3,12),touch);
+  const returnRoute = control(page,'route:left');
+  const returnBox = (await returnRoute.boundingBox())!;
+  await holdBoardPoint(page,[returnBox.x+returnBox.width/2,returnBox.y+returnBox.height/2],touch,
+    () => expect(cafe).toBeVisible());
   await expect(cafe).toBeVisible();
   await holdBoardPoint(page,await boardPoint(page,3,80),touch,
     () => expect.poll(() => playerX(page)).toBeLessThanOrEqual(8));
@@ -1705,10 +1716,10 @@ test('Ella liikkuu nuolinäppäimillä, käyttää tasoa ja pysähtyy keskeytyks
   await expect(item(page,'ella')).toHaveAttribute('aria-pressed','false');
   await item(page,'ella').press('Enter');
   await expect(item(page,'ella')).toHaveAttribute('aria-pressed','true');
-  await click(page,'deselect');
+  await cancelSelection(page);
   await tap(page,'yarn');
   await expect(item(page,'ella')).toHaveAttribute('aria-pressed','false');
-  await click(page,'deselect');
+  await cancelSelection(page);
   for (const [direction, names] of [
     ['ArrowRight',['Keittiö','Keikkasali','Ellan koti']],
     ['ArrowLeft',['Keikkasali','Keittiö','Kissakahvila']],
@@ -1825,16 +1836,20 @@ test('Androidin vaakasuunta mahtuu ruudulle',async ({page},info) => {
     ['stage','disco','platform'], ['home','mochi','petbed2'],
   ]) {
     await room(page,id);
+    if (id === 'kitchen') await item(page,'fridge').tap();
     const board = await page.locator('#board').boundingBox();
+    expect(board!.height).toBeGreaterThan(230);
     expect(board!.y + board!.height).toBeLessThan(393);
+    const title = await page.locator('#room-title').boundingBox();
+    const feedbackBox = await page.locator('#feedback').boundingBox();
+    expect(Math.abs(title!.y-feedbackBox!.y)).toBeLessThan(4);
     for (const exit of await page.locator('[data-floor-exit]').all()) {
       const bounds = (await exit.boundingBox())!;
       expect(bounds.y + bounds.height / 2).toBeGreaterThan(board!.y + board!.height * .85);
       expect(bounds.y + bounds.height).toBeLessThan(board!.y + board!.height);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(851);
-    await item(page,source).tap();
-    await expect(marker(page,target)).toBeVisible();
+    await gesture(page,source,target,info.project.name === 'android-emulaatio');
     const feedback = await message(page).boundingBox();
     expect(feedback!.y + feedback!.height).toBeLessThan(393);
     await expect(page.locator('#walk-controls')).toHaveCount(0);
@@ -1842,7 +1857,7 @@ test('Androidin vaakasuunta mahtuu ruudulle',async ({page},info) => {
   }
 });
 
-test('Uusi palvelutyöntekijä odottaa ja versiot vaihtuvat yhdessä',async ({browser},info) => {
+test('Uusi palvelutyöntekijä päivittää käyttöliittymän ja offline-sisällön yhdessä',async ({browser},info) => {
   test.skip(info.project.name !== 'työpöytä','Päivityksen elinkaari on sama Android-profiilissa.');
   const html = await readFile('dist/index.html','utf8');
   const worker = await readFile('dist/sw.js','utf8');
@@ -1869,7 +1884,7 @@ test('Uusi palvelutyöntekijä odottaa ja versiot vaihtuvat yhdessä',async ({br
   const gameUrl = 'http://127.0.0.1:'+(server.address() as AddressInfo).port+basePath;
   const context = await browser.newContext();
   try {
-    let tab = await context.newPage();
+    const tab = await context.newPage();
     await tab.goto(gameUrl);
     await ready(tab);
     await expect(tab.locator('#app')).toHaveAttribute('data-version','1');
@@ -1879,16 +1894,8 @@ test('Uusi palvelutyöntekijä odottaa ja versiot vaihtuvat yhdessä',async ({br
     }
     expect((await save(tab)).room).toBe('home');
     version = 2;
-    await expect.poll(() => tab.evaluate(async () => {
-      const registration = await navigator.serviceWorker.ready;
-      if (!registration.waiting && !registration.installing) await registration.update();
-      return Boolean(registration.waiting);
-    }),{timeout:20_000}).toBe(true);
     await tab.reload();
-    await expect(tab.locator('#app')).toHaveAttribute('data-version','1');
-    await tab.close();
-    tab = await context.newPage();
-    await tab.goto(gameUrl);
+    await expect(tab.locator('#app')).toHaveAttribute('data-version','2');
     await expect.poll(() => tab.evaluate(async () => (await caches.keys()).length)).toBe(1);
     await context.setOffline(true);
     await tab.reload();
