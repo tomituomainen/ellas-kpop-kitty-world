@@ -1,6 +1,9 @@
 name: GitHub Pages
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       publish:
@@ -55,13 +58,13 @@ jobs:
       - name: Tarkista koosteen aloitustiedosto
         run: test -f dist/index.html
       - uses: actions/upload-pages-artifact@v4
-        if: inputs.publish
+        if: github.event_name == 'push' || inputs.publish
         with:
           path: dist
 
   deploy:
     name: Julkaise
-    if: inputs.publish
+    if: github.event_name == 'push' || inputs.publish
     needs: build
     runs-on: ubuntu-latest
     permissions:

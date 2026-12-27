@@ -18,13 +18,12 @@ Avaa http://localhost:5173. VS Codessa voit käynnistää pelin Chromessa myös 
 
 ## Julkaise GitHub Pagesiin
 
-Julkaisu käynnistetään käsin GitHub Actionsista. `main`-haaraan työntäminen tai tägin tekeminen ei käynnistä julkaisua. Ensimmäisellä kerralla varmista repossa **Settings → Pages → Build and deployment → Source → GitHub Actions**.
+Jokainen `main`-haaran push julkaisee tuotantokoosteen GitHub Pagesiin tarkistusten läpäistyä. Ensimmäisellä kerralla varmista repossa **Settings → Pages → Build and deployment → Source → GitHub Actions**.
 
-1. Aja julkaisuehdokkaalle paikallisesti `npm.cmd run check` ja varmista, että julkaistava sisältö ja materiaalien jakeluoikeudet on hyväksytty. Katso [materiaalien jakeluoikeudet](docs/materials.md#github-pages--jakeluoikeudet).
-2. Avaa GitHub-repossa **Actions → GitHub Pages → Run workflow** ja valitse `main`.
-3. Jätä `publish` pois päältä, kun tarkistat vain koontia. Kytke se päälle, kun haluat julkaista.
-4. Jätä `revision` tyhjäksi, kun julkaiset valitun `main`-haaran uusimman commitin. Palautuksessa anna edellisen hyväksytyn version koko commit-tunniste.
-5. Käynnistä ajo. Tarkista **Summary**-näkymästä **Julkaise**-työn onnistuminen, commit ja sivuston osoite.
+1. Aja muutokset paikallisesti `npm.cmd run check` ja varmista, että julkaistava sisältö ja materiaalien jakeluoikeudet on hyväksytty. Katso [materiaalien jakeluoikeudet](docs/materials.md#github-pages--jakeluoikeudet).
+2. Työnkulku käynnistyy `main`-haaraan tehdystä commitista. Se ajaa lintin, tilatestit ja tuotantokoosteen; onnistunut ajo julkaisee koosteen.
+3. Palautusta varten avaa GitHub-repossa **Actions → GitHub Pages → Run workflow**, valitse `main`, anna `revision`-kenttään aiemman hyväksytyn commitin koko tunniste ja valitse `publish`.
+4. Tarkista ajon **Summary**-näkymästä **Julkaise**-työn onnistuminen, commit ja sivuston osoite.
 
 Tarkat julkaisu-, palautus- ja Androidin offline-ohjeet ovat [asennusohjeessa](docs/install.md#github-pages--julkaisu).
 

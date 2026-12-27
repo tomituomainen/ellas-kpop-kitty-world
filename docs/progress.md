@@ -1,5 +1,9 @@
 # Edistyminen
 
+## 27.12.2026 · Automaattinen GitHub Pages -julkaisu
+
+GitHub Actions käynnistyy nyt `main`-haaran pushista ja julkaisee `dist/`-koosteen, kun lint, tilatestit ja build onnistuvat. Käsin käynnistettävä ajo säilyy koontitarkistusta ja aiemman hyväksytyn commitin palautusta varten. README, asennusohje ja Story 22 päivitettiin vastaamaan käynnistystapaa. Testejä ei ajettu; työnkulun ehtomuutokset käytiin läpi ja `git diff --check` läpäisi.
+
 ## 27.12.2026 · Ihmisvieraiden toiminnot
 
 Ihmisvieraat voivat tehdä keittiössä käsienpesun sekä kotona käsilläseisonnan, peseytymisen, hampaidenpesun, lukemisen ja rengaskeinun vetämällä hahmon kohteeseen. Yksi hahmo kerrallaan käyttää kunkin kodin leikkipaikan. Temppuasennot päättyvät itsestään ja hahmon siirtäminen lopettaa toiminnon. Vieraat pysyvät paikallaan toiminnon aikana. Huonesäännöt, tilatestit ja Story 17:n jälkipalaute päivitettiin.

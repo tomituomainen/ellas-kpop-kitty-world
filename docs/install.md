@@ -85,14 +85,13 @@ adb reverse tcp:4173 tcp:4173
 
 ## GitHub Pages -julkaisu
 
-Story voidaan sulkea paikallisen varmennuksen jälkeen. GitHub Pages -julkaisu tehdään erikseen hyväksytystä `main`-commitista. Aja julkaisuehdokkaalle paikallisesti `npm.cmd run check`, joka kattaa lintin, tilatestit, TypeScript-tarkistuksen, tuotantokoosteen ja koko Playwright-sarjan. Tarkista myös Pages-alihakemisto [alla kuvatulla tavalla](#tarkista-alihakemisto-selaintesteillä). Käsin käynnistettävä [GitHub Actions -työnkulku](../.github/workflows/pages.yml) kokoaa valitun version ja julkaisee `dist/`-hakemiston, kun `publish` on valittu.
+Story voidaan sulkea paikallisen varmennuksen jälkeen. Jokainen `main`-haaran push käynnistää [GitHub Actions -työnkulun](../.github/workflows/pages.yml), joka ajaa lintin, tilatestit ja tuotantokoosteen sekä julkaisee onnistuneen ajon `dist/`-hakemiston. Aja muutoksille paikallisesti `npm.cmd run check`, joka kattaa lisäksi koko Playwright-sarjan. Tarkista myös Pages-alihakemisto [alla kuvatulla tavalla](#tarkista-alihakemisto-selaintesteillä).
 
 ### Ensimmäinen julkaisu ja päivitykset
 
 1. Hyväksy julkinen jakelu ja tarkista [materiaalien käyttöoikeudet](materials.md#github-pages--jakeluoikeudet). Repon ylläpitäjä tarkistaa Pagesin saatavuuden repon nykyisellä näkyvyydellä ja valitsee **Settings → Pages → Build and deployment → Source → GitHub Actions**. [GitHubin asetusohje](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
-2. Avaa repossa **Actions → GitHub Pages → Run workflow** ja valitse `main`. Jätä `publish` pois päältä, kun ajat pelkän koontitarkistuksen. Julkaise hyväksytty versio asettamalla `publish` päälle. Tyhjä `revision` käyttää ajon alkaessa valittua `main`-committia. [GitHubin käynnistysohje](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
-3. Avaa ajon **Summary**. Tarkista **Julkaise**-työn onnistuminen ja kopioi yhteenvedosta julkaistu commit sekä URL. Varmenna julkinen osoite puhtaassa selainprofiilissa ja kirjaa tulos edistymisraporttiin.
-4. Jos julkaisu pitää palauttaa, kopioi edellisen hyväksytyn ajon koko commit-tunniste. Käynnistä uusi ajo `main`-haarasta, täytä tunniste kenttään `revision` ja valitse `publish`. Ajo kokoaa valitun commitin uudelleen ja julkaisee sen samaan osoitteeseen tarkistusten läpäistyä. Tarkista tallenneskeeman yhteensopivuus ennen palautusta, jos pelitallenne muuttui versioiden välillä.
+2. `main`-haaran push julkaistaan automaattisesti tarkistusten läpäistyä. Avaa ajon **Summary**. Tarkista **Julkaise**-työn onnistuminen ja kopioi yhteenvedosta julkaistu commit sekä URL. Varmenna julkinen osoite puhtaassa selainprofiilissa ja kirjaa tulos edistymisraporttiin.
+3. Pelkän koontitarkistuksen voi käynnistää käsin jättämällä `publish` pois päältä. Palautusta varten käynnistä työnkulku käsin `main`-haarasta, täytä aiemman hyväksytyn commitin koko tunniste kenttään `revision` ja valitse `publish`. Ajo kokoaa valitun commitin uudelleen ja julkaisee sen samaan osoitteeseen tarkistusten läpäistyä. Tarkista tallenneskeeman yhteensopivuus ennen palautusta, jos pelitallenne muuttui versioiden välillä. [GitHubin käynnistysohje](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
 
 ### Asenna Pages-versio Androidille
 
