@@ -254,7 +254,8 @@ export const cafeSlots = {
   counter: [...[26, 43, 60].flatMap(y => [16, 33, 50, 67, 84].map(x => [x,y] as const)), [84,13] as const],
 } as const;
 export const cafeDisplay = ['cake', 'muffin', 'catfood', 'pot', 'cup', 'plate', 'bowl'] as const;
-export const kitchenDisplay = ['milk', 'berry', 'dough', 'cocoa', 'glass', 'cup', 'plate'] as const;
+export const kitchenFridgeStock = ['milk', 'berry', 'dough'] as const;
+export const kitchenDisplay = ['cocoa', 'glass', 'cup', 'plate'] as const;
 export const kitchenShelfSlots = kitchenDisplay.map((_, index) => [8 + index * 14, 28] as const);
 export const fridgePickup = { x: 16, y: 62 };
 export const cafeWcReturn = { x: 12, y: 72 };

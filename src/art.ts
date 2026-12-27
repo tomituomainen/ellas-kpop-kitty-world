@@ -19,6 +19,10 @@ export function art(key: string, c = '#dbb1ec', filled = false) {
       path('M17 25h11v55H17Z',c)+path('M39 54V38l10 8 11-8v16q-10 14-21 0Z','#f4bd86')+path('M43 52h1m11 0h1'));
     case 'phone': return wrap(rect(25,7,50,86,c,10)+rect(31,15,38,61,'#fff5fb',6)+
       path('M40 37q-8 9 2 19t19 3l-8-7-6 2-6-6 2-5Z','#8bdcbd')+ellipse(50,84,5,3,'#fff1f9'));
+    case 'fullscreen': return wrap(path('M18 40V18h22M60 18h22v22M82 60v22H60M40 82H18V60')+path('M18 18l25 25m39-25L57 43m25 39L57 57M18 82l25-25','#fffafd'));
+    case 'fullscreen-exit': return wrap(path('M40 18v22H18M60 40h22V18M82 60H60v22M40 82V60H18'));
+    case 'reset': return wrap(path('M20 40a31 31 0 1 1-2 23M20 40V18m0 22h22'));
+    case 'note-off': return wrap(path('M38 66V21l39-7v41l-9 3V31l-21 4v36q-5 15-21 13-12-3-7-12 6-9 19-6Z')+path('M18 18l64 64','#fffafd'));
     case 'home-mat': return wrap(path('M17 33h66l13 39H4Z',c)+
       path('M10 73h79v6H10Z','#69b9ae')+path('M16 64h68M20 53h60M24 43h53')+badge(43,39,.14,'#fff1ab'));
     case 'home-tic': return wrap(rect(8,9,84,82,'#9774bc',12)+rect(12,9,76,73,c,10)+

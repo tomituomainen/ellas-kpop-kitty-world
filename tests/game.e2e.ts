@@ -10,11 +10,17 @@ const fixture = (page: Page,id: string) => item(page,id).locator('.fixture-comma
 const marker = (page: Page,id: string) => page.locator('[data-placement="'+id+'"]');
 const nearby = (page: Page,id: string) => page.locator('[data-nearby="'+id+'"]');
 const control = (page: Page,action: string) => page.locator('[data-action="'+action+'"]');
-const depthControl = (page: Page,direction: 'Up' | 'Down') => page.locator('[data-walk="Arrow'+direction+'"]');
 const message = (page: Page) => page.locator('#feedback');
 const screenshot = (page: Page,path: string) => page.screenshot({path,scale:'css',timeout:15_000});
 const tap = async (page: Page,id: string) => void await item(page,id).click();
-const click = async (page: Page,action: string) => void await control(page,action).click();
+const click = async (page: Page,action: string) => {
+  if (action === 'settings') {
+    await control(page,'clock').click();
+    await control(page,'settings').click();
+    return;
+  }
+  await control(page,action).click();
+};
 const pair = async (page: Page,source: string,target: string) => { await tap(page,source); await tap(page,target); };
 const save = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('ellankittyworld-v1')!));
 async function animationPositions(sprite: Locator, name: string, times: number[], insetX: boolean) {
@@ -66,41 +72,30 @@ const ready = (page: Page) => page.evaluate(async () => {
 });
 
 async function holdArrow(page: Page,key: string,touch: boolean,until: () => Promise<void>,cancel = false) {
-  if (!touch) {
-    await page.keyboard.down(key);
-    try { await until(); }
-    finally { await page.keyboard.up(key); }
-    return;
-  }
-  const arrow = page.locator('[data-walk="'+key+'"]');
-  await arrow.scrollIntoViewIfNeeded();
-  const box = (await arrow.boundingBox())!;
-  const client = await page.context().newCDPSession(page);
-  await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]});
+  void touch;
+  void cancel;
+  await page.keyboard.down(key);
   try { await until(); }
-  finally {
-    await client.send('Input.dispatchTouchEvent',{type:cancel?'touchCancel':'touchEnd',touchPoints:[]});
-    await client.detach();
-  }
+  finally { await page.keyboard.up(key); }
 }
 
 const playerX = (page: Page) => item(page,'ella').evaluate(el => Number.parseFloat(el.style.getPropertyValue('--x')));
 async function walkTo(page: Page,x: number,touch = false) {
+  void touch;
   const start = await playerX(page);
-  const arrow = page.locator('[data-walk="'+(start < x?'ArrowRight':'ArrowLeft')+'"]');
-  if (!touch) await arrow.focus();
+  const key = start < x ? 'ArrowRight' : 'ArrowLeft';
   for (let step = 0; step < 50; step++) {
     const at = await playerX(page);
     if (Math.abs(at-x) <= 3) return;
     if ((start < x && at > x) || (start > x && at < x)) break;
-    if (touch) await arrow.tap();
-    else await page.keyboard.press('Enter');
+    await page.keyboard.press(key);
   }
   expect(Math.abs(await playerX(page)-x)).toBeLessThanOrEqual(3);
 }
 const stepDepth = async (page: Page,key: 'ArrowUp' | 'ArrowDown',touch = false) => {
-  if (touch) await page.locator('[data-walk="'+key+'"]').tap();
-  else await page.keyboard.press(key);
+  const game = await save(page);
+  const backY = ({cafe:72,kitchen:70,stage:45,home:66} as const)[game.room as 'cafe'|'kitchen'|'stage'|'home'];
+  await gesture(page,'ella',await boardPoint(page,await playerX(page),key === 'ArrowUp' ? backY : 92),touch);
   await item(page,'ella').evaluate(async el => {
     el.getBoundingClientRect();
     await Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => undefined)));
@@ -145,11 +140,34 @@ async function pointTap(page: Page, point: [number,number], touch: boolean) {
   if (touch) await page.touchscreen.tap(...point);
   else await page.mouse.click(...point);
 }
+async function holdBoardPoint(page: Page, point: [number,number], touch: boolean, until: () => Promise<void>) {
+  if (touch) {
+    const client = await page.context().newCDPSession(page);
+    await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:point[0],y:point[1]}]});
+    try { await until(); }
+    finally {
+      await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await client.detach();
+    }
+    return;
+  }
+  await page.mouse.move(...point);
+  await page.mouse.down();
+  try { await until(); }
+  finally { await page.mouse.up(); }
+}
 
-const cafeStatus = (page: Page) => page.locator('#cafe-feedback #feedback');
+const cafeStatus = (page: Page) => page.locator('#feedback');
 async function savedItem(page: Page, id: string) {
   return (await save(page)).entities.find((entity: {id:string}) => entity.id === id);
 }
+async function playerLevel(page: Page) {
+  const game = await save(page);
+  const player = game.entities.find((entity: {id:string}) => entity.id === 'ella');
+  const backY = ({cafe:72,kitchen:70,stage:45,home:66} as const)[game.room as 'cafe'|'kitchen'|'stage'|'home'];
+  return player.parent === 'platform' || (!player.parent && player.y === backY) ? 'back' : 'front';
+}
+const expectPlayerLevel = async (page: Page,level: 'front'|'back') => expect.poll(() => playerLevel(page)).toBe(level);
 
 async function useMark(page: Page, source: string, target: string, touch: boolean) {
   if (touch) {
@@ -979,15 +997,21 @@ test('Keittiön vapaa leikki · kolme reseptiä ja annos kahvilaan', async ({pag
   await room(page,'kitchen');
   await pointTap(page,await boardPoint(page,56,47),touch);
   const smoothie = page.getByRole('region',{name:'Mansikkasmoothie · ohje'});
-  await expect(smoothie.getByRole('button',{name:'Lisää maito'})).toBeVisible();
-  await click(page,'recipe-add:milk');
+  await expect(smoothie).toContainText('Etsi maito jääkaapista ja vedä se laitteeseen.');
+  await tap(page,'fridge');
+  await expect(item(page,'milk')).toBeVisible();
+  await tap(page,'milk');
+  await tap(page,'blender');
+  expect(await savedItem(page,'milk')).toMatchObject({parent:'fridge',link:'store'});
+  await expect(message(page)).toContainText('Vedä maito laitteeseen');
+  await gesture(page,'milk','blender',touch);
   await screenshot(page,info.outputPath('smoothien-ohje.png'));
   await page.context().setOffline(true);
   await page.reload();
   expect(await savedItem(page,'milk')).toMatchObject({parent:'blender',link:'input'});
-  await pointTap(page,await boardPoint(page,56,47),touch);
-  await click(page,'recipe-add:berry');
-  await click(page,'recipe-add:glass');
+  await tap(page,'fridge');
+  await gesture(page,'berry','blender',touch);
+  await gesture(page,'glass','blender',touch);
   await click(page,'cook:blender');
   expect(await savedItem(page,'glass')).toMatchObject({parent:'blender',link:'output',fill:'smoothie'});
   await page.reload();
@@ -1003,7 +1027,7 @@ test('Keittiön vapaa leikki · kolme reseptiä ja annos kahvilaan', async ({pag
 
   await gesture(page,'dough','oven',touch);
   expect(await savedItem(page,'dough')).toMatchObject({parent:'oven',link:'input'});
-  await useMark(page,'kitchen-plate','oven',touch);
+  await gesture(page,'kitchen-plate','oven',touch);
   await pointTap(page,await boardPoint(page,37,45),touch);
   expect(await savedItem(page,'kitchen-plate')).toMatchObject({parent:'oven',link:'output',fill:'cookies'});
   await send(page,'kitchen-plate','cafe');
@@ -1013,14 +1037,11 @@ test('Keittiön vapaa leikki · kolme reseptiä ja annos kahvilaan', async ({pag
 
   await room(page,'kitchen');
   await fixture(page,'pantry').click();
-  const milk = page.getByRole('button',{name:'Maito',exact:true});
-  await (touch ? milk.tap() : milk.click());
-  await expect(marker(page,'oven')).toHaveCount(0);
-  await (touch ? item(page,'oven').tap() : item(page,'oven').click());
+  await tap(page,'fridge');
+  await gesture(page,'milk','oven',touch);
   await expect(message(page)).toContainText('tarvitsee nämä');
-  const milkId = (await milk.getAttribute('data-item'))!;
-  await gesture(page,milkId,'brewer',touch);
-  await useMark(page,'cocoa','brewer',touch);
+  await gesture(page,'milk','brewer',touch);
+  await gesture(page,'cocoa','brewer',touch);
   await gesture(page,'kitchen-cup','brewer',touch);
   const command = item(page,'brewer').getByText('Tee kaakao',{exact:true});
   await expect(command).toBeVisible();
@@ -1042,8 +1063,8 @@ test('Keittiön vapaa leikki · jääkaappi, matto ja Lumi', async ({page},info)
   const fridge = page.getByRole('region',{name:'Jääkaapin sisältö'});
   await expect(fridge).toBeVisible();
   await expect(item(page,'glass')).toBeVisible();
-  await click(page,'take:0:fridge');
-  await expect(message(page)).toContainText('Lasi noudettu');
+  await gesture(page,'glass','worktop',touch);
+  expect(await savedItem(page,'glass')).toMatchObject({parent:'worktop',link:'surface'});
   await click(page,'kitchen-close');
   const cat = (await item(page,'lumi').boundingBox())!;
   const [matX,matY] = await boardPoint(page,74,93);
@@ -1103,8 +1124,8 @@ test('Keittiön testipalaute · käsienpesu, siivous ja kissan herkku', async ({
   expect(await savedItem(page,'wrapper')).toEqual(paper);
   await screenshot(page,info.outputPath('siivousvalineet-ja-paperimytty.png'));
 
-  await useMark(page,'dough','oven',touch);
-  await useMark(page,'kitchen-plate','oven',touch);
+  await gesture(page,'dough','oven',touch);
+  await gesture(page,'kitchen-plate','oven',touch);
   await click(page,'cook:oven');
   await expect(item(page,'kitchen-crumbs')).toBeVisible();
   await useMark(page,'kitchen-plate','lumi',touch);
@@ -1353,13 +1374,13 @@ test('Iltatoimet, päivän vaihto, juhla ja turvallinen nollaus', async ({page},
   await nearby(page,'bed').click();
   await click(page,'wake');
   await expect(item(page,'ella')).not.toHaveClass(/sleeping/);
-  await expect(control(page,'clock').locator('.clock-phase')).toHaveText('Päivä 1 · Aamu');
+  await expect(control(page,'clock').locator('span')).toHaveText('Päivä 1 06:00');
   await nearby(page,'bed').click();
   await nearby(page,'bed').click();
   await screenshot(page,info.outputPath('univalinnat.png'));
   await click(page,'morning');
   await expect(page.getByRole('dialog')).not.toBeVisible();
-  await expect(control(page,'clock')).toHaveText('Päivä 2 · Aamu 06.00');
+  await expect(control(page,'clock')).toHaveText('Päivä 2 06:00');
   await expect(item(page,'crumbs')).toBeVisible();
   await tap(page,'secret');
   await expect(page.getByRole('dialog')).toContainText('Tähtikissa');
@@ -1408,37 +1429,37 @@ test('Vuorokausi etenee kaksi tuntia minuutissa myös näkyvän ajastinkatkoksen
   await installDayClockTestTime(page);
   await page.reload();
   const clock = control(page,'clock');
-  await expect(clock).toHaveText('Päivä 1 · Aamu 06.00');
+  await expect(clock).toHaveText('Päivä 1 06:00');
   await page.clock.fastForward(30_000);
-  await expect(clock).toHaveText('Päivä 1 · Aamu 07.00');
+  await expect(clock).toHaveText('Päivä 1 07:00');
   await page.clock.fastForward(30_000);
-  await expect(clock).toHaveText('Päivä 1 · Aamu 08.00');
+  await expect(clock).toHaveText('Päivä 1 08:00');
   await page.clock.fastForward(120_000);
-  await expect(clock).toHaveText('Päivä 1 · Päivä 12.00');
+  await expect(clock).toHaveText('Päivä 1 12:00');
   await expect(page.locator('#board')).toHaveAttribute('data-day-phase','1');
   await expect(clock).toBeInViewport({ratio:1});
   await expect(control(page,'phone')).toBeInViewport({ratio:1});
-  await expect(control(page,'settings')).toBeInViewport({ratio:1});
+  await expect(control(page,'reset')).toBeInViewport({ratio:1});
   await screenshot(page,info.outputPath('kello-12.png'));
   await click(page,'settings');
   await click(page,'reset');
   await click(page,'reset-confirm');
-  await expect(clock).toHaveText('Päivä 1 · Aamu 06.00');
+  await expect(clock).toHaveText('Päivä 1 06:00');
   await page.clock.fastForward(30_000);
-  await expect(clock).toHaveText('Päivä 1 · Aamu 07.00');
+  await expect(clock).toHaveText('Päivä 1 07:00');
   await click(page,'phone');
   await page.clock.fastForward(60_000);
-  await expect(clock).toHaveText('Päivä 1 · Aamu 09.00');
+  await expect(clock).toHaveText('Päivä 1 09:00');
   await expect(page.getByRole('dialog')).toHaveAccessibleName('Soita kaverille');
   await page.getByRole('button',{name:'Sulje'}).click();
   await page.clock.fastForward(30_000);
-  await expect(clock).toHaveText('Päivä 1 · Aamu 10.00');
+  await expect(clock).toHaveText('Päivä 1 10:00');
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));
   await page.clock.fastForward(120_000);
-  await expect(clock).toHaveText('Päivä 1 · Aamu 10.00');
+  await expect(clock).toHaveText('Päivä 1 10:00');
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
   await page.clock.fastForward(60_000);
-  await expect(clock).toHaveText('Päivä 1 · Päivä 12.00');
+  await expect(clock).toHaveText('Päivä 1 12:00');
 });
 
 test('Vuorokausi saa workerin kellonäytteitä käyttöliittymäsäikeen ollessa varattu', async ({page},info) => {
@@ -1476,7 +1497,7 @@ test('Vuorokausi saa workerin kellonäytteitä käyttöliittymäsäikeen ollessa
     return {start,end,queued};
   });
   expect(queued.filter(time => time > start && time < end).length).toBeGreaterThanOrEqual(2);
-  await expect(control(page,'clock')).toHaveText('Päivä 1 · Aamu 07.00');
+  await expect(control(page,'clock')).toHaveText('Päivä 1 07:00');
   await screenshot(page,info.outputPath('kello-workerin-jonon-jalkeen.png'));
 });
 
@@ -1496,17 +1517,20 @@ test('Vuorokausi jatkuu näkyvässä pelissä ja säilyy offline-latauksessa', a
   await page.reload();
   const clock = control(page,'clock');
   const light = page.locator('.daylight');
-  await expect(clock).toHaveText('Päivä 1 · Ilta 23.00');
+  await expect(clock).toHaveText('Päivä 1 23:00');
   await expect(light).toHaveCSS('background-color','rgb(239, 180, 199)');
   await page.clock.runFor(2500);
-  await expect(clock).toHaveText('Päivä 1 · Yö 00.00');
+  await expect(clock).toHaveText('Päivä 1 00:00');
   await expect(light).toHaveCSS('background-color','rgb(131, 128, 204)');
-  for (const locator of [clock,control(page,'phone'),control(page,'route:right'),depthControl(page,'Up')]) {
+  for (const locator of [clock,control(page,'phone'),control(page,'route:right'),page.locator('#board')]) {
     await expect(locator).toBeInViewport();
   }
   await screenshot(page,info.outputPath('yo-ja-ohjaimet.png'));
   await pointTap(page,await boardPoint(page,56,47),touch);
-  for (const ingredient of ['milk','berry','glass']) await click(page,'recipe-add:'+ingredient);
+  await tap(page,'fridge');
+  await gesture(page,'milk','blender',touch);
+  await gesture(page,'berry','blender',touch);
+  await gesture(page,'glass','blender',touch);
   await click(page,'cook:blender');
   await expect(page.getByRole('region',{name:'Mansikkasmoothie · ohje'})).toBeVisible();
   await page.screenshot({path:info.outputPath('yo-keittiossa.png'),scale:'css',fullPage:true});
@@ -1519,14 +1543,14 @@ test('Vuorokausi jatkuu näkyvässä pelissä ja säilyy offline-latauksessa', a
   expect(await save(page)).toEqual(hidden);
   await context.setOffline(true);
   await page.reload();
-  await expect(clock).toHaveText('Päivä 1 · Yö 00.00');
+  await expect(clock).toHaveText('Päivä 1 00:00');
   await expect.poll(() => page.workers().some(worker => worker.url().includes('day-clock'))).toBe(true);
   expect(await savedItem(page,'glass')).toMatchObject({parent:'blender',fill:'smoothie'});
   expect((await save(page)).dayElapsed).toBe(hidden.dayElapsed);
   await room(page,'stage');
   await page.locator('#board').getByRole('button',{name:'Aloita keikka'}).click();
   await expect(page.locator('#board')).toHaveClass(/concert/);
-  await expect(clock.locator('.clock-phase')).toHaveText('Päivä 1 · Yö');
+  await expect(clock.locator('span')).toHaveText('Päivä 1 00:00');
   await call(page,'mochi');
   await expect(item(page,'mochi')).toBeVisible();
   const resumed = await save(page);
@@ -1552,7 +1576,7 @@ test('Vuorokausi herättää Ellan ja sulkee avoimet univalinnat', async ({page}
   await nearby(page,'bed').click();
   await expect(control(page,'morning')).toBeVisible();
   await page.clock.runFor(5250);
-  await expect(control(page,'clock')).toHaveText('Päivä 2 · Aamu 06.00');
+  await expect(control(page,'clock')).toHaveText('Päivä 2 06:00');
   await expect(page.getByRole('dialog')).not.toBeVisible();
   await expect(item(page,'ella')).not.toHaveClass(/sleeping/);
   await expect(message(page)).toHaveText('Hyvää huomenta, Ella!');
@@ -1635,7 +1659,47 @@ test('Tuotantoversio ja äänet toimivat ilman verkkoa', async ({page,context},i
   expect(external).toEqual([]);
 });
 
-test('Ella kävelee huonerajojen yli, käyttää tasoa ja pysähtyy keskeytykseen', async ({page},info) => {
+test('Story 25 · tyhjä kohta liikuttaa ja reunaan siirtyminen vaihtaa huoneen', async ({page},info) => {
+  const touch = info.project.name === 'android-emulaatio';
+  await applyAndroidOrientation(page,touch);
+  await expect(page.locator('#walk-controls')).toHaveCount(0);
+  const cafe = page.getByRole('heading',{name:'Kissakahvila',exact:true});
+  await expect(cafe).toBeVisible();
+  const start = await playerX(page);
+  await holdBoardPoint(page,await boardPoint(page,45,91),touch,
+    () => expect.poll(() => playerX(page)).toBeGreaterThan(start+3));
+  await expect.poll(() => playerX(page)).toBeGreaterThan(start+3);
+  await expectPlayerLevel(page,'front');
+
+  await tap(page,'yarn');
+  const selectedX = await playerX(page);
+  await pointTap(page,await boardPoint(page,65,12),touch);
+  await expect(item(page,'yarn')).toHaveAttribute('aria-pressed','false');
+  expect(await playerX(page)).toBe(selectedX);
+  await holdBoardPoint(page,await boardPoint(page,90,80),touch,
+    () => expect.poll(() => playerX(page)).toBeGreaterThan(65));
+  await expect.poll(() => playerX(page)).toBeGreaterThan(65);
+  const ellaX = await playerX(page);
+  await holdBoardPoint(page,await boardPoint(page,ellaX,12),touch,
+    () => expectPlayerLevel(page,'back'));
+  await expectPlayerLevel(page,'back');
+  await page.keyboard.press('ArrowDown');
+  await expectPlayerLevel(page,'front');
+  await page.keyboard.press('ArrowUp');
+  await expectPlayerLevel(page,'back');
+
+  await holdBoardPoint(page,await boardPoint(page,98,72),touch,
+    () => expect(page.getByRole('heading',{name:'Keittiö',exact:true})).toBeVisible());
+  await expect(page.getByRole('heading',{name:'Keittiö',exact:true})).toBeVisible();
+  await gesture(page,'ella',await boardPoint(page,3,12),touch);
+  await expect(cafe).toBeVisible();
+  await holdBoardPoint(page,await boardPoint(page,3,80),touch,
+    () => expect.poll(() => playerX(page)).toBeLessThanOrEqual(8));
+  await expect(cafe).toBeVisible();
+  expect(await playerX(page)).toBe(7);
+});
+
+test('Ella liikkuu nuolinäppäimillä, käyttää tasoa ja pysähtyy keskeytykseen', async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
   const heading = (name: string) => page.getByRole('heading',{name,exact:true});
   await expect(item(page,'ella')).toHaveAttribute('aria-pressed','false');
@@ -1663,10 +1727,10 @@ test('Ella kävelee huonerajojen yli, käyttää tasoa ja pysähtyy keskeytyksee
   await walkTo(page,52,touch);
   const before = await playerX(page);
   await stepDepth(page,'ArrowUp',touch);
-  await expect(depthControl(page,'Down')).toHaveClass(/ready/);
+  await expectPlayerLevel(page,'back');
   expect(await playerX(page)).toBe(before);
   await stepDepth(page,'ArrowUp',touch);
-  await expect(depthControl(page,'Down')).toHaveClass(/ready/);
+  await expectPlayerLevel(page,'back');
   await walkTo(page,83,touch);
   if (touch) await nearby(page,'bath').tap();
   else {
@@ -1681,34 +1745,33 @@ test('Ella kävelee huonerajojen yli, käyttää tasoa ja pysähtyy keskeytyksee
   await page.waitForTimeout(140);
   expect(await playerX(page)).toBe(stopped);
   await page.reload();
-  await expect(depthControl(page,'Down')).toHaveClass(/ready/);
+  await expectPlayerLevel(page,'back');
   await expect.poll(() => playerX(page)).toBe(stopped);
   await stepDepth(page,'ArrowDown',touch);
-  await expect(depthControl(page,'Up')).toHaveClass(/ready/);
+  await expectPlayerLevel(page,'front');
 });
 
 test('Ylätason esteet ja lavan rajat näkyvät ohjauksessa',async ({page},info) => {
   const touch = info.project.name === 'android-emulaatio';
-  for (const [id, blocked, allowed, hint] of [
-    ['cafe',51,70,'Pöytä on tiellä'],
-    ['stage',23,39,'Lavalle pääsee'],
-    ['home',25,52,'Sänky on tiellä'],
+  for (const [id, blocked, allowed] of [
+    ['cafe',51,70],
+    ['stage',23,39],
+    ['home',25,52],
   ] as const) {
     await room(page,id);
     await walkTo(page,blocked,touch);
     const before = await playerX(page);
     await stepDepth(page,'ArrowUp',touch);
-    await expect(message(page)).toContainText(hint);
     expect(await playerX(page)).toBe(before);
-    await expect(depthControl(page,'Down')).not.toHaveClass(/ready/);
+    await expectPlayerLevel(page,'front');
     await walkTo(page,allowed,touch);
     const at = await playerX(page);
     await stepDepth(page,'ArrowUp',touch);
-    await expect(depthControl(page,'Down')).toHaveClass(/ready/);
+    await expectPlayerLevel(page,'back');
     expect(await playerX(page)).toBe(at);
     await screenshot(page,info.outputPath(id+'-ylataso.png'));
     await stepDepth(page,'ArrowDown',touch);
-    await expect(depthControl(page,'Up')).toHaveClass(/ready/);
+    await expectPlayerLevel(page,'front');
     expect(await playerX(page)).toBe(at);
   }
 });
@@ -1774,8 +1837,7 @@ test('Androidin vaakasuunta mahtuu ruudulle',async ({page},info) => {
     await expect(marker(page,target)).toBeVisible();
     const feedback = await message(page).boundingBox();
     expect(feedback!.y + feedback!.height).toBeLessThan(393);
-    const arrows = await page.locator('#walk-controls').boundingBox();
-    expect(arrows!.y + arrows!.height).toBeLessThan(393);
+    await expect(page.locator('#walk-controls')).toHaveCount(0);
     await screenshot(page,info.outputPath(id+'-vaaka.png'));
   }
 });

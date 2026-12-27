@@ -25,7 +25,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 button svg { display: block; width: 100%; height: 100%; pointer-events: none; }
 #app { width: min(1450px,100%); margin: 0 auto; padding: max(15px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left)); }
 .topbar, .brand, .top-actions, .room-head, .room-chip, .message { display: flex; align-items: center; }
-.topbar { justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+.topbar { justify-content: flex-end; gap: 10px; margin-bottom: 6px; }
 .brand { gap: 11px; }
 .brand-icon, .message-icon {
   display: grid; place-items: center; flex-shrink: 0;
@@ -36,6 +36,8 @@ h1, h2, h3, p { margin: 0; }
 h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08; letter-spacing: -.038em; }
 .brand-break { display: none; }
 .top-actions { gap: 7px; }
+.top-actions .icon-button { width: 46px; height: 46px; padding: 9px; }
+.top-actions .icon-button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .control {
   min-height: 44px; padding: 8px 11px; display: inline-flex; gap: 8px; align-items: center; justify-content: center;
   font-weight: 750; line-height: 1.15; border: 1px solid var(--outline); border-radius: 12px; background: #fffafd;
@@ -47,27 +49,32 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 .control.primary { background: #ead9f9; border-color: #d7bae9; }
 .control.primary:hover { background: #e2c8f5; }
 .clock { background: #fff3da; border-color: #edddbd; }
-.clock-hour { margin-inline-start: .22em; font-variant-numeric: tabular-nums; }
 
 .room-card {
   border: 1px solid var(--outline); border-radius: 19px; background: var(--white);
   box-shadow: 0 7px 22px #79539212; min-width: 0;
 }
 .room-card { padding: 12px; }
-.room-head { justify-content: space-between; gap: 8px; padding: 2px 3px 11px; }
+.room-head { justify-content: space-between; gap: 12px; padding: 2px 3px 8px; }
 .room-head h2 { font-size: clamp(1.4rem,3vw,2.05rem); line-height: 1; letter-spacing: -.045em; }
-.room-head p { color: var(--muted); font-size: .92rem; margin-top: 5px; font-weight: 650; }
-#cafe-feedback {
-  min-block-size: calc(2lh + 8px); padding: 2px 6px 6px; color: #502e68;
-  font-size: clamp(1.125rem,2.4vw,1.55rem); font-weight: 900; line-height: 1.15;
-}
+.room-head #feedback { flex: 1; min-width: 0; color: #502e68; font-size: clamp(.88rem,1.8vw,1.25rem); font-weight: 750; line-height: 1.15; }
 .message[hidden] { display: none; }
 .room-chip { gap: 5px; padding: 5px 11px; border-radius: 999px; background: #f8e9f8; font-size: .85rem; font-weight: 800; white-space: nowrap; }
+.room-chip[hidden] { display: none; }
 .room-chip svg { width: 22px; height: 22px; }
 .board {
   position: relative; isolation: isolate; overflow: hidden; width: 100%; aspect-ratio: 1000 / 560;
   border-radius: 13px; border: 1px solid #cba7dc; background: #ead6f2; touch-action: none; user-select: none;
 }
+.room-card:fullscreen {
+  position: fixed; inset: 0; z-index: 2147483647; width: 100vw; height: 100dvh; max-width: none;
+  margin: 0; padding: max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
+    max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  border: 0; border-radius: 0; box-shadow: none; display: flex; flex-direction: column; overflow: hidden;
+}
+.room-card:fullscreen .topbar { flex: 0 0 auto; margin-bottom: 4px; }
+.room-card:fullscreen #room-head, .room-card:fullscreen #selection { flex: 0 0 auto; }
+.room-card:fullscreen .board { flex: 1 1 auto; min-height: 0; width: 100%; height: auto; max-height: none; aspect-ratio: auto; }
 .scenery, .room-art, .tint, .daylight, .effects, #sprites { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .tint { z-index: 105; opacity: 0; }
 .daylight { z-index: 106; opacity: .28; background: #ffe4ab; mix-blend-mode: multiply; transition: opacity .55s, background-color .55s; }
@@ -183,14 +190,6 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 .step-depth { transition: top .2s ease-out; }
 .walking .figure { animation: walk-bob .26s ease-in-out infinite alternate; }
 @keyframes walk-bob { from { transform: translateY(0); } to { transform: translateY(-4%); } }
-.walk-controls { display: flex; align-items: center; justify-content: center; gap: 5px; padding-top: 5px; }
-.walk-controls span { margin-right: 5px; color: var(--muted); font-size: .79rem; font-weight: 800; }
-.walk-controls button {
-  width: 44px; height: 44px; padding: 0; border: 1px solid #d7bae9; border-radius: 12px;
-  background: #f2e5fb; color: #50336c; font-size: 1.35rem; font-weight: 900; touch-action: none; user-select: none;
-}
-.walk-controls button.ready { background: #fff2ad; border-color: #c19b46; }
-.walk-controls button:active { background: #dbc1ed; }
 .sprite.held { opacity: .25; pointer-events: none; }
 .sprite.ghost { opacity: .93; z-index: 600 !important; pointer-events: none; cursor: grabbing; }
 .cafe-board .sprite { transform: translate(-50%,var(--anchor,-58%)); height: var(--size); }
@@ -276,7 +275,7 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 }
 @keyframes cafe-sleep { from { transform: rotate(0) scale(1.09); } to { transform: rotate(-15deg) scale(.93); } }
 @keyframes cafe-door { 32%, 62% { transform: scaleX(.24); } }
-.name, .bubble, .reaction-heart { position: absolute; pointer-events: none; white-space: nowrap; }
+.name, .bubble, .reaction-notes { position: absolute; pointer-events: none; white-space: nowrap; }
 .name {
   top: 94%; left: 50%; transform: translateX(-50%); background: #fff8f8e8; color: #4b315e;
   font-size: clamp(.69rem,1.25vw,.87rem); line-height: 1.14; font-weight: 800;
@@ -285,7 +284,7 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 .sprite-device .name { top: 86%; }
 .sprite-gift .name { top: 84%; }
 .bubble { top: 3%; right: 3%; color: #79438d; border-radius: 13px; background: #fff9eb; padding: 2px 6px; font-weight: bold; }
-.reaction-heart { color: #b22876; font-size: 1.35rem; top: 0; left: 60%; opacity: 0; animation: heart-up 1.25s ease-out; }
+.reaction-notes { color: #754695; font-size: 1.25rem; top: 0; left: 60%; animation: heart-up 1.25s ease-out; }
 .sprite.sleeping .figure { transform: rotate(-15deg) scale(.93); }
 .home-board .sprite:is(.sprite-home-play,.sprite-bed,.sprite-exit,.sprite-bath,.sprite-storage) {
   min-width: 44px; min-height: 44px;
@@ -368,6 +367,12 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
   width: max-content; max-width: calc(100% - 12px); padding: 5px;
   border: 1px solid var(--outline); border-radius: 12px; background: #fff6fbea;
 }
+#kitchen-controls {
+  position: absolute; z-index: 560; right: 5px; bottom: 5px; width: min(340px,calc(100% - 10px));
+  max-height: 48%; overflow: auto; overscroll-behavior: contain; padding: 5px;
+  border: 1px solid var(--outline); border-radius: 12px; background: #fff6fbea;
+}
+#kitchen-controls[hidden] { display: none; }
 .stage-cues { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
 .stage-cues .control { padding: 4px 8px; gap: 4px; min-height: 35px; font-size: .79rem; }
 .stage-cues .control svg { display: none; }
@@ -375,12 +380,12 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 .selection[hidden] { display: none; }
 .selected-name { font-weight: 800; color: var(--ink); }
 .bubble.farewell { top: -12%; right: 0; font-size: 1rem; }
-#kitchen-controls { margin-top: 8px; }
 .kitchen-panel { background: #edf8ef; border: 1px solid #b8d7bf; border-radius: 13px; padding: 8px; margin-bottom: 12px; }
 .kitchen-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 6px; }
 .kitchen-panel-head h3 { margin: 0; }
 .kitchen-panel-head .control { width: auto; }
 .kitchen-panel p { margin: 0 0 7px; }
+.recipe-ready { display: block; font-weight: 800; }
 .recipe-steps { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); gap: 5px; list-style: none; padding: 0; margin: 0 0 5px; }
 .recipe-missing { display: block; font-size: .85rem; margin-bottom: 3px; }
 .recipe-buttons { display: grid; gap: 5px; }
@@ -459,31 +464,22 @@ dialog select { min-height: 44px; max-width: 100%; margin: 6px 0 11px; border: 1
   .sprite { min-width: 34px; min-height: 34px; }
   .sprite-cat, .sprite-person { min-width: 42px; }
   .recipe-steps, .recipe-buttons { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #kitchen-controls { max-height: 48%; }
 }
 @media (max-width: 540px) {
-  .brand-break { display: initial; }
-  .brand-icon { display: none; }
   .top-actions { gap: 3px; }
-  .top-actions .control { padding: 6px 8px; }
-  .top-actions .control:not(.clock) { min-width: 44px; }
-  .top-actions :is(.sound-toggle,.settings-toggle) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .top-actions .phone-toggle { flex-direction: column; padding: 3px 4px; gap: 1px; font-size: .64rem; }
-  .top-actions .clock { font-size: .75rem; white-space: nowrap; gap: 2px; }
-  .top-actions .clock svg { width: 18px; height: 18px; }
-  .top-actions .clock-hour { display: block; margin-inline-start: 0; }
+  .top-actions .control.clock { padding: 6px 8px; font-size: .83rem; white-space: nowrap; gap: 2px; }
+  .top-actions .control.clock svg { width: 18px; height: 18px; }
+  .top-actions .icon-button { width: 44px; height: 44px; padding: 9px; }
+  .room-head { gap: 7px; }
+  .room-head h2 { font-size: clamp(1.05rem,4vw,1.4rem); }
+  .room-head #feedback { font-size: clamp(.78rem,3vw,1rem); }
   .name { font-size: .66rem; padding: 1px 3px; }
 }
 @media (max-width: 380px) {
   .topbar { gap: 5px; }
 }
 @media (min-width: 760px) {
-  #room-head:has(#cafe-feedback:not([hidden])) {
-    display: grid; grid-template-columns: max-content minmax(0,1fr) max-content;
-    align-items: center; gap: 12px; padding: 2px 3px 8px;
-  }
-  #room-head:has(#cafe-feedback:not([hidden])) .room-head { display: contents; }
-  #room-head:has(#cafe-feedback:not([hidden])) .room-chip { grid-area: 1 / 3; }
-  #cafe-feedback:not([hidden]) { grid-area: 1 / 2; padding: 0; min-block-size: 2.3em; align-content: center; }
 }
 @media (orientation: portrait) and (max-width: 500px) {
   [data-item="counter"] .fixture-command { --name-top: -12%; }
@@ -502,9 +498,7 @@ dialog select { min-height: 44px; max-width: 100%; margin: 6px 0 11px; border: 1
   .kitchen-board .art-pantry { height: 39px; margin-top: -6px; }
   .room-head { padding: 1px 2px 5px; }
   .room-head h2 { font-size: 1.25rem; }
-  .room-head p { font-size: .77rem; margin-top: 2px; }
-  #cafe-feedback { font-size: 1.125rem; min-block-size: 2.5em; }
-  .message { padding-top: 4px; min-height: 33px; font-size: .79rem; }
+  .room-head #feedback { font-size: .86rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }

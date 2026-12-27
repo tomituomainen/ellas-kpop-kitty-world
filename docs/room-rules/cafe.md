@@ -4,7 +4,7 @@
 
 Ella istuu tuoliin ✓-merkistä. Pöydän sivuilla on kaksi tuolia ja takana kolmas. Taaemmalle tasolle pääsee pöydän kummaltakin puolelta. Ylätasolla pöytä katkaisee kävelyreitin. Kävele WC:n kohdalle saadaksesi Ellan toimintomerkin. Leikki alkaa Mangon ja Nokin kanssa. Lunan voi tuoda Ellan kodista.
 
-Irtoesineen, vieraan tai kissan voi laskea näkyvälle lattialle, myös maton reunaan ja pöydän jalkojen väliin. Vedossa sijoitusmerkki seuraa esineen pohjaa tai hahmon jalkoja. ✓, näkyvä toimintokohta tai vapaa lattia hyväksyy pudotuksen. Hylkäys näkyy ristinä ja huoneen palautetekstinä. Seinän napautus peruu valinnan. Seinälle, yli huoneen rajan tai varattuun kalustepaikkaan pudotettu olio jää lähtöpaikkaan. Sama sijoittelu toimii valinnan jälkeen napauttamalla. Ellaa ohjataan nuolilla.
+Irtoesineen, vieraan tai kissan voi laskea näkyvälle lattialle, myös maton reunaan ja pöydän jalkojen väliin. Vedossa sijoitusmerkki seuraa esineen pohjaa tai hahmon jalkoja. ✓, näkyvä toimintokohta tai vapaa lattia hyväksyy pudotuksen. Hylkäys näkyy ristinä ja huoneen palautetekstinä. Seinän napautus peruu valinnan. Seinälle, yli huoneen rajan tai varattuun kalustepaikkaan pudotettu olio jää lähtöpaikkaan. Sama sijoittelu toimii valinnan jälkeen napauttamalla.
 
 | Sääntö | Kohde | Siirrettävä | Ehto ja kapasiteetti | Tulos tai hylkäys |
 | --- | --- | --- | --- | --- |
@@ -15,7 +15,7 @@ Irtoesineen, vieraan tai kissan voi laskea näkyvälle lattialle, myös maton re
 | C5 | Kissanpeti `petbed` | Kissa | Yksi kissa. | Kissa nukkuu pedissä. Ihmiset ja irtoesineet hylätään. |
 | C6 | WC `door` | Ella, vieras tai kissa | Ellan lähitoiminto, vieraan tai kissan ✓ tai veto ovelle. | Hahmo palaa hetkessä oven viereen, ja paluupaikka tallentuu. |
 | C11 | Kahvilan ovi `cafe-entrance` | Vieras tai kissa | Kiinteä sisäänkäynti. Kahvilan voi avata kaikkina vuorokaudenaikoina. | Napautus avaa tai sulkee oven. Vieraan tai kissan sijoitus ovelle lähettää hahmon kannettavineen keittiöön. |
-| C12 | Astianpesukone `cafe-dishwasher` | Likainen lautanen tai muki | Yksi lautanen ja muki kerrallaan. | Astia jää koneeseen. Pesu puhdistaa astiat ja näyttää kuplat. Tyhjennys tuo yhden lautasen ja mukin vitriiniin, kun siinä on kaksi vapaata paikkaa. |
+| C12 | Astianpesukone `cafe-dishwasher` | Pelin astia: muki, lasi, lautanen tai ruokakuppi, puhtaana, likaisena tai täytettynä | Koneen kuormalla ei ole kappalerajaa. Vitriinin rajallinen vapaa tila määrää, montako pestyä astiaa voi tyhjentää kerralla. | Astia katoaa huoneesta heti ja siirtyy koneeseen. Pesu poistaa lian ja sisällön, ja näyttää kuplat. Tyhjennys palauttaa jokaisen mahtuvan astian oikeaa lajia; muut jäävät koneeseen odottamaan tilaa. |
 | C8 | Lautanen tai maistaja | Kakkupala, muffinssi tai jälkiruokalautanen | Yksi herkku puhtaalle lautaselle. Kakku käy kissalle ja ihmiselle. Muffinssi käy ihmiselle. | Herkku ja lautanen kulkevat yhdessä tai herkun voi irrottaa. Annos kuluu kerran ja jäljelle jää likainen lautanen. |
 | C9 | Muki tai juoja | Kahvikannu tai täysi muki | Täytä tyhjä ja puhdas muki [yhteisen täyttösäännön](README.md) mukaan. | Ihminen juo täydestä mukista. Muki jää tarjoilun jälkeen likaiseksi pöydälle tai juojan vierelle. |
 | C10 | Kissan ruokakuppi | Kissa | Täytä kuppi [yhteisen täyttösäännön](README.md) mukaan. Kissa voi syödä lattialla olevasta täydestä kupista. | Kissa asettuu kupin viereen ja sama kuppi jää tyhjänä ja likaisena. Täyden kupin voi myös tarjota kissalle. |
@@ -24,7 +24,7 @@ Irtoesineen, vieraan tai kissan voi laskea näkyvälle lattialle, myös maton re
 
 Avaa kahvila ovesta. Ensimmäinen asiakas tulee heti vapaaseen ja puhtaaseen tuoliin. Seuraavaa yritetään tuoda minuutin välein. Asiakkaan paikalle ilmestyy lautanen ja kahvimuki. Laita lautaselle leivonnainen tai kaada mukiin kahvia minuutin sisällä. Voit myös tarjota valmiin annoksen suoraan asiakkaalle tai hänen korostettuun pöytäkohtaansa. Ensimmäinen tarjoilu näyttää **Hyvää palvelua!**, jättää paikalle murut ja käynnistää minuutin istuma-ajan. Asiakas voi nauttia sekä kahvin että leivonnaisen. Istuma-ajan lopuksi hän poistuu ja sanoo **Heippa Ella!**. Jos asiakas jää ilman tarjoilua, hän lähtee minuutin kuluttua ja palaute on **Huonoa palvelua!**.
 
-Astianpesukone löytyy vitriinin alahyllyltä. Siirrä likainen lautanen tai muki koneeseen. **Laita päälle** pesee astiat kuplien ja pesuäänen kera. **Tyhjennä kone** tuo yhden lautasen ja mukin vitriiniin, jos siellä on tilaa molemmille. Muuten pestyt astiat odottavat koneessa. Alahyllyn lautasten ja mukien pinot kuuluvat vitriinin kuvitukseen.
+Astianpesukone löytyy vitriinin alahyllyltä. Siirrä koneeseen mikä tahansa pelin muki, lasi, lautanen tai ruokakuppi. Myös puhtaat ja täytetyt astiat käyvät. Astia poistuu huoneesta heti ja jää koneen kuormaan. Samoja astioita voi laittaa peräkkäin ilman kappalerajaa. **Laita päälle** pesee koko kuorman ja poistaa astioiden sisällön. Pesusta näkyvät kuplat ja kuuluu pesuääni. **Tyhjennä kone** palauttaa puhtaita astioita vitriinin vapaisiin paikkoihin. Jos paikkoja ei riitä kaikille, loput odottavat koneessa. Alahyllyn lautasten ja mukien pinot kuuluvat vitriinin kuvitukseen.
 
 Muruiselle paikalle ei voi istua. **Pöytä kaipaa siivousta** näkyy, jos tyhjän paikan murut estävät istumisen tai saapumisen. Vedä vitriinin liina muruihin tai valitse liina ja napauta murukohtaa. Tämän jälkeen liina palaa vitriiniin. Kun kahvila suljetaan ovesta tai Ella käy nukkumaan, vieraat lähtevät ja murut sekä astiat jäävät paikoilleen. Mango ja Noki ovat kahvilan omia kissoja. Aukiolo, murut, asiakaspaikat ja ajastus tallentuvat. Ajastus etenee näkyvässä pelissä kaikissa huoneissa ja pysähtyy taustalla.
 
@@ -53,7 +53,10 @@ Muruiselle paikalle ei voi istua. **Pöytä kaipaa siivousta** näkyy, jos tyhj�
 | C11 | - | mango > cafe-entrance | kyllä | {"mango":{"room":"kitchen"},"$":{"cafeOpen":false}} |
 | C11 | - | cup > cafe-entrance | ei | - |
 | C12 | dirty plate | plate > cafe-dishwasher | kyllä | {"plate":{"parent":"cafe-dishwasher","link":"wash","dirty":true}} |
-| C12 | - | plate > cafe-dishwasher | ei | - |
+| C12 | @plate | plate > cafe-dishwasher | kyllä | {"plate":{"parent":"cafe-dishwasher","link":"wash"}} |
+| C12 | @cup | cup > cafe-dishwasher | kyllä | {"cup":{"parent":"cafe-dishwasher","link":"wash"}} |
+| C12 | @glass | glass > cafe-dishwasher | kyllä | {"glass":{"parent":"cafe-dishwasher","link":"wash"}} |
+| C12 | - | yarn > cafe-dishwasher | ei | - |
 | C8 | - | cake > plate | kyllä | {"cake":{"parent":"plate","link":"topping"}} |
 | C8 | - | muffin > plate | kyllä | {"muffin":{"parent":"plate","link":"topping"}} |
 | C8 | muffin > plate | plate > ella | kyllä | {"muffin":null,"plate":{"dirty":true}} |

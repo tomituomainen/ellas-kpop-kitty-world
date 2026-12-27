@@ -90,12 +90,17 @@ export function testRoomRules() {
           return;
         }
         const saved = decode(JSON.stringify(game));
-        assert.deepEqual(saved, JSON.parse(JSON.stringify(game)));
+        const saveExpected = JSON.parse(JSON.stringify(game)) as Game;
+        for (const item of saveExpected.entities) {
+          if (item.pose === 'read' || item.pose === 'handstand' || item.pose === 'swing') delete item.pose;
+        }
+        assert.deepEqual(saved, saveExpected);
         assert.ok(saved);
         const outcomes: Record<string, Record<string, unknown> | null> = JSON.parse(expected);
         assert.ok(Object.keys(outcomes).length);
         for (const [id, fields] of Object.entries(outcomes)) {
-          const actual: Game | Entity | undefined = id === '$' ? saved : find(saved, id);
+          const transientPose = fields && ['read','handstand','swing'].includes(String(fields.pose));
+          const actual: Game | Entity | undefined = id === '$' ? saved : find(transientPose ? game : saved, id);
           if (fields === null) {
             assert.equal(actual, undefined, id);
             continue;

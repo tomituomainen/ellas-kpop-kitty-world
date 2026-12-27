@@ -1,5 +1,31 @@
 # Edistyminen
 
+## 27.12.2026 · Ihmisvieraiden toiminnot
+
+Ihmisvieraat voivat tehdä keittiössä käsienpesun sekä kotona käsilläseisonnan, peseytymisen, hampaidenpesun, lukemisen ja rengaskeinun vetämällä hahmon kohteeseen. Yksi hahmo kerrallaan käyttää kunkin kodin leikkipaikan. Temppuasennot päättyvät itsestään ja hahmon siirtäminen lopettaa toiminnon. Vieraat pysyvät paikallaan toiminnon aikana. Huonesäännöt, tilatestit ja Story 17:n jälkipalaute päivitettiin.
+
+`npm.cmd run lint`, `npm.cmd test` (185 testiä) ja `npm.cmd run build` läpäisivät. `git diff --check` läpäisi; Git ilmoitti LF–CRLF-muunnoshuomioista jo ennestään muuttuneissa tiedostoissa. Selaintestejä tai käyttöliittymän manuaalitestausta ei tehty käyttäjän pyynnöstä.
+
+## 27.12.2026 · Mobiilipelin käytettävyys, Story 25 kohdat 3–7
+
+Yläpalkista poistui pelin nimi. Päivä ja kellonaika näkyvät yhdessä, ja huoneen nimi sekä viimeisin viesti ovat samalla aina näkyvällä tilarivillä. Puhelin-, ääni-, koko näyttö- ja aloituskuvakkeilla on ruudunlukijanimet; äänen tila näkyy myös painikkeen tilana. Aloita alusta avaa edelleen vahvistuksen. Koko näytön painike seuraa selaimen todellista tilaa ja näyttää epäonnistumisesta viestin.
+
+Tavallinen reaktiosydän poistui. Toimintojen tekstit, pesukuplat ja laulun sävelmerkit jäivät. Astianpesukone hyväksyy puhtaat, likaiset ja täytetyt mukit, lasit, lautaset ja ruokakupit. Kuormalla ei ole kappalerajaa. Pesu tyhjentää sisällöt; tyhjennys palauttaa jokaisen mahtuvan astian ja jättää loput koneeseen. Huonesäännöt ja peliohje päivitettiin.
+
+`npm.cmd run lint`, `npm.cmd test` (175 testiä) ja `npm.cmd run build` läpäisivät. Päivitetyt selaintestit jäivät ajamatta käyttäjän pyynnöstä. Käyttöliittymän näkymien, pysty- ja vaakasuuntaan sopivuuden, kosketuksen ja Fullscreen API:n selaintilan manuaalitestaus on käyttäjällä.
+
+Keittiön resepti- ja jääkaappiohjeet avautuvat suoraan pelialueen sisään. Ohje antaa vihjeen, mutta ainekset ja astia pitää vetää laitteeseen; niiden lisäämiseen tai poistamiseen ei ole painikkeita. Maito, mansikka ja taikina ovat uudessa pelissä ja täydennyksen jälkeen jääkaapissa. Astiat ja kaakaojauhe jäävät hyllylle. Vanhojen tallenteiden aiempi seitsemän paikan hylly siirtyy uuteen varastojakoon.
+
+Fullscreen API laajentaa koko valkoisen pelikortin. Kellon ja puhelimen kuvakeohjaimet ovat kortin oikeassa yläkulmassa; huonerivi pysyy mukana koko näytössä, ja vuorokaudenvaiheen toistoteksti poistuu muista huoneista. Koko näytön tilan alaosan tekstit ja ohjaimet jäävät saman kortin sisään.
+
+Keittiömuutoksen jälkeen `npm.cmd run lint`, `npm.cmd test` (177 testiä) ja `npm.cmd run build` läpäisivät. Päivitetyt selaintestit sekä manuaalinen käyttöliittymän, kosketuksen ja koko näytön tarkistus jäivät käyttäjälle tämän pyynnöstä.
+
+## 26.12.2026 · Ellan kosketusliikkuminen ja huonereitit
+
+[Story 25:n kohdat 1–2](stories/25-mobiilipelin-kaytettavyys.md) toteuttavat pidolla jatkuvan Ellan liikkeen painalluksen suuntaan ja tasonvaihdon pystyohjauksella. Alarivin nuolipainikkeet poistuivat; tietokoneen kaikki neljä nuolinäppäintä säilyivät. Reunaan päin pidetty syöte siirtää Ellan nykyistä reittiä pitkin naapurihuoneeseen myös taaemmalta tasolta. Reuna ilman naapuria pysäyttää Ellan kävelylinjalle. Esineiden ja toimintokohteiden napautukset sekä pudotukset säilyivät etusijalla. Yhteiset huonesäännöt, käyttöohje ja aiempien liikkumisstoryjen viittaukset päivitettiin.
+
+Tila- ja selaintestien kattavuutta päivitettiin. Käyttäjä raportoi liikkeen toimivan tietokoneella hyvin; kosketusohjauksen ja reunasiirtymien manuaalituloksia ei ole vielä raportoitu. Testejä, koontia, selainta tai visuaalisia tarkistuksia ei ajettu käyttäjän manuaalitestausta varten. Kohdat 3–7 eivät sisälly tähän muutokseen.
+
 ## 26.12.2026 · Kahvilan astiat ja poistumisovi
 
 [Story 24](stories/24-kahvilan-astiat-ja-poistumisovi.md) toi asiakkaiden pöytäpaikoille lautaset ja kahvimukit. Vitriinin astianpesukone pesee astiat kuplien ja pesuäänen kera. Tyhjennys palauttaa lautasen ja mukin vitriiniin, kun molemmille on paikka. Asiakkaan voi hyvästellä myös kahvilan ovesta. Vanhaan auki olevan kahvilan tallenteeseen lisätään astiat ja kone, ja pesukoneen kuorma säilyy uudelleenlatauksessa.

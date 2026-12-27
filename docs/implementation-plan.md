@@ -32,6 +32,8 @@ TypeScript määrittelee pelitilan, katalogin ja säännöt. Vite kokoaa staatti
 
 ## Liikkumisen jatkotyö
 
+[Story 25 · Mobiilipelin käytettävyys](stories/25-mobiilipelin-kaytettavyys.md) laajentaa puhelimen pelialuetta ja määrittelee kosketusohjauksen, tiiviin yläpalkin sekä kahvilan astianpesukoneen uuden toiminnan.
+
 [Story 18 · Vuorokausi, tallennus ja varmennus](stories/18-vuorokausi-tallennus-ja-varmennus.md) määrittelee automaattisen päivärytmin ja vanhojen kellovaiheiden siirron uuteen tallenneskeemaan.
 
 [Story 11 · Ellan liikkuminen huoneissa](stories/11-ellan-liikkuminen.md) määrittelee sivuttaiskävelyn, kaksi syvyystasoa ja lähietäisyydeltä käytettävät toiminnot. Kosketuksen tuntuman ja reittien löydettävyyden voi kirjata [manuaalitestauspohjaan](stories/11-manuaalitestaus.md).

@@ -1,6 +1,6 @@
 # Ellan liikkuminen huoneissa
 
-> [Story 17](17-ellan-liikkuminen-ja-vierailut.md) Huonevälilehdet korvattiin lattian reittinuolilla. Lähitoiminnon rinnalle lisättiin kohteen suora napautus ja Ellan vetäminen.
+> [Story 17](17-ellan-liikkuminen-ja-vierailut.md) Huonevälilehdet korvattiin lattian reittinuolilla. Lähitoiminnon rinnalle lisättiin kohteen suora napautus ja Ellan vetäminen. [Story 25:n kohdat 1–2](25-mobiilipelin-kaytettavyys.md) korvaavat alarivin kosketusnuolet tyhjän kohdan pidolla ja säilyttävät tietokoneen kaikki neljä nuolinäppäintä. Reunan suuntaan pidetty syöte siirtää Ellan reitin yli.
 
 ## Tavoite
 
