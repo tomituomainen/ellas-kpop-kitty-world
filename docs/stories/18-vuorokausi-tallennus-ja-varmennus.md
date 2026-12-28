@@ -17,7 +17,7 @@ Pelaajana näen yhdellä silmäyksellä, mikä vuorokauden vaihe on menossa ja m
 ## Tallennus ja yhteensopivuus
 
 - Tallenna päivän numero ja kulunut peliaika päivän alusta. Johda vaihe samasta ajasta sekä tilalogiikassa että käyttöliittymässä. Päivitä aikaa deterministisesti kuluneesta näkyvän pelin ajasta. Testeissä käytetään ohjattavaa aikaa. Tallenna pelitoimintojen ja vaiheenvaihtojen yhteydessä sekä näkyvyyden ja sivun elinkaaren muuttuessa.
-- Web Worker lähettää kellon aikaleimat omasta säikeestään. Näyttö päivittyy, kun käyttöliittymä ehtii käsitellä viestit. Pelin nollaus aloittaa uuden kellonajan samassa työntekijässä. Ennen nollausta jonoon jääneet aikaleimat ohitetaan.
+- Web Worker lähettää kellon aikaleimat omasta säikeestään. Näyttö päivittyy, kun käyttöliittymä ehtii käsitellä viestit. Pelin nollaus pysäyttää vanhan työntekijän ja käynnistää uuden. Ennen nollausta jonoon jääneet aikaleimat ohitetaan. Saman kellon näytteet ohjaavat kahvilan minuutin saapumis- ja lähtövuoroja myös silloin, kun näkyvässä pelissä ei tehdä mitään.
 - Käytä nykyistä paikallisen tallenteen luku-, validointi- ja varmuuskopiopolkua. Siirrä vanhan tallenteen 08.00 aamuun, 10.00 ja 17.00 päivään, 19.00 ja 22.00 iltaan sekä 23.00 yöhön. Aloita vastaavan vaiheen alusta ja säilytä päivälaskuri, huoneet, hahmot, tavarat ja muut pelitiedot.
 - Tarkista latauksessa myös [story 17:n](17-ellan-liikkuminen-ja-vierailut.md) muuntamat tallenteet, joissa on vanhoja poistumisovia. Hahmon sijainti määräytyy viimeisen tallennetun tilan perusteella. Taustalla tai suljettuna kulunut aika ei aiheuta vierailuja, siirtoja tai ylimääräistä päivänvaihtoa.
 

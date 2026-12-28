@@ -19,6 +19,24 @@ Vaakapuhelimella huone vie tällä hetkellä alle puolet näytöstä. Pelaaja sa
 - Kaikki neljä nuolinäppäintä säilyvät tietokonepelin ohjaimina. Näppäimistön ylös ja alas vaihtavat tasoa; tyhjän kohdan pystyohjaus toimii hiirellä ja kosketuksella. Kalusteiden omat toiminnot ja huoneiden nykyiset reittivihjeet säilyvät.
 - Koneeseen laitettu astia tyhjenee sisällöstään. Nykyiset **Laita päälle** ja **Tyhjennä kone** toimivat koko kuormalle. Tyhjennys palauttaa pestyt astiat oikean lajisina vitriinin vapaisiin paikkoihin. Loput odottavat koneessa, kunnes vitriinissä on tilaa. Tyhjä kone ei tuota uusia astioita. Kuorma ja pesutila säilyvät uudelleenlatauksessa, ja aiemmin tallennettu kuorma siirtyy uuteen sääntöön.
 
+## Vaakapuhelimen kohteiden koko
+
+Suurenna kahvilan pöytää ja vitriinin tavaroita, keittiön jääkaappia ja sen sekä hyllyjen tavaroita, keikkasalin vaaterekkiä ja kodin käsienpesuallasta noin 50 %. Sovita vitriinin ja jääkaapin tavarat omille hyllyilleen myös täyteen täydennettyinä. Koko joustaa käytettävissä olevan tilan mukaan, ja tavaroiden kosketusalueet kasvavat kuvien mukana.
+
+Paikallinen toteutus on valmis. Käyttäjä tarkistaa puhelimella vaakasuunnassa kohteisiin osumisen, tavaroiden vedon sekä kalusteiden ja tavaroiden sopivuuden huoneisiin.
+
+## Kahvilan asettelu ja kahvilammikko
+
+Ulko-ovi on vasemmalla ennen WC:tä, ja asiakkaiden saapumis- ja poistumisliike kulkee sen kautta. Kissanpeti on vasemmalla etualalla. Ruokakuppi aloittaa pöydän edessä entisen oletuslammikon paikalla. Logo sijoittuu ylemmäs, erilleen **Täydennä vitriini** -toiminnosta.
+
+Kahvilan lattia on alussa kuiva. Onnistuneesta kahvin kaadosta voi syntyä 30 %:n todennäköisyydellä lammikko kupin aloituspaikan vasemmalle tai oikealle puolelle. Lammikoita on enintään yksi kerrallaan, ja sen voi siivota liinalla tai mopilla. Tilatestit kattavat molemmat puolet, kuivan kaadon ja tallenteiden palautuksen. Käyttäjä tarkistaa kahvilan asettelun ja kosketuksen puhelimella.
+
+## Puhelimen ja iPadin vaakasovitus
+
+iPhone SE:n matalassa näkymässä vitriini mahtuu oikeaan laitaan, pöydän ympärille jää tilaa ja astioiden koko on lähempänä siivousvälineiden kokoa. Alkutilan eläinten ja ihmisten nimilaput sekä huoneiden toimintotekstit mahtuvat omille paikoilleen. Ellan vaatekaapin esikatselu ja kolme asua mahtuvat samaan näkymään ja asun voi vaihtaa vierittämättä.
+
+Chromen Playwright-testi kattaa neljä huonetta iPhone SE:n 568 × 320 ja 667 × 375 sekä iPadin 1024 × 768 ‑vaakakoossa. Testi tarkistaa tekstien rajat, kahvilakalusteet, keittiötavaroiden suhteellisen koon, avonaisen jääkaapin sisällön sekä vaatekaapin koon ja asunvaihdon. Käyttäjä tekee lopullisen manuaalisen validoinnin omilla laitteillaan.
+
 ## Riippuvuudet ja varmennus
 
 - [Story 11](11-ellan-liikkuminen.md) ja [story 17](17-ellan-liikkuminen-ja-vierailut.md) määrittelevät kävelytasot ja huonereitit. [Story 18](18-vuorokausi-tallennus-ja-varmennus.md) määrittelee kellon ja [story 24](24-kahvilan-astiat-ja-poistumisovi.md) astianpesukoneen. Toteutuksen yhteydessä päivitetään [yhteiset huonesäännöt](../room-rules/README.md), [kahvilan sääntö ja testit C12](../room-rules/cafe.md), README:n peliohje ja korvautuvien storykohtien viittaukset.

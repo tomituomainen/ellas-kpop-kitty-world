@@ -20,9 +20,9 @@ Kalusteet, tahrat ja muut ympäristökohteet ovat kiinteitä. Kalustetaulukoissa
 
 ## Puhelin ja vierailut
 
-Kellon vieressä oleva **Puhelin** avaa **Soita kaverille** -valikon kaikissa huoneissa. Ystävät ja kissat löytyvät nimellä ja kuvalla. Kutsuttu saapuu sivureunasta kannettavineen. Jos reunan paikat ovat varattuja, peli etsii tilaa koko lattialta. Täydessä huoneessa kutsuttu sijoitetaan mahdollisimman kauas muista. Jos hahmo on jo paikalla, valikko kertoo siitä ja hahmo pysyy paikallaan. Valitse vieras tai kissa ja napauta **Heippa** tai vedä hahmo reunanuolelle. Hahmo sanoo Ellalle **Hei!** ennen kuin siirtyy kannettavineen nuolen osoittamaan naapurihuoneeseen. Ella jää paikalleen. Kahvilan WC-ovi toimii edelleen vessana.
+Kellon vieressä oleva **Puhelin** avaa **Soita kaverille** -valikon kaikissa huoneissa. Ystävät ja kissat löytyvät nimellä ja kuvalla. Kutsuttu saapuu sivureunasta kannettavineen. Jos reunan paikat ovat varattuja, peli etsii tilaa koko lattialta. Täydessä huoneessa kutsuttu sijoitetaan mahdollisimman kauas muista. Jos hahmo on jo paikalla, valikko kertoo siitä ja hahmo pysyy paikallaan. Valitse vieras tai kissa ja napauta **Heippa** tai vedä hahmo reunanuolelle. Hahmo sanoo Ellalle **Hei!** ennen kuin poistuu kannettavineen huoneiden ulkopuolelle. Ella jää paikalleen. Kahvilan WC-ovi toimii edelleen vessana.
 
-Vieraat kutsutaan ja saatetaan pois pelaajan toimesta. Auki olevassa [kissakahvilassa](cafe.md) asiakkaat saapuvat ja lähtevät myös itsestään. Kahvilassa vieraan voi saattaa ulos myös oikeanpuoleisesta ovesta. Osa vapaalla lattialla olevista hahmoista kulkee hiljaa edestakaisin. Liikkuva vieras kulkee näkyvän huoneen lattian etualaa pitkin noin 30 sekunnissa reunasta toiseen. Liike ja kävelysuunta tallentuvat pelin mukana. Valinta ei pysäytä kävelyä, ja kohdemerkit seuraavat liikkuvia vieraita. Veto ja modaalinen ikkuna pysäyttävät kävelyn hetkeksi. Vähennetyn liikkeen tilassa rauhallinen kävely jatkuu, ja reunasiirrosta näkyy teksti. Istuvat, nukkuvat ja lavalle sijoitetut hahmot eivät kävele edestakaisin. Kannettava hahmo liikkuu kantajansa mukana.
+Uuden pelin alkaessa ihmisvieraat odottavat huoneiden ulkopuolella. Huoneiden omat kissat ovat aloituspaikoillaan. Vieraat tulevat kutsusta. Auki oleva [kissakahvila](cafe.md) voi myös ottaa asiakkaita huoneiden ulkopuolelta. Kahvilassa vieraan voi saattaa ulos myös ulko-ovesta. Hyvästellyn vieraan voi kutsua uudelleen puhelimella. Osa vapaalla lattialla olevista hahmoista kulkee hiljaa edestakaisin. Liikkuva vieras kulkee näkyvän huoneen lattian etualaa pitkin noin 30 sekunnissa reunasta toiseen. Liike ja kävelysuunta tallentuvat pelin mukana. Valinta ei pysäytä kävelyä, ja kohdemerkit seuraavat liikkuvia vieraita. Veto ja modaalinen ikkuna pysäyttävät kävelyn hetkeksi. Vähennetyn liikkeen tilassa rauhallinen kävely jatkuu, ja reunasiirrosta näkyy teksti. Istuvat, nukkuvat ja lavalle sijoitetut hahmot eivät kävele edestakaisin. Kannettava hahmo liikkuu kantajansa mukana.
 
 ## Vuorokausi
 
@@ -68,8 +68,8 @@ Lähtökohtana on uusi peli. Valmistelussa `@tunniste` tuo esineen huoneeseen, `
 | Y6 | - | mango > ella | kyllä | {"mango":{"parent":"ella","link":"carry"}} |
 | Y6 | cup > ella | mango > ella | ei | - |
 | Y6 | @milk | milk > ella | ei | - |
-| Y7 | @mop | mop > spill | kyllä | {"spill":null,"mop":{"parent":null}} |
-| Y7 | - | cup > spill | ei | - |
+| Y7 | +spill; @mop | mop > spill | kyllä | {"spill":null,"mop":{"parent":null}} |
+| Y7 | +spill | cup > spill | ei | - |
 | Y8 | @brush | brush > ella | kyllä | {"ella":{"pose":"teeth"},"brush":{"parent":"ella","link":"carry"}} |
 | Y9 | cup > ella | pot > cup | kyllä | {"cup":{"fill":"coffee","parent":"ella","link":"carry"},"pot":{"parent":"counter"}} |
 | Y9 | cup > table | cup > pot | kyllä | {"cup":{"fill":"coffee","parent":"table","link":"surface"},"pot":{"parent":"counter"}} |

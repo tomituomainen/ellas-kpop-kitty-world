@@ -28,6 +28,7 @@ button svg { display: block; width: 100%; height: 100%; pointer-events: none; }
 .topbar { justify-content: space-between; gap: 10px; margin-bottom: 6px; }
 .topbar .room-head { flex: 1 1 auto; min-width: 0; justify-content: flex-start; padding: 0 3px; }
 .topbar #feedback { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar #feedback.wrap-feedback { white-space: normal; }
 .brand { gap: 11px; }
 .brand-icon, .message-icon {
   display: grid; place-items: center; flex-shrink: 0;
@@ -38,6 +39,7 @@ h1, h2, h3, p { margin: 0; }
 h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08; letter-spacing: -.038em; }
 .brand-break { display: none; }
 .top-actions { gap: 7px; }
+.top-actions .clock { white-space: nowrap; }
 .top-actions .icon-button { width: 46px; height: 46px; padding: 9px; }
 .top-actions .icon-button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .control {
@@ -143,7 +145,7 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
   transform: translate(-50%,-58%); background: transparent; border-radius: 24%;
   touch-action: none; display: grid; place-items: center;
 }
-.sprite .figure { display: block; width: 100%; height: 100%; pointer-events: none; }
+.sprite .figure { position: absolute; inset: 0; display: block; pointer-events: none; }
 .sprite-stage { aspect-ratio: 4 / 3; }
 .sprite-switch { min-width: 44px; min-height: 44px; }
 .sprite-switch:hover { filter: drop-shadow(0 0 5px #fff3a7); }
@@ -198,6 +200,7 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 .cafe-board .art-counter { height: calc(var(--size) / 1.45); }
 .cafe-board .cafe-place { min-width: 24px; min-height: 24px; }
 .cafe-board .cafe-place .figure { transform: scale(.8); }
+.cafe-board .cafe-place-clean:not(.placement-ready) { visibility: hidden; }
 .cafe-board .sprite:is(.sprite-food,.sprite-catfood,.sprite-dish,.sprite-dirty,.art-pot) { min-width: 20px; min-height: 20px; }
 .cafe-board .sprite[data-link="display"] { min-width: 20px; min-height: 20px; }
 .cafe-board .sprite[data-link="topping"] { min-width: 12px; min-height: 12px; clip-path: inset(0 10% 15% 10%); }
@@ -291,6 +294,7 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 .home-board .sprite:is(.sprite-home-play,.sprite-bed,.sprite-exit,.sprite-bath,.sprite-storage) {
   min-width: 44px; min-height: 44px;
 }
+.home-board .sprite:is(.sprite-person,.sprite-cat):not(.player) .name { top: 76%; }
 .home-board .sprite.home-discovery:not(.placement-ready) .figure {
   border: 2px solid #8050a1; border-radius: 22%; background: #fff6dd91; box-shadow: 0 0 0 3px #fff3a7b0;
 }
@@ -362,8 +366,8 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 [data-item="counter"] .fixture-command { --name-top: 6%; }
 [data-item="pantry"] .fixture-command { --name-top: -22%; }
 [data-item="platform"] .fixture-command { --name-top: 24%; }
-[data-item="stage-bar"] .fixture-command { --name-top: 78%; }
-[data-item="cafe-entrance"] .fixture-command { left: auto; right: 0; transform: none; --name-top: 88%; }
+[data-item="stage-bar"] .fixture-command { --name-top: 12%; min-height: 32px; }
+[data-item="cafe-entrance"] .fixture-command { --name-top: 88%; }
 #concert-controls {
   position: absolute; z-index: 560; top: 5px; left: 50%; transform: translateX(-50%);
   width: max-content; max-width: calc(100% - 12px); padding: 5px;
@@ -381,12 +385,15 @@ h1 { font-size: clamp(1.05rem,2.1vw,1.8rem); font-weight: 900; line-height: 1.08
 .selection { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 8px 0; }
 .selection[hidden] { display: none; }
 .selected-name { font-weight: 800; color: var(--ink); }
-.bubble.farewell { top: -12%; right: 0; font-size: 1rem; }
+.bubble.farewell { top: -12%; right: 0; width: max-content; max-width: 10rem; font-size: clamp(.72rem,2vw,1rem); }
 .kitchen-panel { background: #edf8ef; border: 1px solid #b8d7bf; border-radius: 13px; padding: 8px; margin-bottom: 12px; }
 .kitchen-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 6px; }
 .kitchen-panel-head h3 { margin: 0; }
 .kitchen-panel-head .control { width: auto; }
 .kitchen-panel p { margin: 0 0 7px; }
+.recipe-complete { display: flex; align-items: center; gap: 8px; margin-bottom: 0; }
+.recipe-complete p { margin: 0; font-weight: 800; }
+.recipe-complete .control { flex: none; }
 .recipe-ready { display: block; font-weight: 800; }
 .recipe-steps { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); gap: 5px; list-style: none; padding: 0; margin: 0 0 5px; }
 .recipe-missing { display: block; font-size: .85rem; margin-bottom: 3px; }
@@ -414,6 +421,12 @@ dialog .dialog-actions + .control { margin-top: 8px; }
 .wardrobe-current { display: grid; grid-template-columns: minmax(68px,25%) 1fr; gap: 12px; align-items: start; margin-bottom: 12px; }
 .wardrobe-preview { background: #f3e7fb; border-radius: 14px; padding: 5px; }
 .wardrobe-preview svg { display: block; width: 100%; }
+.home-cabinet { width: min(360px,calc(100% - 24px)); }
+.home-wardrobe { display: grid; grid-template-columns: minmax(64px, 96px) minmax(0, 1fr); align-items: center; gap: 12px; }
+.home-outfits { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
+.home-outfit { min-height: 48px; padding: 2px; border: 1px solid var(--outline); border-radius: 10px; background: #fffafd; }
+.home-outfit[aria-pressed="true"] { border-color: #704b97; background: #ead9f9; }
+.home-cabinet .dialog-actions { margin-top: 8px; }
 .wardrobe h3 { margin: 0 0 6px; font-size: .95rem; }
 .wardrobe-options { grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); margin-bottom: 9px; }
 dialog select { min-height: 44px; max-width: 100%; margin: 6px 0 11px; border: 1px solid var(--outline); border-radius: 8px; color: var(--ink); background: white; }
@@ -489,7 +502,7 @@ dialog select { min-height: 44px; max-width: 100%; margin: 6px 0 11px; border: 1
 @media (min-width: 760px) {
 }
 @media (orientation: portrait) and (max-width: 500px) {
-  [data-item="counter"] .fixture-command { --name-top: -12%; }
+  [data-item="counter"] .fixture-command { --name-top: -4%; }
   [data-item="cafe-entrance"] .fixture-command { width: 53px; padding-inline: 3px; }
   #concert-controls { left: auto; right: 5px; transform: none; max-width: calc(100% - 85px); }
   .stage-cues { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) max-content; }
@@ -497,15 +510,52 @@ dialog select { min-height: 44px; max-width: 100%; margin: 6px 0 11px; border: 1
 @media (orientation: landscape) and (max-height: 570px) {
   #app { padding-top: 5px; }
   .topbar { margin-bottom: 4px; }
+  .topbar .room-head { gap: 6px; }
+  .top-actions { gap: 4px; }
+  .top-actions .clock { white-space: nowrap; gap: 4px; padding-inline: 8px; font-size: .85rem; }
+  .top-actions .clock svg { width: 18px; height: 18px; }
+  .top-actions .icon-button { width: 44px; height: 44px; }
+  .room-chip { padding-inline: 7px; }
   .room-card { padding: 5px; }
   .board { height: max(132px,calc(100dvh - 115px)); aspect-ratio: auto; }
   .sprite { max-width: 22dvh; }
   .sprite-stage, .art-counter { max-width: 58dvh; }
   .stage-board :is(.sprite-person,.sprite-cat) .name { top: 82%; }
-  .kitchen-board .art-pantry { height: 39px; margin-top: -6px; }
+  .cafe-sign { transform: translate(165px,12px); }
+  .cafe-board [data-item="table"] {
+    width: min(calc(var(--size) * 1.6), 37dvh, 27%); height: auto; max-width: none; --anchor: -61%;
+  }
+  .kitchen-board [data-item="fridge"] {
+    width: min(calc(var(--size) * 1.5), 33dvh, 23%); height: auto; max-width: none; --anchor: -61%;
+  }
+  .cafe-board [data-item="counter"] {
+    width: var(--shelf-size); height: calc(var(--shelf-size) / 1.2);
+    max-width: none; --anchor: -43%;
+  }
+  .cafe-board [data-item="counter"] .fixture-command { --name-top: -5%; min-height: 28px; }
+  .kitchen-board.fridge-open [data-item="fridge"] {
+    width: var(--shelf-size); height: var(--shelf-size); --anchor: -43%;
+  }
+  .kitchen-board .art-pantry { height: var(--shelf-size); }
+  .kitchen-board [data-item="pantry"] .fixture-command { left: 79%; --name-top: 0%; }
+  .kitchen-board.fridge-open #kitchen-controls { width: min(250px,calc(100% - 10px)); max-height: 60%; }
+  .fridge-panel { margin-bottom: 0; }
+  .fridge-panel p { margin: 0 0 5px; font-size: .85rem; }
+  [data-item="stage-bar"] .fixture-command { --name-top: -18%; }
+  .stage-board .sprite[data-item="rack"] {
+    width: min(calc(var(--size) * 1.5), 33dvh, 26%); max-width: none;
+    transform: translate(-50%,-68%);
+  }
+  .home-board .sprite[data-item="bath"] {
+    width: min(calc(var(--size) * 1.5), 33dvh, 28%); max-width: none;
+    transform: translate(-50%,-68%);
+  }
   .room-head { padding: 1px 2px 5px; }
   .room-head h2 { font-size: 1.25rem; }
   .room-head #feedback { font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (orientation: landscape) and (max-height: 470px) {
+  .home-board .sprite[data-item="bath"] { width: min(calc(var(--size) * 1.5), 24dvh, 28%); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }

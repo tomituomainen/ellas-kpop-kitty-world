@@ -1,5 +1,59 @@
 # Edistyminen
 
+## 28.12.2026 · Ellan vaaleat hiukset
+
+Ellan hahmon yhteinen hiusväri on lämpimän vaalea. Lint, 191 tila- ja sääntötestiä, tuotantokooste sekä neljä vaatekaapin ja keikkasalin selaintestiä läpäisivät. Kodin viimeistelytesti pysähtyi lahjan korostukseen työpöydällä ja pesun lähimerkkiin Android-emulaatiossa. [Vaatekaapin ja vaaterekin kuvakaappaukset](../test-results/ellan-vaaleat-hiukset/)
+
+## 28.12.2026 · Tarjoilupaikan keltainen laatikko
+
+Asiakkaan kattauksen vieressä näkynyt keltainen kuvake poistettiin. Puhtaan paikan tunnistaa lautasesta ja mukista. Toimiva tarjoilukohde näkyy ✓-merkillä valinnan ja vedon aikana, ja murut näkyvät siivoukseen asti.
+
+Lint, 191 tila- ja sääntötestiä, tuotantokooste ja yhdeksän kohdennettua selaintestiä läpäisivät. Kahvilan kattaus, tarjoilu ja siivous tarkistettiin työpöydällä sekä Androidin pysty- ja vaakaemulaatiossa. Kodin ja keikkasalin vierailut läpäisivät työpöydän ja Androidin vaakaemulaation testit. [Kuvakaappaukset](../test-results/tarjoilupaikan-kuvake/) · [Android pystyssä](../test-results/tarjoilupaikan-kuvake-pysty/)
+
+## 28.12.2026 · Kahvilan minuutit ja kellon nollaus
+
+Kahvilan asiakas lähtee minuutti saapumisestaan tai minuutti viimeisestä annoksesta. Ajastin säilyy, kun asiakas vaihtaa tuolia tai siirtyy lattialle. Puhelimella kutsutulla vieraalla ei ole asiakasajastinta. Kellon nollaus vaihtaa Web Workerin ja aloittaa uuden pelin ajan kello 06.00. [Kahvilan säännöt](room-rules/cafe.md) · [Kellon story](stories/18-vuorokausi-tallennus-ja-varmennus.md)
+
+Lint, 191 tila- ja sääntötestiä sekä tuotantokooste läpäisivät. Kohdennetut kahvila- ja kellotestit läpäisivät työpöydällä ja Androidin vaakaemulaatiossa. Kahvilatesti läpäisi myös Androidin pystyemulaatiossa. Aidolla kellolla Sumi poistui 60,23 sekunnissa, Nova saapui ja puhelimella kutsuttu Aava jäi. [Kahvilan kuvakaappaukset](../test-results/kahvilan-minuuttiajastus/) · [Kellon kuvakaappaukset](../test-results/kellon-nollaus/)
+
+## 28.12.2026 · Vieraiden saapuminen
+
+[Story 23:n pelipalaute](stories/23-kahvilan-avaaminen-ja-vieraat.md#pelipalaute--vieraat-saapuvat-kutsusta) korjaa asiakkaan siirtymisen kahvilasta keittiöön. Ihmisvieraat aloittavat huoneiden ulkopuolella ja saapuvat puhelimella kutsuttaessa tai avoimen kahvilan asiakkaiksi. Poistuvat vieraat siirtyvät huoneiden ulkopuolelle kannettavineen. Tallenneversio 3 säilyttää kalusteisiin sijoitetut vieraat ja aktiiviset asiakkaat. Vanhan tallenteen muut ihmisvieraat ovat taas kutsuttavissa puhelimella.
+
+Lint, 190 tila- ja sääntötestiä sekä tuotantokooste läpäisivät. Tilatestit kattavat vanhaan tallenteeseen keittiöön päätyneen Sumin, käynnissä olevan asiakaskäynnin säilymisen ja vieraan kutsumisen uudelleen.
+
+Playwrightin 14 kohdennettua testiä läpäisivät työpöydällä ja Androidin vaakaemulaatiossa. Testeissä kahvila vaihtoi asiakasta Ellan ollessa keittiössä. Hyvästely, puhelimella kutsuminen, saapumisliike, vähennetty liike ja offline-uudelleenlataus tarkistettiin. [Kuvakaappaukset](../test-results/vieraiden-saapuminen-varmennus/)
+
+## 28.12.2026 · Resepti-ikkunan valmistumisviesti
+
+Resepti-ikkuna kertoo valmistuneen annoksen nimen ja sijainnin neljän sekunnin ajan ja sulkeutuu sitten. Pöydän ollessa täynnä viesti kertoo annoksen löytyvän lattialta. Viesti väistyy myös, jos pelaaja sulkee ohjeen, siirtää annosta tai vaihtaa reseptiä ennen ajastimen päättymistä. Uusin muutos jäi käyttäjän manuaaliseen testaukseen.
+
+## 28.12.2026 · Valmiit keittiöannokset
+
+[Story 13](stories/13-keittion-vapaa-leikki.md) näyttää onnistuneesta valmistuksesta **Valmis!**-palautteen ja sulkee reseptiohjeen. Annos siirtyy samassa astiassa työtasolle tai vapaaseen kohtaan lattialle. Jos paikkaa ei löydy, ohje pysyy auki ja ainekset säilyvät. Aiemman tallenteen valmis annos siirtyy laitteen ottopaikalta tarjolle, kun sille löytyy paikka.
+
+Lint, 189 tila- ja sääntötestiä sekä tuotantokooste läpäisivät. Tilatestit kattavat täyden työtason, vapaan lattian annospaikan ja tilanteen, jossa myös annospaikat ovat täynnä. Kaikki kolme reseptiä ja keittiön siivousskenaario läpäisivät työpöytä-Chromessa ja Androidin vaakaemulaatiossa. [Reseptit ja kuvakaappaukset](../test-results/keittio-valmis-reseptit/) · [Siivous ja tarjoilu kissalle](../test-results/keittio-valmis-toimitus/).
+
+## 28.12.2026 · Puhelimen ja iPadin vaakasovitus
+
+[Story 25](stories/25-mobiilipelin-kaytettavyys.md#puhelimen-ja-ipadin-vaakasovitus) siirtää matalassa vaakanäkymässä pienemmän vitriinin oikeaan laitaan ja suurentaa pöytää. Keittiön astioita kasvatettiin ja siivousvälineiden kokoa tasattiin. Hahmojen aloituspaikkoja ja toimintotekstejä väljennettiin, ja asiakkaiden astioihin voi osua istuvan hahmon vierestä. Kodin vaatekaapin esikatselu ja asuvalinnat mahtuvat samaan näkymään.
+
+Vaakasovituksessa käytettiin Chromen iPhone SE ‑profiileja 568 × 320 ja 667 × 375 sekä iPad-profiilia 1024 × 768. Testi tarkistaa kaikkien huoneiden alkutilan, tekstirajat, keittiön hyllyt ja avatun jääkaapin sekä vaatekaapin. [Vaakatesti](../tests/landscape.e2e.ts) · [Kuvakaappaukset](../test-results/vaaka-ios-ipad/). Fyysisten laitteiden validointi jää käyttäjälle.
+
+Lint, 187 tila- ja sääntötestiä sekä tuotantokooste läpäisivät. Kohdennetussa selainajossa läpäisi 18 testiä ja neljä ohitettiin selainprofiilin mukaan. Ajo kattoi myös Androidin vaakanäkymän ja kosketuksen. [Pelitoimintojen tarkistus](../test-results/vaaka-valmis/).
+
+## 28.12.2026 · Kahvilan asettelu ja kahvilammikko
+
+Ulko-ovi siirtyi vasemmalle ennen WC:tä, ja asiakkaiden saapumis- ja poistumisliike seuraa ovea. Kissanpeti on vasemmalla etualalla, ruokakupin aloituspaikka on pöydän edessä ja seinäkyltti on ylempänä. Kahvin kaadosta syntyy 30 %:n todennäköisyydellä yksi siivottava lammikko ruokakupin aloituspaikan viereen, jos lattialla ei ole jo lammikkoa. Vanhoista tallenteista poistuu alkuperäinen oletuslammikko. [Story 25](stories/25-mobiilipelin-kaytettavyys.md#kahvilan-asettelu-ja-kahvilammikko)
+
+`npm.cmd run lint`, `npm.cmd run build` ja 187 tila- ja sääntötestiä läpäisivät. Tilatestit käännettiin komennolla `node node_modules/typescript/bin/tsc -p tsconfig.test.json` ja ajettiin ilman testiprosessien eristystä. Käyttöliittymätestaus jää käyttäjälle.
+
+## 28.12.2026 · Vaakapuhelimen kohteiden suurennus
+
+[Story 25](stories/25-mobiilipelin-kaytettavyys.md#vaakapuhelimen-kohteiden-koko) suurentaa kahvilan pöytää ja vitriinin tavaroita, keittiön jääkaappia ja hyllyillä olevia tavaroita, keikkasalin vaaterekkiä sekä kodin käsienpesuallasta. Vitriinin, jääkaapin ja tarvikehyllyn hyllyvälit sovitettiin tavaroiden ja niiden kosketusalueiden kokoon. Kahvilan seinäkyltti siirrettiin vitriinin tieltä.
+
+`npm.cmd run lint` ja `npm.cmd run build` läpäisivät. Windowsin sandbox esti oletusajon testialiprosessin, joten 185 tila- ja sääntötestiä ajettiin onnistuneesti komennolla `node --experimental-test-isolation=none --test .delivery-cache/unit/tests/state.test.js`. Sovitus tarkistettiin mitoista ja SVG-koordinaateista. Käyttöliittymän manuaalitestaus jää käyttäjälle.
+
 ## 27.12.2026 · Mobiilipelin kosketus ja päivitys
 
 Tyhjästä pelialueesta painaminen liikuttaa Ellaa; hahmon tai tavaran painaminen jatkaa kohteen valintaa ja vetoa. Reittinuolen pito kävelyttää Ellaa reitin suuntaan. Hahmojen päällekkäisyysjärjestys on Ella, muut ihmiset, kissat ja tavarat; kannettava tavara jää kantajansa päälle. Valitun kohteen nimirivi ja Peru valinta -teksti poistettiin. Huoneen nimi ja tilaviesti siirrettiin yläreunan painikeriville, ja vaakatilan pelialuetta kasvatettiin.

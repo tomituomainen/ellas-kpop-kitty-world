@@ -41,6 +41,7 @@ test('Lahja löytyy oikealta etualalta ja hiiren uusi paikka säilyy', () => {
 test('Kodin vapaa leikki säilyttää unipäivän ja kirjan sivun sekä lopettaa tempun liikuttaessa', () => {
   const game = newGame();
   enterRoom(game,'home');
+  assert.ok(invite(game,'nova').changed);
   assert.ok(drag(game,'nova','bed').changed);
   const start = {...at(game,'ella')};
   assert.equal(playAtHome(game,'bed').text,'Sänky on varattu.');
@@ -81,6 +82,7 @@ test('Kodin vapaa leikki säilyttää unipäivän ja kirjan sivun sekä lopettaa
 test('Ihmisvieraat voivat tehdä kodin ja keittiön drag-and-drop-toimintoja', () => {
   const home = newGame();
   enterRoom(home,'home');
+  assert.ok(invite(home,'aava').changed);
   assert.ok(drag(home,'aava','home-mat').changed);
   assert.equal(at(home,'aava').pose,'handstand');
   assert.equal(roamVisitors(home,30_000).some(item => item.id === 'aava'),false);
@@ -116,10 +118,9 @@ test('Puhelin kutsuu pysyvällä tunnisteella ja reunanuoli vie kannettavan muka
     assert.deepEqual(game,snapshot);
     if (!at(game,'yarn').parent) assert.ok(drag(game,'yarn','aava').changed);
     const side = index === 3 ? 'left' : 'right';
-    const destination = rooms[index + (side === 'left' ? -1 : 1)].id;
     assert.ok(sayGoodbye(game,'aava',side).changed);
     assert.equal(game.room,room.id);
-    assert.equal(at(game,'yarn').room,destination);
+    assert.equal(at(game,'yarn').room,'away');
     assert.equal(at(game,'yarn').parent,'aava');
   }
   assert.equal(game.entities.filter(item => item.def === 'aava').length,1);
@@ -155,15 +156,15 @@ test('Kahvilan asiakkaat saapuvat vain aukioloaikana vapaille puhtaille tuoleill
   assert.equal(at(game,first.guest).pose,'sit');
   assert.equal(advanceCafeTime(game,59_999),undefined);
   const turn = advanceCafeTime(game,1)!;
-  assert.equal(turn.text,'Huonoa palvelua!');
+  assert.equal(turn.text,'Ei tänään herkkuja. Nähdään Ella!');
   assert.equal(turn.cafeMotions?.length,2);
-  assert.equal(at(game,first.guest).room,'kitchen');
+  assert.equal(at(game,first.guest).room,'away');
   assert.notEqual(game.cafeService.visits[0].guest,first.guest);
   assert.deepEqual(game.cafeService.dirty,[]);
   assert.ok(invite(game,'luna').changed);
   assert.equal(drag(game,first.guest,'chair3').changed,false);
   assert.equal(toggleCafe(game).cafeMotions?.length,2);
-  assert.equal(at(game,'luna').room,'kitchen');
+  assert.equal(at(game,'luna').room,'away');
   assert.equal(at(game,'mango').room,'cafe');
   assert.equal(at(game,'ella').parent,'chair');
   assert.equal(advanceCafeTime(game,600_000),undefined);
@@ -203,9 +204,17 @@ test('Pöytään tarjoilu kuluttaa annoksen, jättää murut ja jatkaa vierailua
   assert.deepEqual(game.cafeService.dirty,['chair']);
   advanceCafeTime(game,30_000);
   assert.equal(game.cafeService.visits.length,2);
+  const [,second] = game.cafeService.visits;
+  advanceCafeTime(game,10_000);
   assert.equal(drag(game,'muffin',first.guest).changed,true);
-  assert.equal(first.remaining,30_000);
-  assert.equal(advanceCafeTime(game,30_000)?.text,'Heippa Ella!');
+  assert.equal(first.remaining,60_000);
+  advanceCafeTime(game,49_999);
+  assert.equal(at(game,first.guest).room,'cafe');
+  assert.equal(at(game,second.guest).room,'cafe');
+  const secondDeparture = advanceCafeTime(game,1);
+  assert.equal(secondDeparture?.text,'Ei tänään herkkuja. Nähdään Ella!');
+  assert.equal(at(game,second.guest).room,'away');
+  assert.equal(advanceCafeTime(game,10_000)?.text,'Maistuvat herkut. Kiitos Ella, nähdään!');
   assert.equal(drag(game,'cake','cafe-place-left').text,'Pöytä kaipaa siivousta');
   assert.equal(drag(game,'cafe-cloth','cafe-place-left').text,'Pöytä on puhdas!');
   assert.equal(at(game,'cafe-cloth').parent,'counter');
@@ -223,12 +232,33 @@ test('Asiakkaan kattaukseen voi tarjoilla kahvin ja leivonnaisen kummassa järje
     assert.equal(drag(game,...meals[0]).text,'Hyvää palvelua!');
     advanceCafeTime(game,1000);
     assert.ok(drag(game,...meals[1]).changed);
-    assert.equal(game.cafeService.visits[0].remaining,59_000);
+    assert.equal(game.cafeService.visits[0].remaining,60_000);
     assert.ok(plate.dirty && cup.dirty);
     assert.equal(plate.parent,'cafe-place-left');
     assert.equal(cup.parent,'cafe-place-left');
     assert.ok(decode(JSON.stringify(game)));
   }
+});
+
+test('Kahvilan asiakkaan ajastin säilyy tuolia vaihtaessa ja lattialle siirryttäessä', () => {
+  const game = newGame();
+  assert.ok(invite(game,'aava').changed);
+  assert.ok(drag(game,'aava','chair3').changed);
+  toggleCafe(game);
+  const [visit] = game.cafeService.visits;
+  assert.ok(drag(game,visit.guest,'chair2').changed);
+  assert.equal(visit.chair,'chair2');
+  assert.ok(children(game,'cafe-place-right','setting').length);
+  advanceCafeTime(game,20_000);
+  assert.ok(drag(game,visit.guest,'door').changed);
+  assert.equal(visit.chair,undefined);
+  assert.equal(visit.remaining,40_000);
+  const restored = decode(JSON.stringify(game))!;
+  assert.equal(advanceCafeTime(restored,40_000)?.text,'Ei tänään herkkuja. Nähdään Ella!');
+  assert.equal(at(restored,visit.guest).room,'away');
+  assert.equal(at(restored,'aava').room,'cafe');
+  assert.equal(at(restored,'aava').parent,'chair3');
+  assert.equal(restored.cafeService.visits[0].chair,'chair');
 });
 
 test('Astianpesukone säilyttää kuorman ja tyhjentää vain vapaisiin vitriinipaikkoihin mahtuvat astiat', () => {
@@ -282,9 +312,44 @@ test('Kahvilan ovesta poistuva asiakas vie kannettavan tavaran ja vapauttaa tuol
   assert.ok(drag(game,'yarn',guest).changed);
   const farewell = drag(game,guest,'cafe-entrance');
   assert.equal(farewell.cafeMotions?.[0].leaves,true);
-  assert.equal(at(game,'yarn').room,'kitchen');
+  assert.equal(at(game,'yarn').room,'away');
   assert.equal(game.cafeOpen,true);
   assert.equal(game.cafeService.visits.length,0);
+});
+
+test('Kahvin kaataminen voi jättää yhden siivottavan lammikon ruokakupin kummallekin puolelle', () => {
+  for (const [roll,spillX] of [[.10,37],[.29,53],[.30,undefined]] as const) {
+    const game = newGame();
+    assert.equal(find(game,'spill'),undefined);
+    assert.ok(assessDrop(game,'pot','cup').allowed);
+    assert.equal(find(game,'spill'),undefined);
+    assert.ok(drop(game,'pot',50,50,'cup',undefined,() => roll).changed);
+    assert.equal(at(game,'cup').fill,'coffee');
+    assert.equal(find(game,'spill')?.x,spillX);
+    if (spillX === undefined) continue;
+    assert.equal(at(game,'spill').y,at(game,'floor-bowl').y);
+    const restored = decode(JSON.stringify(game))!;
+    assert.equal(at(restored,'spill').x,spillX);
+    assert.equal(drop(restored,'pot',50,50,'cup',undefined,() => 0).changed,false);
+    assert.ok(drag(restored,'cafe-cloth','spill').changed);
+    assert.equal(find(restored,'spill'),undefined);
+  }
+});
+
+test('Avaaminen siirtää vanhat kahvilakalusteet ja poistaa vanhan oletuslammikon', () => {
+  const game = newGame();
+  for (const [id,x,y] of [['cafe-entrance',93,36],['door',10,35],['tree',26,44],['petbed',85,67],['floor-bowl',9,91]] as const) {
+    Object.assign(at(game,id),{x,y});
+  }
+  game.entities.push({id:'spill',def:'spill',room:'cafe',x:45,y:86});
+  const restored = decode(JSON.stringify(game))!;
+  assert.equal(at(restored,'cafe-entrance').x,9);
+  assert.equal(at(restored,'door').x,22);
+  assert.equal(at(restored,'petbed').y,86);
+  assert.equal(at(restored,'floor-bowl').x,45);
+  assert.equal(find(restored,'spill'),undefined);
+  at(restored,'floor-bowl').x = 65;
+  assert.equal(at(decode(JSON.stringify(restored))!,'floor-bowl').x,65);
 });
 
 test('Aiempi avoin kahvilatallenne saa astianpesukoneen ja kattauksen', () => {
@@ -310,7 +375,7 @@ test('Kahvilan tallenne jatkaa vierailua ja Ellan nukkumaanmeno sulkee kahvilan'
   enterRoom(restored,'home');
   assert.ok(useRoomAction(restored,'bed').changed);
   assert.equal(restored.cafeOpen,false);
-  assert.equal(at(restored,visit.guest).room,'kitchen');
+  assert.equal(at(restored,visit.guest).room,'away');
   assert.deepEqual(restored.cafeService.dirty,['chair']);
   const legacy = {...game,cafeService:undefined,entities:game.entities.filter(item =>
     !['chair3','cafe-cloth','cafe-place-left','cafe-place-right','cafe-place-back'].includes(item.id))};
@@ -329,8 +394,24 @@ test('Puhelimella toiseen huoneeseen kutsuttu asiakas poistuu kahvilan kierrosta
   assert.ok(invite(game,guest).changed);
   assert.deepEqual(game.cafeService.visits,[]);
   assert.ok(decode(JSON.stringify(game)));
-  advanceCafeTime(game,60_000);
+  advanceCafeTime(game,180_000);
   assert.equal(at(game,guest).room,'home');
+});
+
+test('Vanha tallenne siirtää keittiöön päätyneen vieraan pois ja säilyttää aktiivisen asiakkaan', () => {
+  const game = newGame();
+  enterRoom(game,'kitchen');
+  assert.ok(invite(game,'sumi').changed);
+  enterRoom(game,'cafe');
+  toggleCafe(game);
+  const [visit] = game.cafeService.visits;
+  enterRoom(game,'kitchen');
+  const restored = decode(JSON.stringify({...game,version:2}))!;
+  assert.equal(at(restored,'sumi').room,'away');
+  assert.equal(at(restored,visit.guest).room,'cafe');
+  assert.deepEqual(restored.cafeService.visits,game.cafeService.visits);
+  assert.ok(invite(restored,'sumi').changed);
+  assert.equal(at(decode(JSON.stringify(restored))!,'sumi').room,'kitchen');
 });
 
 test('Vieraiden liike jakautuu, kääntyy ja suojaa varatut paikat', () => {
@@ -365,7 +446,7 @@ test('Vieraiden liike jakautuu, kääntyy ja suojaa varatut paikat', () => {
   const legacy = structuredClone(game);
   for (const item of legacy.entities) delete item.roam;
   const restored = decode(JSON.stringify(legacy))!;
-  assert.ok(visitors(restored).every(item => item.roam !== undefined));
+  assert.ok(visitors(restored).filter(item => item.room !== 'away').every(item => item.roam !== undefined));
   assert.equal(at(restored,'mango').pose,'sleep');
 });
 
@@ -383,6 +464,7 @@ test('Puhelinkutsu etsii vapaan paikan myös huoneen toiselta puolelta', () => {
 test('Tallennemigraatio poistaa seinäpuhelimen ja vierailuovet', () => {
   const game = newGame();
   enterRoom(game,'home');
+  assert.ok(invite(game,'aava').changed);
   assert.ok(drag(game,'mouse','aava').changed);
   const legacy = [
     {id:'exit',def:'exit',room:'cafe',x:8,y:68},
@@ -393,7 +475,10 @@ test('Tallennemigraatio poistaa seinäpuhelimen ja vierailuovet', () => {
   const raw = JSON.stringify({...game,version:1,phase:0,slept:false,dayElapsed:undefined,
     room:'cafe',entities:[...game.entities,...legacy]});
   const restored = readSave({getItem: () => raw}).game;
-  assert.deepEqual(restored,JSON.parse(JSON.stringify(game)));
+  assert.equal(at(restored,'aava').room,'away');
+  assert.equal(at(restored,'mouse').parent,'aava');
+  assert.equal(at(restored,'mouse').room,'away');
+  for (const {id} of legacy) assert.equal(find(restored,id),undefined);
 });
 
 test('Vanha koti vaihtuu risti-nollaan ja vaatteet sekä hygieniavälineet toimivat', () => {
@@ -548,10 +633,42 @@ test('Kaikki kolme reseptiä toimivat ja virheellinen resepti ei kuluta aineksia
       assert.equal(cook(game,at(game,recipe.device)).changed,def === recipe.ingredients.at(-1));
     }
     assert.equal(at(game,vessel.id).fill,recipe.output);
-    assert.equal(at(game,vessel.id).link,'output');
+    assert.equal(at(game,vessel.id).link,'surface');
+    assert.equal(at(game,vessel.id).parent,'worktop');
     assert.equal(cook(game,at(game,recipe.device)).changed,false);
     assert.equal(decode(JSON.stringify(game))?.entities.find(item => item.id === vessel.id)?.fill,recipe.output);
   }
+});
+
+test('Annokselle etsitään vapaa paikka ennen ainesten käyttämistä', () => {
+  const game = newGame();
+  enterRoom(game,'kitchen');
+  for (const id of ['milk','berry','cocoa','glass']) assert.ok(drag(game,id,'worktop').changed);
+  for (const id of ['dough','kitchen-plate']) assert.ok(drag(game,id,'oven').changed);
+  const obstacles = [12,25,68,80].map((x,index) => ({
+    id:'floor-cup-'+index, def:'cup' as const, room:'kitchen' as const, x, y:88,
+  }));
+  game.entities.push(...obstacles);
+  const full = structuredClone(game);
+  assert.equal(cook(game,at(game,'oven')).changed,false);
+  assert.deepEqual(game,full);
+  game.entities = game.entities.filter(item => item !== obstacles[2]);
+  assert.equal(cook(game,at(game,'oven')).text,'Valmis!');
+  const dish = at(game,'kitchen-plate');
+  assert.equal(dish.fill,'cookies');
+  assert.equal(dish.parent,undefined);
+  assert.equal(dish.x,68);
+  assert.equal(children(game,'worktop','surface').length,4);
+});
+
+test('Vanha laitteen ottopaikalle tallennettu annos löytyy uudelleen työtasolta', () => {
+  const game = newGame();
+  enterRoom(game,'kitchen');
+  const dish = at(game,'kitchen-plate');
+  Object.assign(dish,{parent:'oven',link:'output',fill:'cookies',x:37,y:45});
+  delete dish.slot;
+  const restored = readSave({getItem: () => JSON.stringify(game)}).game;
+  assert.deepEqual(at(restored,dish.id),{...dish,parent:'worktop',link:'surface',slot:1,x:48,y:78});
 });
 
 test('Jääkaappitarvikkeet täydentyvät jääkaappiin ja astiat sekä kaakao pysyvät hyllyllä', () => {
@@ -865,7 +982,7 @@ test('Kuusi vanhaa kellovaihetta ja kesken vaiheen tallennettu peliaika palautuv
   for (const [phase,expected] of [0,1,1,2,2,3].entries()) {
     const raw = JSON.stringify({...game,version:1,phase,slept:true,dayElapsed:undefined});
     const restored = readSave({getItem: () => raw}).game;
-    assert.equal(restored.version,2);
+    assert.equal(restored.version,3);
     assert.equal(restored.day,7);
     assert.equal(restored.dayElapsed,expected * PHASE_DURATION);
     assert.equal(restored.room,'home');
@@ -943,8 +1060,9 @@ test('Mikrofoni tarttuu kissaan, kulkee mukana ja irtoaa vedettäessä', () => {
   assert.equal(at(saved,'mic').parent,'disco');
   assert.equal(tap(saved,at(saved,'disco')).effect,'sing');
   assert.ok(sayGoodbye(saved,'disco','right').changed);
-  assert.equal(at(saved,'mic').room,'home');
+  assert.equal(at(saved,'mic').room,'away');
   enterRoom(saved,'home');
+  assert.ok(invite(saved,'disco').changed);
   assert.ok(drop(saved,'mic',60,75).changed);
   assert.equal(at(saved,'mic').parent,undefined);
   assert.match(tap(saved,at(saved,'disco')).text,/kehrää/);
@@ -959,7 +1077,7 @@ test('Vanha tallenne saa keikkasalin varusteet ja hattu seuraa Ellaa huoneesta t
   enterRoom(game,'stage');
   assert.equal(at(game,'stage-switch').def,'stageSwitch');
   assert.equal(find(game,'stage-exit'),undefined);
-  assert.equal(at(game,'nova').room,'home');
+  assert.equal(at(game,'nova').room,'away');
   assert.equal(at(game,'heart-show').parent,'rack');
   assert.ok(returnCostume(game,'outfit').changed);
   assert.equal(costumeOnElla(game,'outfit'),'casual');
@@ -1043,7 +1161,7 @@ test('Vitriini näyttää täydennetyt ja sinne laitetut tavarat samoilla hyllyi
   assert.equal(find(game,'coffee'),undefined);
   assert.deepEqual(children(game,'counter','display').map(item => item.def),
     ['cloth','cake','muffin','catfood','pot','cup','plate','bowl']);
-  assert.deepEqual(at(game,'floor-bowl'), {id:'floor-bowl',def:'bowl',room:'cafe',x:9,y:91,size:undefined});
+  assert.deepEqual(at(game,'floor-bowl'), {id:'floor-bowl',def:'bowl',room:'cafe',x:45,y:86,size:undefined});
   assert.equal(game.entities.filter(item => item.room === 'cafe' && catalog[item.def].kind === 'cat').length,2);
   assert.notEqual(at(game,'apron').room,'cafe');
   assert.equal(at(game,'bowl').parent,'counter');

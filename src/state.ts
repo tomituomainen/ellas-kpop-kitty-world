@@ -1,6 +1,6 @@
 import { aavaHome, cafeCloth, cafeClothSlot, cafeDisplay, cafeFixtures, cafeFloor, cafePlaces, cafeSlots, cafeWcReturn, catalog, definition, floorWalk, fridgePickup, homeBed, homeClothes, homeFixtures, homeGift, kitchenCrumbs, kitchenDisplay, kitchenFixtures, kitchenFridgeStock, kitchenPaper, kitchenSpill, kitchenToolShelf, novaHome, phases, recipes, rooms, spawns, stageLights, stageProps, stageWardrobe, toothpasteHome, walkRooms } from './content.js';
 import type { Def, Kind, KitchenMeal, Room, Spawn, StageLight, WalkLevel } from './content.js';
-import { cafeDishes, cafeDishwasher } from './content.js';
+import { cafeDishes, cafeDishwasher, cafeFloorBowl } from './content.js';
 import { emptyTicBoard, validTicBoard } from './tic.js';
 import type { TicCell } from './tic.js';
 
@@ -10,18 +10,18 @@ const fills: Record<Fill, Def> = { coffee: 'cup', catfood: 'bowl', water: 'glass
 type HomePose = 'read' | 'handstand' | 'swing';
 const homePoses: readonly HomePose[] = ['read','handstand','swing'];
 export type Entity = {
-  id: string; def: Def; room: Room; x: number; y: number; size?: number;
+  id: string; def: Def; room: Room | 'away'; x: number; y: number; size?: number;
   parent?: string; link?: Link; slot?: number; fill?: Fill;
   roam?: -1 | 0 | 1;
   outfit?: Def; dirty?: boolean; pasted?: true; pose?: 'sleep' | 'sit' | 'play' | 'wash' | 'teeth' | HomePose;
 };
 type CafeChair = typeof cafePlaces[number]['chair'];
-type CafeVisit = { guest: string; chair: CafeChair; remaining: number; served: boolean };
+type CafeVisit = { guest: string; chair?: CafeChair; remaining: number; served: boolean };
 type CafeService = { next: number; nextGuest: number; visits: CafeVisit[]; dirty: CafeChair[] };
 const CAFE_MINUTE = 60_000;
 const newCafeService = (): CafeService => ({ next: CAFE_MINUTE, nextGuest: 0, visits: [], dirty: [] });
 export type Game = {
-  version: 2; room: Room; day: number; dayElapsed: number; serial: number; entities: Entity[];
+  version: 3; room: Room; day: number; dayElapsed: number; serial: number; entities: Entity[];
   cafeOpen: boolean; cafeService: CafeService; concert: boolean; lights: StageLight; effect: boolean; muted: boolean;
   volume: number; birthday: number; found: boolean;
   bookPage: number; homeLayout: 2; ticBoard: TicCell[];
@@ -52,7 +52,11 @@ export function fillingPair(first: Entity, second: Entity) {
     return { supply, vessel, fill: 'catfood' as const };
   }
 }
-export const find = (game: Game, id: string) => game.entities.find(item => item.id === id);
+export function find(game: Game, id: 'ella'): (Entity & {room: Room}) | undefined;
+export function find(game: Game, id: string): Entity | undefined;
+export function find(game: Game, id: string) {
+  return game.entities.find(item => item.id === id);
+}
 export const children = (game: Game, id: string, link?: Link) =>
   game.entities.filter(item => item.parent === id && (!link || item.link === link));
 export const wornCostume = (game: Game, kind: CostumeKind) =>
@@ -91,11 +95,11 @@ export function wearFromHomeCabinet(game: Game, item: Entity): Result {
 
 export function newGame(): Game {
   const game: Game = {
-    version: 2, room: 'cafe', day: 1, dayElapsed: 0, serial: 0, cafeOpen: false, cafeService: newCafeService(), concert: false,
+    version: 3, room: 'cafe', day: 1, dayElapsed: 0, serial: 0, cafeOpen: false, cafeService: newCafeService(), concert: false,
     lights: 'white', effect: false, muted: false, volume: .55, birthday: 0, found: false,
     bookPage: 0, homeLayout: 2, ticBoard: emptyTicBoard(),
     entities: spawns.map(([id, def, room, x, y, size]) => ({
-      id, def, room, x, y, size,
+      id, def, room: id !== 'ella' && definition(def).kind === 'person' ? 'away' : room, x, y, size,
       ...(definition(def).kind === 'person' ? { outfit: outfitFor(def) } : {}),
     })),
   };
@@ -146,10 +150,10 @@ function detach(item: Entity) {
   delete item.pose;
 }
 
-function updateRoom(game: Game, item: Entity, room: Room) {
+function updateRoom(game: Game, item: Entity, room: Entity['room']) {
   const entering = item.room !== room;
   item.room = room;
-  if (entering && isVisitor(item)) chooseRoaming(game,item);
+  if (entering && room !== 'away' && isVisitor(item)) chooseRoaming(game,item);
   for (const child of children(game, item.id)) updateRoom(game, child, room);
 }
 
@@ -180,7 +184,7 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 export const WALK_ROUTE_EDGE = 8;
 
 export function walkLevel(ella: Entity): WalkLevel {
-  return ella.parent === 'platform' || (!ella.parent && ella.y === walkRooms[ella.room].back.y) ? 'back' : 'front';
+  return ella.parent === 'platform' || (!ella.parent && ella.room !== 'away' && ella.y === walkRooms[ella.room].back.y) ? 'back' : 'front';
 }
 
 export const stageSeatX = (stage: Entity, index: number) => stage.x - 16 + index * 8;
@@ -192,16 +196,15 @@ function walkOrigin(game: Game, ella: Entity) {
 
 function placeOnWalk(ella: Entity, level: WalkLevel, x: number) {
   ella.x = x;
-  ella.y = level === 'front' ? floorWalk.y : walkRooms[ella.room].back.y;
+  ella.y = level === 'front' || ella.room === 'away' ? floorWalk.y : walkRooms[ella.room].back.y;
 }
 
 function backSpan(room: Room, x: number) {
   return walkRooms[room].back.spans.find(span => span.left <= x && x <= span.right);
 }
 
-const roomIndex = (room: Room) => rooms.findIndex(entry => entry.id === room);
+const roomIndex = (room: Entity['room']) => rooms.findIndex(entry => entry.id === room);
 const sideStep = (side: Side) => side === 'left' ? -1 : 1;
-const opposite = (side: Side): Side => side === 'left' ? 'right' : 'left';
 export const neighborRoom = (room: Room, side: Side) => rooms[roomIndex(room) + sideStep(side)];
 
 export function followRoute(game: Game, side: Side, selected?: string) {
@@ -381,20 +384,24 @@ export function assessDrop(game: Game, id: string, targetId?: string, x = 0, y =
   return placement.allowed ? { allowed: true as const, hint: placement.hint, slot: placement.slot } : placement;
 }
 
-export function drop(game: Game, id: string, x: number, y: number, targetId?: string, slots?: number[]): Result {
-  const placement = planDrop(game, id, x, y, targetId, slots);
+export function drop(game: Game, id: string, x: number, y: number, targetId?: string, slots?: number[], random = Math.random): Result {
+  const placement = planDrop(game, id, x, y, targetId, slots, random);
   if (!placement.allowed) return no(placement.reason);
   const result = placement.apply();
   const moved = game.cafeService.visits.find(visit => visit.guest === id);
-  if (moved && find(game,id)?.parent !== moved.chair) endCafeVisit(game,id);
+  if (moved) {
+    const chair = customerChair(find(game,id)!);
+    if (chair !== moved.chair) {
+      moved.chair = chair;
+      if (chair) setCafeDishes(game,chair);
+    }
+  }
   const served = result.effect === 'serve' && game.cafeService.visits.find(visit => visit.guest === result.reaction);
   if (served) {
-    if (!game.cafeService.dirty.includes(served.chair)) game.cafeService.dirty.push(served.chair);
-    if (!served.served) {
-      served.served = true;
-      served.remaining = CAFE_MINUTE;
-      result.text = 'Hyvää palvelua!';
-    }
+    if (served.chair && !game.cafeService.dirty.includes(served.chair)) game.cafeService.dirty.push(served.chair);
+    if (!served.served) result.text = 'Hyvää palvelua!';
+    served.served = true;
+    served.remaining = CAFE_MINUTE;
   }
   return result;
 }
@@ -437,13 +444,16 @@ export function takeStored(game: Game, parent: Entity, item: Entity): Result {
   return drop(game, item.id, Math.min(parent.x+8,92), Math.min(parent.y+13,86));
 }
 
-function freeKitchenSpot(game: Game, item: Entity, x: number, y: number) {
-  const spots = [54, 65, 76, 86].flatMap(row =>
-    [10, 21, 32, 43, 54, 65, 76, 87].map(column => ({x:column,y:row})));
+const kitchenFloorSpots = [54, 65, 76, 86].flatMap(row =>
+  [10, 21, 32, 43, 54, 65, 76, 87].map(column => ({x:column,y:row})));
+const kitchenServingSpots = [84, 92].flatMap(row =>
+  [12, 25, 68, 80].map(column => ({x:column,y:row})));
+
+function freeKitchenSpot(game: Game, item: Entity, x: number, y: number, spots = kitchenFloorSpots, clearance = 8) {
   const neighbors = game.entities.filter(other =>
     other !== item && other.room === 'kitchen' && !other.parent && canMove(other));
-  return spots.sort((a,b) => Math.hypot(a.x-x,a.y-y) - Math.hypot(b.x-x,b.y-y))
-    .find(spot => neighbors.every(other => Math.hypot(spot.x-other.x,spot.y-other.y) >= 8));
+  return [...spots].sort((a,b) => Math.hypot(a.x-x,a.y-y) - Math.hypot(b.x-x,b.y-y))
+    .find(spot => neighbors.every(other => Math.hypot(spot.x-other.x,spot.y-other.y) >= clearance));
 }
 
 export function takeKitchenInput(game: Game, item: Entity): Result {
@@ -495,7 +505,7 @@ export function operateDishwasher(game: Game, action: 'start' | 'empty'): Result
 function serveCafeSetting(game: Game, dish: Entity, fallback: Result): Result {
   if (dish.link !== 'setting') return fallback;
   const place = cafePlaces.find(place => place.target === dish.parent);
-  const visit = game.cafeService.visits.find(visit => visit.chair === place?.chair);
+  const visit = place && game.cafeService.visits.find(visit => visit.chair === place.chair);
   if (!visit) return fallback;
   const placement = planDrop(game,dish.id,0,0,visit.guest);
   return placement.allowed ? placement.apply() : fallback;
@@ -520,7 +530,7 @@ function eatDisplay(game: Game, counter: Entity, cat: Entity) {
   return okay(eaten ? 'Voi ei, kaikki herkut menivät!' : 'Ei täällä ollutkaan herkkuja!', cat.id, eaten ? 'case-eat' : 'case', cat.def);
 }
 
-function planDrop(game: Game, id: string, x: number, y: number, targetId?: string, slots?: number[]): Placement {
+function planDrop(game: Game, id: string, x: number, y: number, targetId?: string, slots?: number[], random = Math.random): Placement {
   const item = find(game, id);
   const target = targetId ? find(game, targetId) : undefined;
   if (!item || !canMove(item) || item.room !== game.room || (targetId && !target) ||
@@ -630,6 +640,13 @@ function planDrop(game: Game, id: string, x: number, y: number, targetId?: strin
     return allow(coffee ? 'Kaada kahvia' : 'Täytä ruokakuppi', () => {
       vessel.fill = fill;
       if (!coffee) remove(game, supply);
+      else if (cafe && !find(game,'spill')) {
+        const roll = random();
+        if (roll < .30) {
+          const [, , , bowlX,bowlY] = cafeFloorBowl;
+          add(game,'spill','cafe',bowlX + (roll < .15 ? -8 : 8),bowlY,'spill');
+        }
+      }
       return serveCafeSetting(game,vessel,okay(coffee ? 'Muki täynnä!' : 'Ruoka on valmista!', vessel.id, coffee ? 'pour' : 'feed', supply.def));
     });
   }
@@ -938,6 +955,20 @@ export function recipeSupply(game: Game, def: Def) {
     available.find(item => !item.parent || item.link === 'surface');
 }
 
+function placeKitchenMeal(game: Game, vessel: Entity, device: Entity) {
+  const worktop = find(game,'worktop')!;
+  const slot = slotFor(game,'worktop',vessel,'surface',[1,2,3,0]);
+  if (slot !== undefined) {
+    attach(game,vessel,worktop,'surface');
+    vessel.slot = slot;
+    return true;
+  }
+  const spot = freeKitchenSpot(game,vessel,device.x,92,kitchenServingSpots,12);
+  if (!spot) return false;
+  putOnCafeFloor(vessel,spot.x,spot.y);
+  return true;
+}
+
 export function cook(game: Game, device: Entity): Result {
   const state = recipeState(game, device);
   if (!state || device.room !== game.room || find(game, device.id) !== device) return no();
@@ -946,13 +977,13 @@ export function cook(game: Game, device: Entity): Result {
     return no('Tarvitset vielä ' + state.missing.map(def => definition(def).name.toLowerCase()).join(' ja ') + '.');
   }
   const vessel = state.inputs.find(item => item.def === state.recipe.vessel)!;
+  if (!placeKitchenMeal(game,vessel,device)) return no('Tee ensin tilaa työtasolle tai lattialle.');
   for (const input of state.inputs) {
     if (input !== vessel) remove(game, input);
   }
-  attach(game, vessel, device, 'output');
   vessel.fill = state.recipe.output;
   if (state.recipe.output === 'cookies') addKitchenObject(game,kitchenCrumbs);
-  return okay(definition(state.recipe.output).name + ' on valmis! Tarjoa tai ota mukaan.', vessel.id, 'cook');
+  return okay('Valmis!', vessel.id, 'cook');
 }
 
 function stockKitchen(game: Game, initial = false) {
@@ -1016,13 +1047,13 @@ function chooseRoaming(game: Game, item: Entity) {
 
 function initializeRoaming(game: Game) {
   for (const item of visitors(game)) {
-    if (item.roam === undefined) chooseRoaming(game,item);
+    if (item.room !== 'away' && item.roam === undefined) chooseRoaming(game,item);
   }
 }
 export const canSayGoodbye = (game: Game, item: Entity | undefined) =>
   !!item && item.room === game.room && item.id !== 'ella' && characters.has(itemKind(item));
 
-function visitPoint(game: Game, item: Entity, room: Room, side: Side, allowCrowd: boolean) {
+function visitPoint(game: Game, item: Entity, room: Room, side: Side) {
   const edgeX = (x: number) => side === 'left' ? x : 100-x;
   const preferred = [87,92,79].flatMap(y => [18,28,37,44].map(x => [edgeX(x),y] as const));
   const openFloor = [90,78,94,83,70,64,58].flatMap(y =>
@@ -1039,7 +1070,7 @@ function visitPoint(game: Game, item: Entity, room: Room, side: Side, allowCrowd
       Math.max(Math.abs(x-other.x)/(other.character ? 15 : 8),
         Math.abs(y-other.y)/(other.character ? 14 : 7))));
     if (clearance >= 1) return point;
-    if (allowCrowd && clearance > bestClearance) {
+    if (clearance > bestClearance) {
       best = point;
       bestClearance = clearance;
     }
@@ -1047,36 +1078,29 @@ function visitPoint(game: Game, item: Entity, room: Room, side: Side, allowCrowd
   return best;
 }
 
-function moveVisitor(game: Game, item: Entity, room: Room, point: readonly [number,number]) {
+function moveVisitor(game: Game, item: Entity, room: Entity['room'], point: readonly [number,number] = [item.x,item.y]) {
   detach(item);
   endCafeVisit(game,item.id);
   [item.x,item.y] = point;
   updateRoom(game,item,room);
 }
 
-function arrive(game: Game, item: Entity, allowCrowd: boolean): Result {
-  const side = roomIndex(item.room) < roomIndex(game.room) ? 'left' : 'right';
-  const point = visitPoint(game,item,game.room,side,allowCrowd);
-  if (!point) return no('');
-  moveVisitor(game,item,game.room,point);
-  return { ...okay(definition(item.def).name + ' saapui!'), motion: {id:item.id,edge:side} };
-}
-
 export function invite(game: Game, id: string): Result {
   const item = visitors(game).find(visitor => visitor.id === id);
   if (!item) return no();
   if (item.room === game.room) return no(definition(item.def).name + ' on jo täällä.');
-  const result = arrive(game,item,true);
-  return result.changed ? result : no('Huoneessa ei ole vapaata paikkaa.');
+  const side = item.room !== 'away' && roomIndex(item.room) < roomIndex(game.room) ? 'left' : 'right';
+  const point = visitPoint(game,item,game.room,side);
+  if (!point) return no('Huoneessa ei ole vapaata paikkaa.');
+  moveVisitor(game,item,game.room,point);
+  return { ...okay(definition(item.def).name + ' saapui!'), motion: {id:item.id,edge:side} };
 }
 
 export function sayGoodbye(game: Game, id: string, side: Side): Result {
   const item = find(game,id);
   const neighbor = neighborRoom(game.room,side);
   if (!canSayGoodbye(game,item) || !item || !neighbor) return no();
-  const point = visitPoint(game,item,neighbor.id,opposite(side),true);
-  if (!point) return no('');
-  moveVisitor(game,item,neighbor.id,point);
+  moveVisitor(game,item,'away');
   return { ...okay(definition(item.def).name+' sanoo Ellalle: Hei!'), motion: {id,edge:side,leaves:true} };
 }
 
@@ -1109,13 +1133,16 @@ function endCafeVisit(game: Game, id: string) {
   game.cafeService.visits = game.cafeService.visits.filter(visit => visit.guest !== id);
 }
 
+function customerChair(guest: Entity) {
+  if (guest.link !== 'seat' || guest.pose !== 'sit') return;
+  return cafePlaces.find(place => place.chair === guest.parent)?.chair;
+}
+
 function leaveCafe(game: Game, guest: Entity) {
   for (const cat of children(game,guest.id,'carry').filter(cafeResident)) {
     putOnCafeFloor(cat,guest.x + 8,guest.y + 12);
   }
-  const room = neighborRoom('cafe','right')!.id;
-  const point = visitPoint(game,guest,room,'left',true) ?? [18,87];
-  moveVisitor(game,guest,room,point);
+  moveVisitor(game,guest,'away');
 }
 
 function closeCafe(game: Game): Result {
@@ -1154,7 +1181,7 @@ function seatCafeGuest(game: Game, departing: Set<string>): Result {
   for (let offset = 0; offset < friends.length; offset++) {
     const index = (service.nextGuest + offset) % friends.length;
     const guest = friends[index];
-    if (guest.room === 'cafe' || departing.has(guest.id) || !freeVisitor(guest)) continue;
+    if (guest.room !== 'away' || departing.has(guest.id)) continue;
     attach(game,guest,find(game,place.chair)!,'seat');
     guest.pose = 'sit';
     setCafeDishes(game,place.chair);
@@ -1190,7 +1217,7 @@ export function advanceCafeTime(game: Game, elapsed: number): Result | undefined
       const guest = find(game,visit.guest)!;
       leaveCafe(game,guest);
       departing.add(guest.id);
-      const farewell = visit.served ? 'Heippa Ella!' : 'Huonoa palvelua!';
+      const farewell = visit.served ? 'Maistuvat herkut. Kiitos Ella, nähdään!' : 'Ei tänään herkkuja. Nähdään Ella!';
       motions.push({id:guest.id,edge:'right',leaves:true,farewell});
       text = farewell;
     }
@@ -1279,12 +1306,13 @@ function validCafeService(game: Game) {
   return service && validTime(service.next) && isInt(service.nextGuest) &&
     Array.isArray(service.dirty) && service.dirty.every(validChair) && new Set(service.dirty).size === service.dirty.length &&
     Array.isArray(service.visits) && (game.cafeOpen || !service.visits.length) &&
-    new Set(service.visits.map(visit => visit?.chair)).size === service.visits.length &&
+    new Set(service.visits.map(visit => visit?.guest)).size === service.visits.length &&
     service.visits.every(visit => {
-      if (!visit || !validChair(visit.chair) || !validTime(visit.remaining) || typeof visit.served !== 'boolean') return false;
+      if (!visit || !validTime(visit.remaining) || typeof visit.served !== 'boolean') return false;
       const guest = find(game,visit.guest);
       return guest && guest.id !== 'ella' && itemKind(guest) === 'person' && guest.room === 'cafe' &&
-        guest.parent === visit.chair && guest.link === 'seat' && guest.pose === 'sit';
+        customerChair(guest) === visit.chair &&
+        (!visit.chair || children(game,visit.chair,'seat').length === 1);
     });
 }
 
@@ -1300,7 +1328,8 @@ export function decode(raw: string | null): Game | undefined {
       delete saved.phase;
       delete saved.slept;
     }
-    if (saved.version !== 2) return;
+    const oldGuestRooms = saved.version === 2;
+    if (!oldGuestRooms && saved.version !== 3) return;
     const game = saved as Game & {dominoes?: unknown};
     const oldCafe = game.cafeService === undefined;
     if (oldCafe) {
@@ -1321,7 +1350,8 @@ export function decode(raw: string | null): Game | undefined {
     if (!isInt(game.bookPage) || game.bookPage > 2) return;
     delete game.dominoes;
     game.entities = game.entities.filter(item => !item ||
-      !['exit','stage-exit','home-door','home-phone'].includes(item.id));
+      (!['exit','stage-exit','home-door','home-phone'].includes(item.id) &&
+        !(item.id === 'spill' && item.room === 'cafe' && item.x === 45 && item.y === 86)));
     const oldHome = game.homeLayout !== 2;
     game.homeLayout = 2;
     if (oldHome) {
@@ -1332,7 +1362,7 @@ export function decode(raw: string | null): Game | undefined {
     const ids = new Map<string, Entity>();
     for (const item of game.entities) {
       if (!item || typeof item.id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(item.id) || ids.has(item.id) || !Object.hasOwn(catalog, item.def) ||
-          !roomExists(item.room) || !validCoordinate(item.x) || !validCoordinate(item.y) ||
+          (!roomExists(item.room) && item.room !== 'away') || !validCoordinate(item.x) || !validCoordinate(item.y) ||
           (item.size !== undefined && (!validCoordinate(item.size) || item.size < 5 || item.size > 55)) ||
           (item.roam !== undefined && (!isVisitor(item) || ![-1,0,1].includes(item.roam))) ||
           (item.pose !== undefined && !['sleep','sit','play','wash','teeth',...homePoses].includes(item.pose)) ||
@@ -1354,12 +1384,25 @@ export function decode(raw: string | null): Game | undefined {
       ids.set(id,item);
       game.entities.push(item);
     }
-    if (oldCafe) {
-      for (const id of ['table','chair','chair2']) {
-        const fixture = ids.get(id);
-        const spawn = spawns.find(([key]) => key === id)!;
-        if (!fixture) return;
-        [fixture.x,fixture.y] = [spawn[3],spawn[4]];
+    const cafeLayout = ['cafe-entrance','door','tree','petbed'];
+    if (oldCafe) cafeLayout.push('table','chair','chair2');
+    for (const id of cafeLayout) {
+      const fixture = ids.get(id);
+      const spawn = spawns.find(([key]) => key === id)!;
+      if (!fixture) return;
+      [fixture.x,fixture.y] = [spawn[3],spawn[4]];
+    }
+    const bowl = ids.get(cafeFloorBowl[0]);
+    if (bowl?.room === 'cafe' && !bowl.parent && bowl.x === 9 && bowl.y === 91) {
+      [, , , bowl.x,bowl.y] = cafeFloorBowl;
+    }
+    for (const [id,oldX,oldY] of [
+      ['aava',64,92],['nova',73,72],['luna',68,75],['pippuri',22,84],['disco',51,79],['kitchen-mouse',27,68],['apron',9,63],
+    ] as const) {
+      const item = ids.get(id);
+      const [, , room,x,y] = spawns.find(([key]) => key === id)!;
+      if (item?.room === room && !item.parent && item.x === oldX && item.y === oldY) {
+        [item.x,item.y] = [x,y];
       }
     }
     if (oldHome) {
@@ -1384,7 +1427,7 @@ export function decode(raw: string | null): Game | undefined {
       if (apron?.room === 'home' && apron.def === 'apron' && (!apron.parent || apron.parent === 'cabinet')) {
         detach(apron);
         updateRoom(game,apron,'kitchen');
-        [apron.x,apron.y] = [9,63];
+        [, , , apron.x,apron.y] = spawns.find(([id]) => id === 'apron')!;
       }
       for (const [id,oldX,oldY] of [['pippuri',41,76],['helmi',83,83]] as const) {
         const cat = ids.get(id);
@@ -1398,6 +1441,7 @@ export function decode(raw: string | null): Game | undefined {
     for (const [id,def,room,x,y,size] of [aavaHome,novaHome]) {
       if (ids.has(id)) continue;
       const guest = add(game,def,room,x,y,id);
+      guest.room = 'away';
       guest.size = size;
       ids.set(id,guest);
     }
@@ -1446,7 +1490,10 @@ export function decode(raw: string | null): Game | undefined {
     [, , gift.room,gift.x,gift.y,gift.size] = homeGift;
     const slots = new Set<string>();
     for (const item of ids.values()) {
-      if (!item.parent) continue;
+      if (!item.parent) {
+        if (item.room === 'away' && !isVisitor(item)) return;
+        continue;
+      }
       if (item.link === 'wear') {
         const kind = itemKind(item);
         const key = 'ella:' + kind;
@@ -1491,7 +1538,15 @@ export function decode(raw: string | null): Game | undefined {
       }
     }
     if (!validCafeService(game)) return;
-    if (oldSettings) for (const visit of game.cafeService.visits) setCafeDishes(game,visit.chair);
+    if (oldGuestRooms) {
+      for (const guest of visitors(game).filter(item => itemKind(item) === 'person' && !item.parent)) {
+        moveVisitor(game,guest,'away');
+      }
+    }
+    game.version = 3;
+    if (oldSettings) for (const visit of game.cafeService.visits) {
+      if (visit.chair) setCafeDishes(game,visit.chair);
+    }
     stockCafeCloth(game);
     initializeRoaming(game);
     return game;
@@ -1568,6 +1623,8 @@ function restoreKitchen(game: Game) {
       ((item.id === 'mop' && item.x === 74 && item.y === 81) || (item.id === 'cloth' && item.x === 64 && item.y === 79));
     if (cleaningTool(item.def) && (item.parent === 'fridge' || oldToolPosition)) {
       returnCleaningTool(item);
+    } else if (item.link === 'output') {
+      placeKitchenMeal(game,item,find(game,item.parent!)!);
     } else if (item.link === 'input') {
       const recipe = recipes.find(entry => entry.device === find(game,item.parent!)?.def);
       const key = item.parent + ':' + item.def;

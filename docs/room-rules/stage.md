@@ -26,19 +26,19 @@ Napauta vaaterekkiä. **Pue** pukee valitun asun tai asusteen Ellalle ja **Palau
 | Sääntö | Valmistelu | Toiminto | Sijoitus onnistuu | Tulos |
 | --- | --- | --- | --- | --- |
 | S1 | - | disco > platform | kyllä | {"disco":{"parent":"platform","link":"seat","pose":"sit"}} |
-| S1 | - | sumi > platform | kyllä | {"sumi":{"parent":"platform","link":"seat","pose":"sit"}} |
+| S1 | @sumi | sumi > platform | kyllä | {"sumi":{"parent":"platform","link":"seat","pose":"sit"}} |
 | S1 | @ella | ella > platform | kyllä | {"ella":{"parent":"platform","link":"seat","pose":"sit"}} |
-| S1 | @luna; @mochi; @noki; disco > platform; sumi > platform; tahti > platform; luna > platform; mochi > platform | noki > platform | ei | - |
+| S1 | @luna; @mochi; @noki; @sumi; disco > platform; sumi > platform; tahti > platform; luna > platform; mochi > platform | noki > platform | ei | - |
 | S1 | - | water > platform | ei | - |
-| S2 | - | sumi > bench | kyllä | {"sumi":{"parent":"bench","pose":"sit"}} |
-| S2 | - | sumi > bench2 | kyllä | {"sumi":{"parent":"bench2","pose":"sit"}} |
+| S2 | @sumi | sumi > bench | kyllä | {"sumi":{"parent":"bench","pose":"sit"}} |
+| S2 | @sumi | sumi > bench2 | kyllä | {"sumi":{"parent":"bench2","pose":"sit"}} |
 | S2 | - | disco > bench | ei | - |
 | S3 | - | glitter > rack | kyllä | {"glitter":{"parent":"rack","link":"store"}} |
-| S3 | - | sumi > rack | ei | - |
+| S3 | @sumi | sumi > rack | ei | - |
 | S5 | @ella | starhat > ella | kyllä | {"starhat":{"parent":"ella","link":"wear"}} |
 | S5 | @ella; starhat > ella | bowhat > ella | kyllä | {"starhat":{"parent":"rack","link":"store"},"bowhat":{"parent":"ella","link":"wear"}} |
 | S5 | @ella; heart-show > ella | star-show > ella | kyllä | {"heart-show":{"parent":"rack","link":"store"},"star-show":{"parent":"ella","link":"wear"}} |
 | S5 | @ella; felicia-mask > ella | felicia-glasses > ella | kyllä | {"felicia-mask":{"parent":"ella","link":"wear"},"felicia-glasses":{"parent":"ella","link":"wear"}} |
-| S5 | - | starhat > sumi | ei | - |
+| S5 | @sumi | starhat > sumi | ei | - |
 | S6 | - | mic > stage-switch | ei | - |
 | S7 | - | mic > stage-bar | ei | - |

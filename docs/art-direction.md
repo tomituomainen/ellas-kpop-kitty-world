@@ -7,6 +7,9 @@ Kodikas kawaii-tyylinen 2D-nukkekoti, pehmeät pyöreät muodot, pastellipinkki,
 Käytä loogista vaakasuuntaista pelialuetta (esim. 1280 × 720, sovita prototyypin perusteella). Huoneiden taustat ovat staattisia kerroksia; vuorovaikutteiset kalusteet, laitteet, ovet, esineet, hahmot ja ruoat ovat erillisiä sprite-kuvia tai erikseen piirrettäviä kerroksia. Älä sisällytä taustaan esineitä, joiden pitää liikkua tai vaihtaa tilaa. Määrittele kiinnityspisteet, kosketusalueet, pudotuspaikat ja syvyysjärjestys datana. Jätä vapaata lattiaa ja saavutettava etuala; testaa puhelinkoossa. Päivä/yösävy ja lavavalot toteutetaan ajonaikaisina kerroksina, ei jokaisen kuvan kopioina.
 
 ## Hahmojärjestelmä
+
+Ellalla on lämpimän vaaleat hiukset kaikissa asuissa ja asennoissa.
+
 Käytä yhteistä vartalomallia, käsien, pään ja vaatteiden kiinnityspisteitä sekä yksinkertaisia asentoja. Vaatteiden kerrokset kohdistetaan vartalovariaatioihin; käytä rajattua asentovalikoimaa tai yhteensopivia paperinukkekerroksia. Kissojen varianttien, lepo-, uni- ja leikki-ilmeiden tulee erottua selkeästi ja rajauslaatikoiden olla yhdenmukaisia. Käytä yksinkertaisia tween-animaatioita tai pieniä sprite-arkkeja reaktioihin luurankoanimaation sijaan. Vältä raskaita animaatioita, jos ne heikentävät hitaampien laitteiden suorituskykyä.
 
 ## Materiaalimanifesti

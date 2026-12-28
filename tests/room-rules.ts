@@ -34,6 +34,7 @@ function prepare(game: Game, steps: string) {
       assert.equal(invite(game, 'aava').changed, true);
     } else if (step.startsWith('@')) {
       const item = entity(game, step.slice(1));
+      if (item.room === 'away') assert.ok(invite(game,item.id).changed);
       Object.assign(item, { room: game.room, x: 10, y: 70 });
       delete item.parent;
       delete item.link;

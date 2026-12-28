@@ -17,7 +17,7 @@ export const walkRooms: Record<Room, RoomWalk> = {
       blockedHint: 'Pöytä on tiellä. Kokeile sen sivulta.',
     }, arrival: 34,
     actions: [
-      { target: 'door', level: 'back', label: 'Käy WC:ssä', x: 12 },
+      { target: 'door', level: 'back', label: 'Käy WC:ssä', x: 22 },
       { target: 'chair', level: 'front', label: 'Istumaan' },
       { target: 'chair2', level: 'front', label: 'Istumaan' },
       { target: 'chair3', level: 'back', label: 'Istumaan', x: 35, reach: 5 },
@@ -69,7 +69,7 @@ export type Kind = 'person' | 'cat' | 'food' | 'ingredient' | 'catfood' | 'toy' 
   'gift' | 'secret' | 'door' | 'window' | 'switch' | 'home-play';
 type Definition = { name: string; kind: Kind; art: string; color: string; dish?: string; pattern?: string };
 export const catalog = {
-  ella: { name: 'Ella', kind: 'person', art: 'person', color: '#563155', pattern: 'ella' },
+  ella: { name: 'Ella', kind: 'person', art: 'person', color: '#f2d487', pattern: 'ella' },
   aava: { name: 'Aava', kind: 'person', art: 'person', color: '#7c392e', pattern: 'aava' },
   sumi: { name: 'Sumi', kind: 'person', art: 'person', color: '#342350', pattern: 'sumi' },
   nova: { name: 'Nova', kind: 'person', art: 'person', color: '#794aba', pattern: 'nova' },
@@ -158,8 +158,8 @@ export type Def = keyof typeof catalog;
 export const definition = (id: Def): Definition => catalog[id];
 export type Spawn = [id: string, def: Def, room: Room, x: number, y: number, size?: number];
 export const cafePlaces = [
-  { chair: 'chair', target: 'cafe-place-left', point: [18,54], dishes: [[14,47],[37,47]] },
-  { chair: 'chair2', target: 'cafe-place-right', point: [82,54], dishes: [[63,47],[86,47]] },
+  { chair: 'chair', target: 'cafe-place-left', point: [18,54], dishes: [[24,47],[39,47]] },
+  { chair: 'chair2', target: 'cafe-place-right', point: [82,54], dishes: [[61,47],[76,47]] },
   { chair: 'chair3', target: 'cafe-place-back', point: [50,38], dishes: [[38,32],[62,32]] },
 ] as const;
 export const cafeDishes = ['plate','cup'] as const;
@@ -167,7 +167,7 @@ export const cafeDishwasher = 'cafe-dishwasher';
 export const cafeCloth: Spawn = ['cafe-cloth','cloth','cafe',70,38];
 export const cafeClothSlot = 15;
 export const cafeFixtures: Spawn[] = [
-  ['cafe-entrance','cafeEntrance','cafe',93,36,13],
+  ['cafe-entrance','cafeEntrance','cafe',9,36,13],
   ['chair3','chair','cafe',46,49,12],
   [cafeDishwasher,'dishwasher','cafe',70,38,10],
   ...cafePlaces.map(({ target }): Spawn => [target,'crumbs','cafe',46,62,7]),
@@ -196,8 +196,8 @@ export const stageWardrobe: Spawn[] = [
   ['felicia-mask','feliciaMask','stage',87,46],
   ['felicia-glasses','feliciaGlasses','stage',87,46],
 ];
-export const aavaHome: Spawn = ['aava','aava','home',64,92,13];
-export const novaHome: Spawn = ['nova','nova','home',73,72,13];
+export const aavaHome: Spawn = ['aava','aava','home',57,85,13];
+export const novaHome: Spawn = ['nova','nova','home',77,76,13];
 export const stageLights = [
   { id:'white', label:'Valkeat', beams:['#fff8e9b5','#fffdf4bc'], wash:'#a694ba50', switchColor:'#fff9e6' },
   { id:'blue', label:'Siniset', beams:['#8feaffaa','#73a9ffaa'], wash:'#23468b7a', switchColor:'#a4defb' },
@@ -209,19 +209,20 @@ export type StageLight = typeof stageLights[number]['id'];
 export const kitchenFixtures: Spawn[] = [
   ['pantry','pantry','kitchen',54,19,49],
   ['worktop','worktop','kitchen',48,78,33],
-  ['kitchen-mouse','mouse','kitchen',27,68,8],
+  ['kitchen-mouse','mouse','kitchen',25,58,8],
 ];
 export const kitchenSpill: Spawn = ['kitchen-spill','spill','kitchen',79,70,10];
 export const kitchenCrumbs: Spawn = ['kitchen-crumbs','crumbs','kitchen',51,75,7];
 export const kitchenPaper: Spawn = ['wrapper','wrapper','kitchen',54,87];
 export const kitchenToolShelf = { mop: [94.5,19.5], cloth: [85,19.5] } as const;
+export const cafeFloorBowl: Spawn = ['floor-bowl','bowl','cafe',45,86];
 export const spawns: Spawn[] = [
   ...cafeFixtures,
-  ['door','door','cafe',10,35,15], ['tree','tree','cafe',26,44,21], ['counter','counter','cafe',70,38,33],
+  ['door','door','cafe',22,35,15], ['tree','tree','cafe',34,44,21], ['counter','counter','cafe',70,38,33],
   ['table','table','cafe',46,62,20], ['chair','chair','cafe',34,65,13], ['chair2','chair','cafe',58,65,13],
-  ['petbed','petbed','cafe',85,67,16], ['ella','ella','cafe',34,floorWalk.y,13], ['luna','luna','home',68,75,12],
+  ['petbed','petbed','cafe',12,86,16], ['ella','ella','cafe',34,floorWalk.y,13], ['luna','luna','home',66,73,12],
   ['mango','mango','cafe',81,83,12], ['noki','noki','cafe',22,61,11],
-  ['floor-bowl','bowl','cafe',9,91], ['yarn','yarn','cafe',72,86], ['apron','apron','kitchen',9,63], ['spill','spill','cafe',45,86],
+  cafeFloorBowl, ['yarn','yarn','cafe',72,86], ['apron','apron','kitchen',31,66],
   ['fridge','fridge','kitchen',13,39,19], ['oven','oven','kitchen',37,45,21], ['blender','blender','kitchen',56,47,16],
   ['brewer','brewer','kitchen',72,45,16], ['sink','sink','kitchen',88,45,17], ['bin','bin','kitchen',90,75,13],
   ['milk','milk','kitchen',10,70], ['berry','berry','kitchen',23,72], ['dough','dough','kitchen',35,72],
@@ -235,13 +236,13 @@ export const spawns: Spawn[] = [
   ...stageWardrobe,
   ['bench','bench','stage',29,71,16], ['bench2','bench','stage',71,71,16],
   ['water','water','stage',12,60], ['mic','mic','stage',64,45],
-  ['disco','disco','stage',51,79,12], ['tahti','tahti','stage',82,84,11], ['sumi','sumi','stage',39,83,13],
+  ['disco','disco','stage',59,67,12], ['tahti','tahti','stage',82,84,11], ['sumi','sumi','stage',39,83,13],
   homeBed, ['cabinet','cabinet','home',53,38,19], ['bath','bath','home',83,44,22],
   ...homeClothes.map((def): Spawn => [def,def,'home',53,38]), ['brush','brush','home',80,60],
   ['toothpaste','toothpaste','home',toothpasteHome.x,toothpasteHome.y,7],
   ['secret','secret','home',17,23,11], homeGift,
   ['petbed2','petbed','home',17,79,16], ['mochi','mochi','home',28,86,11],
-  ['pippuri','pippuri','kitchen',22,84,11], ['helmi','helmi','stage',67,83,11], ['mouse','mouse','home',8,88],
+  ['pippuri','pippuri','kitchen',31,88,11], ['helmi','helmi','stage',67,83,11], ['mouse','mouse','home',8,88],
   ['crumbs','crumbs','home',51,86],
   aavaHome, novaHome,
   ...homeFixtures,
@@ -258,7 +259,7 @@ export const kitchenFridgeStock = ['milk', 'berry', 'dough'] as const;
 export const kitchenDisplay = ['cocoa', 'glass', 'cup', 'plate'] as const;
 export const kitchenShelfSlots = kitchenDisplay.map((_, index) => [8 + index * 14, 28] as const);
 export const fridgePickup = { x: 16, y: 62 };
-export const cafeWcReturn = { x: 12, y: 72 };
+export const cafeWcReturn = { x: 22, y: 72 };
 export type KitchenMeal = 'smoothie' | 'cookies' | 'chocolate';
 export const recipes: { device: Def; ingredients: Def[]; vessel: Def; output: KitchenMeal; action: string }[] = [
   { device: 'blender', ingredients: ['milk', 'berry'], vessel: 'glass', output: 'smoothie', action: 'Sekoita smoothie' },

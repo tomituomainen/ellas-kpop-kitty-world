@@ -2,7 +2,7 @@
 
 **Tila** · Toteutettu. Varmennukset kirjataan [edistymisraporttiin](../progress.md).
 
-> [Story 19](19-huonetoiminnot-ja-aanipalaute.md) lisää hyvästelyn ennen poistumisliikettä. [Story 23](23-kahvilan-avaaminen-ja-vieraat.md) korvaa huoneiden automaattisen vierailukierron auki olevan kahvilan asiakasvierailuilla.
+> [Story 19](19-huonetoiminnot-ja-aanipalaute.md) lisää hyvästelyn ennen poistumisliikettä. [Story 23](23-kahvilan-avaaminen-ja-vieraat.md) korvaa huoneiden automaattisen vierailukierron auki olevan kahvilan asiakasvierailuilla. [Story 23:n pelipalaute](23-kahvilan-avaaminen-ja-vieraat.md#pelipalaute--vieraat-saapuvat-kutsusta) korvaa myös vieraiden aloituspaikat ja poistumisen naapurihuoneeseen.
 
 > [Story 25:n kohdat 1–2](25-mobiilipelin-kaytettavyys.md) korvaavat kosketusnuolet tyhjän kohdan pidolla, joka liikuttaa Ellaa painalluksen suuntaan. Kaikki neljä nuolinäppäintä säilyvät tietokoneohjaimina. Reunaa kohti pidetty syöte siirtää Ellan reitin yli; alla kuvattu reittinuoli säilyy vaihtoehtoisena ohjaustapana.
 
